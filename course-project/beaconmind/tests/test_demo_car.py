@@ -1,7 +1,8 @@
 """Tests of the car part's input path (beaconmind.demo.car_part): the recorder's frame index, the join of the
 backend's detections to its frames, and the phone-clip alignment through ffmpeg (skipped without an ffmpeg).
 
-AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote these tests.
+AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote these tests; 2026-11-29: the side-by-side layout
+tests.
 """
 import json
 
@@ -63,3 +64,59 @@ def test_phone_frames_show_the_instants_the_timeline_asks_for(tmp_path):
         assert len(got) == n
         # within half a frame of the 30 fps clip, plus the H.264 and resize margin of one frame
         assert max(abs(g - w) for g, w in zip(got, want)) <= 1.0 / 30 + 1e-6
+
+
+# ---------------------------------------------------------------- the side-by-side layout (2026-11-29)
+# AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-29: added these tests.
+
+def test_the_layout_puts_phone_and_camera_side_by_side_at_about_the_same_size():
+    boxes = {"header": CP.HEADER, "phone": CP.PHONE, "camera": CP.CAM, "caption": CP.CAPTION, "room": CP.TOPV,
+             "step": CP.PANEL, "provenance": CP.PROV}
+    for name, (x, y, w, h) in boxes.items():
+        assert x >= 0 and y >= 0 and x + w <= 1920 and y + h <= 1080, name
+    names = list(boxes)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            ax, ay, aw, ah = boxes[a]
+            bx, by, bw, bh = boxes[b]
+            assert ax + aw <= bx or bx + bw <= ax or ay + ah <= by or by + bh <= ay, (a, b)
+    area = lambda box: box[2] * box[3]  # noqa: E731
+    assert 0.8 < area(CP.CAM) / area(CP.PHONE) < 1.25                    # about the size of the phone video
+    assert CP.PHONE[2] * 16 == CP.PHONE[3] * 9 and CP.CAM[2] * 3 == CP.CAM[3] * 4   # portrait clip, 4:3 camera
+    assert CP.PHONE[1] == CP.CAM[1] and CP.PHONE[0] + CP.PHONE[2] == CP.CAM[0]       # side by side
+
+
+def test_detector_frames_are_only_the_frames_a_sensing_used(tmp_path):
+    folder = tmp_path / "frames_backend"
+    folder.mkdir()
+    for name in ("a.jpg", "b.jpg", "c.jpg"):
+        (folder / name).write_bytes(b"x")
+    backend = [{"type": "step", "step": 0, "frames": [{"file": "b.jpg", "t_resp_ns": 2_000_000_000},
+                                                      {"file": "a.jpg", "t_resp_ns": 1_000_000_000}]},
+               {"type": "halt", "step": 1, "frames": [{"file": "c.jpg", "t_resp_ns": 3_000_000_000}]}]
+    got = CP.detector_frames(backend, str(tmp_path))
+    assert [(t, p.split("/")[-1], k, j, n) for t, p, k, j, n in got] == [(1.0, "a.jpg", 0, 1, 2), (2.0, "b.jpg", 0, 0, 2)]
+
+
+def test_camera_view_fills_its_box_and_outlines_a_detection(tmp_path):
+    from PIL import Image
+    from beaconmind.demo import draw as D
+    from beaconmind.demo import panels as P
+    jpg = tmp_path / "f.jpg"
+    Image.new("RGB", (1024, 768), (90, 90, 90)).save(jpg)
+    img = P.camera_view((880, 660), str(jpg), [{"id": 12, "range_m": 1.8, "bearing_deg": 0.0}], None,
+                        label="car camera", sub="step 3 look")
+    assert img.size == (880, 660)
+    colours = set(img.getdata())
+    assert D.SEEN_FILL in colours                            # the detection's line and label
+    assert img.getpixel((200, 600)) == (90, 90, 90) == img.getpixel((870, 330))   # no letterbox bars
+    empty = P.camera_view((880, 660), None)
+    assert empty.size == (880, 660)
+
+
+def test_decode_command_crops_and_never_decodes_sound():
+    dec = F.decode_cmd("ffmpeg", "clip.mp4", 10.0, 2.0, 1.0, 25, (540, 960), 50, crop=(0.1, 0.0, 0.9, 1.0))
+    vf = dec[dec.index("-vf") + 1]
+    assert "crop=iw*0.8:ih*1.0:iw*0.1:ih*0.0," in vf and vf.index("crop") < vf.index("scale")
+    assert "-an" in dec
+    assert "crop" not in F.decode_cmd("ffmpeg", "clip.mp4", 10.0, 2.0, 1.0, 25, (540, 960), 50)[8]

@@ -7,7 +7,7 @@ the wheel ships a static ffmpeg 7.1 with libx264). Nothing is installed system-w
 Every part is encoded once with the same settings (H.264, yuv420p, 25 fps, 1920 x 1080, CRF 18, "+faststart"), so
 the parts and the cards join with the concat demuxer without a second encode (plan M6.T14 pitfall).
 
-AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote this module.
+AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote this module; 2026-11-29: the crop of decode_cmd.
 """
 import os
 import re
@@ -88,12 +88,17 @@ def still_cmd(ffmpeg, video, t, out):
     return [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-ss", "%.3f" % t, "-i", video, "-frames:v", "1", out]
 
 
-def decode_cmd(ffmpeg, video, start_s, dur_s, speed, fps, size, n_frames):
+def decode_cmd(ffmpeg, video, start_s, dur_s, speed, fps, size, n_frames, crop=None):
     """Raw RGB frames of video[start_s, start_s + dur_s], played at `speed`, resampled to fps and letterboxed
-    into size, exactly n_frames of them (the last one repeats if the clip ends early is the caller's job)."""
+    into size, exactly n_frames of them (the last one repeats if the clip ends early is the caller's job). crop =
+    (x0, y0, x1, y1) as fractions of the frame: only that part is shown. Audio is never decoded (-an)."""
     w, h = size
-    vf = ("setpts=(PTS-STARTPTS)/%s,fps=%d,scale=%d:%d:force_original_aspect_ratio=decrease,"
-          "pad=%d:%d:(ow-iw)/2:(oh-ih)/2" % (repr(float(speed)), fps, w, h, w, h))
+    cut = ""
+    if crop:
+        x0, y0, x1, y1 = (float(v) for v in crop)
+        cut = "crop=iw*%s:ih*%s:iw*%s:ih*%s," % (repr(x1 - x0), repr(y1 - y0), repr(x0), repr(y0))
+    vf = ("setpts=(PTS-STARTPTS)/%s,fps=%d,%sscale=%d:%d:force_original_aspect_ratio=decrease,"
+          "pad=%d:%d:(ow-iw)/2:(oh-ih)/2" % (repr(float(speed)), fps, cut, w, h, w, h))
     return [ffmpeg, "-hide_banner", "-loglevel", "error", "-ss", "%.3f" % max(0.0, start_s), "-i", video,
             "-t", "%.3f" % max(0.001, dur_s), "-vf", vf, "-frames:v", str(int(n_frames)), "-an",
             "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]

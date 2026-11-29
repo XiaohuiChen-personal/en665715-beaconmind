@@ -6,7 +6,8 @@ checks (the tool dispatcher and validator.check_move) did with its move. Nothing
 reasoning: the logs do not hold it (evidence/M2/M2.T7/closed-loop/README.md); the quoted note is the report's
 one-sentence `note` field, which the model writes for the operator.
 
-AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote these panels.
+AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote these panels; 2026-11-29: camera_view (a camera
+frame filling its box, for the side-by-side car part) and the narrow step panel.
 """
 import math
 
@@ -176,35 +177,40 @@ def header(size, left, stats, badge, badge_colour=D.WARN, chip_gap=34):
 
 # ---------------------------------------------------------------- the step panel
 
-def step_panel(size, step, n_steps, view_calls, report_shown, highlight=False, compact=False):
+def step_panel(size, step, n_steps, view_calls, report_shown, highlight=False, compact=False, narrow=False):
+    """narrow (a 500 px column): smaller tool names, the note on at most two lines."""
     W, H = size
     img, dr = D.canvas(size, D.PANEL)
     pad, y = 26, (12 if compact else 20)
     f_title = D.sans(30 if compact else 34, "bold")
-    f_sec = D.sans(18 if compact else 20, "bold")
+    f_sec = D.sans(15 if narrow else 18 if compact else 20, "bold")
     f = D.sans(20 if compact else 24)
     f_mono = D.mono(18 if compact else 22)
     f_it = D.sans(19 if compact else 23, "italic")
+    if narrow:
+        f_title, f, f_mono, f_it = D.sans(26, "bold"), D.sans(18), D.mono(15), D.sans(17, "italic")
     lh = D.line_h(f, 1.12 if compact else 1.22)
-    note_max = 3 if compact else 5
+    note_max = 2 if narrow else 3 if compact else 5
     title = "Step %d" % step.k
     dr.text((pad, y), title, font=f_title, fill=D.INK)
     tw = D.text_w(dr, title, f_title)
     sub = "of steps 0 to %d" % (n_steps - 1)
-    dr.text((pad + tw + 12, y + 12), sub, font=D.sans(22), fill=D.MUTED)
-    tw += 12 + D.text_w(dr, sub, D.sans(22))
+    f_sub = D.sans(18 if narrow else 22)
+    dr.text((pad + tw + 12, y + (8 if narrow else 12)), sub, font=f_sub, fill=D.MUTED)
+    tw += 12 + D.text_w(dr, sub, f_sub)
     if highlight:
-        fh = D.sans(20, "bold")
-        hw = D.text_w(dr, highlight, fh) + 28
-        D.rounded(dr, [pad + tw + 18, y + 5, pad + tw + 18 + hw, y + 41], fill=D.BELIEF, radius=8)
-        dr.text((pad + tw + 32, y + 11), highlight, font=fh, fill=(255, 255, 255))
-    y += 46 if compact else 56
+        fh = D.sans(17 if narrow else 20, "bold")
+        hw = D.text_w(dr, highlight, fh) + 24
+        bh = 30 if narrow else 36
+        D.rounded(dr, [pad + tw + 14, y + 3, pad + tw + 14 + hw, y + 3 + bh], fill=D.BELIEF, radius=8)
+        dr.text((pad + tw + 26, y + 8), highlight, font=fh, fill=(255, 255, 255))
+    y += 40 if narrow else 46 if compact else 56
     gap = 4 if compact else 10
 
     def section(title):
         nonlocal y
         dr.text((pad, y), title.upper(), font=f_sec, fill=D.MUTED)
-        y += 26 if compact else 29
+        y += 22 if narrow else 26 if compact else 29
         dr.line([(pad, y - 3), (W - pad, y - 3)], fill=D.RULE, width=1)
         y += 4 if compact else 6
 
@@ -375,6 +381,59 @@ def camera_tile(size, jpeg_path, detections=(), camera=None, caption=None):
         dr.text((lx, ly), label, font=f, fill=D.SEEN_FILL)
     if caption:
         dr.text((12, H - 30), caption, font=D.sans(18), fill=(220, 220, 220))
+    return img
+
+
+def camera_view(size, jpeg_path, detections=(), camera=None, label=None, sub=None):
+    """A camera frame filling `size` (cropped to its aspect ratio, never stretched), each detection outlined (the tag
+    square projected from its base_link position with camera_model, when `camera` is given; else a line at its bearing)
+    and labelled with its ID and range; `label` top left, `sub` bottom left, both on black."""
+    W, H = size
+    img, dr = D.canvas(size, (16, 18, 22))
+    src = None
+    if jpeg_path:
+        try:
+            src = Image.open(jpeg_path).convert("RGB")
+        except OSError:
+            src = None
+    if src is None:
+        f = D.sans(28)
+        msg = "no camera frame"
+        dr.text(((W - D.text_w(dr, msg, f)) / 2, H / 2 - 14), msg, font=f, fill=(200, 200, 200))
+    else:
+        sw, sh = src.size
+        s = max(W / sw, H / sh)
+        nw, nh = int(round(sw * s)), int(round(sh * s))
+        ox, oy = (W - nw) // 2, (H - nh) // 2
+        img.paste(src.resize((nw, nh), Image.LANCZOS), (ox, oy))
+        f = D.sans(26, "bold")
+        for d in detections:
+            poly = _tag_outline(camera, d) if camera is not None and d.get("base_xyz_m") else None
+            text = "ID %s  %s m" % (d.get("id"), fmt_num(d.get("range_m") or 0))
+            if poly:
+                pts = [(ox + u * s, oy + v * s) for u, v in poly]
+                dr.polygon(pts, outline=D.SEEN_FILL, width=4)
+                lx, ly = min(p[0] for p in pts), min(p[1] for p in pts) - 36
+            else:
+                bearing = math.radians(d.get("bearing_deg") or 0.0)
+                u = sw / 2 - camera.fx * math.tan(bearing) if camera else sw / 2 * (1 - bearing / 0.41)
+                dr.line([(ox + u * s, 0), (ox + u * s, H)], fill=D.SEEN_FILL, width=3)
+                lx, ly = ox + u * s - 50, 60
+            tw = D.text_w(dr, text, f)
+            lx = min(max(6, lx), W - tw - 12)
+            ly = min(max(52, ly), H - 80)
+            dr.rectangle([lx - 5, ly - 3, lx + tw + 7, ly + 32], fill=(0, 0, 0))
+            dr.text((lx, ly), text, font=f, fill=D.SEEN_FILL)
+    if label:
+        f = D.sans(22, "bold")
+        tw = D.text_w(dr, label, f)
+        dr.rectangle([10, 10, 30 + tw, 44], fill=(0, 0, 0))
+        dr.text((20, 14), label, font=f, fill=(255, 255, 255))
+    if sub:
+        f = D.sans(18)
+        tw = D.text_w(dr, sub, f)
+        dr.rectangle([10, H - 40, 26 + tw, H - 10], fill=(0, 0, 0))
+        dr.text((18, H - 36), sub, font=f, fill=(225, 225, 225))
     return img
 
 

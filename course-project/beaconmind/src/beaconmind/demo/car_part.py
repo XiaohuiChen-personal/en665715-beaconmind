@@ -1,34 +1,43 @@
-"""Part 2 of the video: a real-car episode, from footage that does not exist yet (input path, layout, time alignment).
+"""Part 2 of the video: the filmed real-car episode, phone video and the car's own camera side by side.
 
 Inputs (configs/demo_video.json car.inputs, every path relative to course-project/):
 
     recorder_session   data/real/<YYYYmmdd-HHMMSS>-<label>/: camera frames (frames_backend/ when the batch backend was
                        the camera's client, else frames/), each folder with index.jsonl (host receive time t_resp_ns,
-                       the X-BM headers) - tools/record_session.sh, tools/record_frames.py, car/camera.py
-    run_dir            the closed-loop harness's folder for the episode: seed_<n>.jsonl, seed_<n>.moves.jsonl,
-                       spend.jsonl (model turns), backend/steps.jsonl (each sensing: host time, frames, detections)
-    phone_video        the phone clip; it starts by filming tools/session_clock.py
+                       the X-BM headers), the move logs (moves/) and batch_markers.jsonl - tools/record_session.sh
+    run_dir            the harness's folder for the episode: seed_<n>.jsonl, seed_<n>.moves.jsonl, backend/steps.jsonl
+                       (each sensing: host time, the frames the detector used, the fused detections)
+    manifest, episode, spend   a car batch's manifest.json, the episode's id and the batch's spend.jsonl (batch.py:
+                       the start pose, the result, and the model turns inside the episode's window). Without them the
+                       run folder must hold its own spend.jsonl and world, start_pose_world give the room.
+    phone_video        the phone clip (or a proxy of it: same timeline, rotated upright, no sound); it starts and ends
+                       by filming tools/session_clock.py
     clock_readings     ["<seconds into the clip>=<epoch the clock shows>", ...]: one fixes the offset, two or more
                        (one near the start, one near the end) also the rate (timeline.clock_sync)
-    world, start_pose_world   the surveyed world file and the episode's start pose in it (the batch's start scan), so
-                       the room is drawn in the episode's map frame (kinsim_room.room_scene)
+    phone_crop         [x0, y0, x1, y1], fractions of the phone frame shown (default the whole frame)
+    world              the surveyed world file (the room drawn in the episode's map frame)
+    detail_step        one step shown slowly (each tool call appears when the model made it), detail_speed,
+                       detail_hold_s a pause on its report
     label, test        the header's label; test=true marks every frame as a pipeline test
 
-Everything is placed on the Spark's epoch clock: harness rows (spend.jsonl, moves.jsonl, backend/steps.jsonl) and
-camera frames (t_resp_ns) are stamped by the Spark; the phone clip is mapped onto it by the clock readings. Motion
+Everything is placed on the Spark's epoch clock: harness rows (spend, moves.jsonl, backend/steps.jsonl), camera frames
+(t_resp_ns) and the move logs are stamped by the Spark; the phone clip is mapped onto it by the clock readings. With a
+recorder session, a move is drawn while the wheels actually turned (batch.wheel_windows, from the move logs). Motion
 plays at the first of move_speeds that lets the part fit (real time when it can), the waits are sped up to fit
-target_s (timeline.fit_mixed); both speeds are on screen.
+target_s (timeline.fit_mixed); both speeds are on screen. The phone's sound is never decoded (ffmpeg -an).
 
-Layout (1920 x 1080): header (0, 0, 1920 x 84); phone video (0, 84, 1130 x 636); the car's camera with the fused
-detections outlined (0, 720, 427 x 320); the room from above (427, 720, 703 x 320); the step panel (1130, 84,
-790 x 956); provenance (0, 1040, 1920 x 40).
+Layout (1920 x 1080): header (0, 0, 1920 x 76); phone video, portrait (0, 76, 540 x 960); the car's camera, the frames
+the agent's detector used, each held until the next look, with the fused detections outlined (540, 76, 880 x 660);
+the caption generated from the logs and a key (540, 736, 880 x 300); the room from above (1420, 76, 500 x 420); the
+step panel (1420, 496, 500 x 540); provenance (0, 1036, 1920 x 44).
 
 pipeline_test() runs the whole path on stand-in data: the camera frames of an existing recorder session, a stand-in
 trace (the first steps of the simulated episode re-timed into the session's window) and a stand-in phone clip that
 films a fake session clock and carries its own epoch in a bit stripe; the rendered frames are decoded again and the
 stripe is compared with the time each frame should show.
 
-AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote this part and its pipeline test.
+AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote this part and its pipeline test; 2026-11-29: the
+side-by-side layout, batch episodes, wheel-motion windows, the captions, the slowed step and the phone crop.
 """
 import json
 import math
@@ -37,6 +46,7 @@ import subprocess
 
 from PIL import Image, ImageDraw
 
+from . import captions as CAP
 from . import cards as C
 from . import draw as D
 from . import episode as E
@@ -46,12 +56,14 @@ from . import timeline as TL
 from .topdown import TopDown
 
 SIZE = (1920, 1080)
-HEADER = (0, 0, 1920, 84)
-PHONE = (0, 84, 1130, 636)
-CAM = (0, 720, 427, 320)
-TOPV = (427, 720, 703, 320)
-PANEL = (1130, 84, 790, 956)
-PROV = (0, 1040, 1920, 40)
+HEADER = (0, 0, 1920, 76)
+PHONE = (0, 76, 540, 960)
+CAM = (540, 76, 880, 660)
+CAPTION = (540, 736, 880, 300)
+TOPV = (1420, 76, 500, 420)
+PANEL = (1420, 496, 500, 540)
+PROV = (0, 1036, 1920, 44)
+MAP_LEGEND_H = 54
 
 
 def _rel(root, p):
@@ -94,35 +106,65 @@ def frame_detections(backend_steps):
     return out
 
 
+def detector_frames(backend_steps, session_dir):
+    """[(host receive time s, absolute jpeg path, step, index in its look, frames in its look)]: only the frames a
+    sensing used (backend/steps.jsonl frames), sorted by time."""
+    out = []
+    for sub in ("frames_backend", "frames"):
+        folder = os.path.join(session_dir, sub)
+        if os.path.isdir(folder):
+            break
+    for b in backend_steps or []:
+        if b.get("type", "step") != "step":
+            continue
+        fr = [f for f in b.get("frames") or [] if f.get("file") and f.get("t_resp_ns")]
+        for i, f in enumerate(fr):
+            path = os.path.join(folder, f["file"])
+            if os.path.exists(path):
+                out.append((f["t_resp_ns"] / 1e9, path, b.get("step"), i, len(fr)))
+    return sorted(out)
+
+
 class CarPart:
     def __init__(self, root, cfg, inputs, nums, card_specs, fps=25):
         self.root, self.cfg, self.inp, self.nums, self.specs, self.fps = root, cfg, inputs, nums, card_specs, fps
         run_dir = _rel(root, inputs["run_dir"])
         bpath = _rel(root, inputs.get("backend_steps") or os.path.join(run_dir, "backend", "steps.jsonl"))
         self.backend = _jsonl(bpath) if os.path.exists(bpath) else []
-        self.ep = E.load_episode(run_dir, inputs.get("seed"), time_base="epoch", backend_steps=self.backend)
-        self.frames = camera_index(_rel(root, inputs["recorder_session"]))
-        self.frame_t = [t for t, _ in self.frames]
+        session = _rel(root, inputs["recorder_session"])
+        from beaconmind.envs import kinsim_room as kr
+        if inputs.get("manifest"):
+            from . import batch as B
+            self.ep = B.load_batch_episode(root, dict(inputs, time_base="epoch"))
+            start = self.ep.start_pose_world
+            scene = self.ep.scene
+        else:
+            self.ep = E.load_episode(run_dir, inputs.get("seed"), time_base="epoch", backend_steps=self.backend)
+            start = inputs["start_pose_world"]
+            if isinstance(start, str):
+                x, y, th = (float(v) for v in start.split(","))
+                start = {"x_m": x, "y_m": y, "theta_deg": th}
+            scene = kr.room_scene(kr.load_world(_rel(root, inputs["world"])), start,
+                                  drive_inset_m=float(inputs.get("drive_inset_m", 0.4)))
+            self.ep.scene = scene
+            self.ep.tags = [{k: t.get(k) for k in ("tag", "id", "x_m", "y_m", "normal_deg", "uid", "wall")}
+                            for t in scene["tags"]]
+        self.frames = camera_index(session)
+        self.det_frames = detector_frames(self.backend, session) or [(t, p, None, 0, 0) for t, p in self.frames]
+        self.det_t = [f[0] for f in self.det_frames]
         self.dets = frame_detections(self.backend)
         self.sync = TL.clock_sync([TL.parse_reading(r) for r in inputs.get("clock_readings") or []]) \
             if inputs.get("clock_readings") else None
         self.phone = _rel(root, inputs.get("phone_video"))
-        from beaconmind.envs import kinsim_room as kr
-        start = inputs["start_pose_world"]
-        if isinstance(start, str):
-            x, y, th = (float(v) for v in start.split(","))
-            start = {"x_m": x, "y_m": y, "theta_deg": th}
-        scene = kr.room_scene(kr.load_world(_rel(root, inputs["world"])), start,
-                              drive_inset_m=float(inputs.get("drive_inset_m", 0.4)))
-        self.ep.scene = scene
-        self.ep.tags = [{k: t.get(k) for k in ("tag", "id", "x_m", "y_m", "normal_deg", "uid", "wall")}
-                        for t in scene["tags"]]
+        self.crop = inputs.get("phone_crop")
         with open(os.path.join(root, "configs", "camera.json"), encoding="utf-8") as fh:
             camj = json.load(fh)
-        self.td = TopDown(scene, self.ep.tags, TOPV[2:], footprint=kr.default_footprint(),
+        rot = float(cfg["view_rot_deg"]) if cfg.get("view_rot_deg") is not None else \
+            float(cfg.get("view_rot_world_deg", 90.0)) + float(start["theta_deg"])
+        self.td = TopDown(scene, self.ep.tags, (TOPV[2], TOPV[3] - MAP_LEGEND_H), footprint=kr.default_footprint(),
                           lens_x_m=float(camj["extrinsics"]["x_m"]), hfov_deg=float(camj["hfov_deg"]),
-                          range_m=float(inputs.get("max_range_m", 3.0)), view_rot_deg=float(cfg.get("view_rot_deg", 180)),
-                          margin_px=24)
+                          range_m=float(inputs.get("max_range_m", 3.0)), view_rot_deg=rot, margin_px=30,
+                          scale_bar="left")
         try:
             from beaconmind.camera_model import load_camera
             self.camera = load_camera(os.path.join(root, "configs", "camera.json"))
@@ -130,11 +172,18 @@ class CarPart:
             self.camera = None
         self.t0, self.t1 = self.ep.steps[0].t0, self.ep.steps[-1].t1
         self.card_s = float(cfg.get("card_s", 6))
+        d = cfg.get("detail_step")
+        st = self.ep.steps[d] if d is not None else None
+        self.detail = (st.t0, st.t_report) if st else None
+        holds = [(st.t_report, float(cfg["detail_hold_s"]))] if st and float(cfg.get("detail_hold_s", 0)) > 0 else []
+        if float(cfg.get("end_hold_s", 0)) > 0:
+            holds.append((self.t1, float(cfg["end_hold_s"])))
         # motion plays at the first of move_speeds that lets the part fit (real time if it can); the waits take the rest
         for ms in cfg.get("move_speeds") or [cfg.get("move_speed", 1.0)]:
             self.move_speed = float(ms)
             self.think_speed, self.pieces, self.fits = TL.fit_mixed(
                 self.t0, self.t1, self.ep.move_windows, float(cfg["target_s"]) - self.card_s, fps, self.move_speed,
+                self.detail, float(cfg.get("detail_speed", 2.0)), holds,
                 min_move_frames=int(cfg.get("min_move_frames", 7)))
             if self.fits:
                 break
@@ -150,21 +199,43 @@ class CarPart:
         k, cues = 0, {}
         for cue, kind, _p, n in self.layout():
             cues[cue] = k / float(self.fps)
+            if kind == "episode":
+                for key, w in self.episode_cues().items():
+                    ot = TL.output_time_of(self.pieces, self.fps, w)
+                    if ot is not None:
+                        cues[key] = k / float(self.fps) + ot
             k += n
         cues["car.end"] = k / float(self.fps)
         return cues, k
 
+    def episode_cues(self):
+        ep, out = self.ep, {}
+        if self.detail:
+            out["car.detail"] = self.detail[0]
+        fwd = [s for s in ep.steps if s.move and str(s.move.get("action", "")).startswith("FORWARD")]
+        if fwd:
+            out["car.first-leg"] = fwd[0].move_t0
+        for s in ep.steps:
+            if s.report.get("pose_source") in ("position_fix", "beacon_fix", "relocalised"):
+                out["car.first-fix"] = s.t_report
+                break
+        out["car.done"] = ep.steps[-1].t_report
+        return out
+
     def describe(self):
         return {"think_speed": self.think_speed, "move_speed": self.move_speed, "fits": self.fits,
                 "t0_epoch": self.t0, "t1_epoch": self.t1,
-                "pieces": [{"w0": p.w0, "w1": p.w1, "speed": p.speed, "label": p.label} for p in self.pieces],
+                "pieces": [{"w0": p.w0, "w1": p.w1, "speed": p.speed, "label": p.label, "hold_s": p.hold_s}
+                           for p in self.pieces],
                 "clock_sync": None if self.sync is None else {"offset": self.sync.offset, "rate": self.sync.rate,
                                                               "residuals_s": self.sync.residuals()},
-                "camera_frames": len(self.frames), "test": self.test}
+                "phone_clip_s": None if self.sync is None else [self.sync.phone(self.t0), self.sync.phone(self.t1)],
+                "camera_frames": len(self.det_frames), "wheel_motion_s": sum(b - a for a, b in self.ep.move_windows),
+                "test": self.test}
 
     # -------------------------------------------------------------- frames
     def phone_frames(self, ffmpeg, piece, n):
-        """n frames of the phone clip for one piece (black frames where the clip has none)."""
+        """n frames of the phone clip for one piece (a hold repeats one frame; black frames where the clip has none)."""
         size = PHONE[2:]
         blank = Image.new("RGB", size, (16, 18, 22))
         if not self.sync or not self.phone or not os.path.exists(self.phone):
@@ -172,16 +243,24 @@ class CarPart:
                 yield blank
             return
         p0, p1 = self.sync.phone(piece.w0), self.sync.phone(piece.w1)
-        span = (p1 - p0)
-        # ffmpeg's fps filter keeps, for output frame k, the last input frame before (k + 0.5) output frames: starting
-        # the decode at p0 therefore shows p0 + (k + 0.5) * span / n, the same instants as timeline.frame_times
-        start = p0
-        speed = (span / n) * self.fps if span > 0 else 1.0
         if p1 <= 0:
             for _ in range(n):
                 yield blank
             return
-        cmd = F.decode_cmd(ffmpeg, self.phone, start, span, speed, self.fps, size, n)
+        if piece.hold_s is not None:            # one instant held: decode one frame
+            cmd = F.decode_cmd(ffmpeg, self.phone, max(0.0, p0 - 0.5 / self.fps), 1.0 / self.fps, 1.0, self.fps,
+                               size, 1, crop=getattr(self, "crop", None))
+            out = subprocess.run(cmd, stdout=subprocess.PIPE, check=False).stdout
+            img = Image.frombytes("RGB", size, out[:size[0] * size[1] * 3]) if len(out) >= size[0] * size[1] * 3 \
+                else blank
+            for _ in range(n):
+                yield img
+            return
+        span = (p1 - p0)
+        # ffmpeg's fps filter keeps, for output frame k, the last input frame before (k + 0.5) output frames: starting
+        # the decode at p0 therefore shows p0 + (k + 0.5) * span / n, the same instants as timeline.frame_times
+        speed = (span / n) * self.fps if span > 0 else 1.0
+        cmd = F.decode_cmd(ffmpeg, self.phone, p0, span, speed, self.fps, size, n, crop=getattr(self, "crop", None))
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE)
         bpf = size[0] * size[1] * 3
         got, last = 0, blank
@@ -199,24 +278,18 @@ class CarPart:
         for _ in range(n - got):
             yield last
 
-    def camera_tile(self, t, step):
-        """While a step is being decided: the last frame its detector used, with the fused detections outlined.
-        Otherwise (the car moving, or no detector frame logged): the newest frame at t, without detections."""
-        if not hasattr(self, "_by_name"):
-            self._by_name = {os.path.basename(p): (ft, p) for ft, p in self.frames}
-        used = [self._by_name[n] for n, (k, _d) in self.dets.items() if k == step.k and n in self._by_name]
-        if used and step.t0 <= t < step.move_t0:
-            ft, path = max(used)
-            _k, dets = self.dets[os.path.basename(path)]
-            cap = "detector input of step %d (frame %s)" % (step.k, os.path.basename(path).split("_")[0].lstrip("0"))
-            return P.camera_tile(CAM[2:], path, dets, self.camera, cap)
-        i = TL.latest_at(self.frame_t, t)
+    def camera_tile(self, t):
+        """The last frame the agent's detector used at or before t, held until the next look, with the detections the
+        backend fused from that look outlined."""
+        i = TL.latest_at(self.det_t, t)
         if i is None:
-            return P.camera_tile(CAM[2:], None)
-        ft, path = self.frames[i]
-        cap = "live camera, frame %s, %.1f s old" % (os.path.basename(path).split("_")[0].lstrip("0") or "0",
-                                                     max(0.0, t - ft))
-        return P.camera_tile(CAM[2:], path, (), self.camera, cap)
+            return P.camera_view(CAM[2:], None, label="car camera: no frame yet")
+        ft, path, k, j, n = self.det_frames[i]
+        _k, dets = self.dets.get(os.path.basename(path), (k, ()))
+        sub = "step %s look, frame %d of %d · %.1f s ago" % (k, j + 1, n, max(0.0, t - ft)) if k is not None else \
+            "%.1f s ago" % max(0.0, t - ft)
+        return P.camera_view(CAM[2:], path, dets, self.camera,
+                             label="car camera: the frames the agent's detector used", sub=sub)
 
     def frame(self, t, piece, phone_img):
         ep = self.ep
@@ -225,19 +298,85 @@ class CarPart:
         img = Image.new("RGB", SIZE, D.BG)
         img.paste(phone_img, PHONE[:2])
         dr = ImageDraw.Draw(img)
-        label = "phone video" + (" (stand-in clip)" if self.test else "")
-        if self.sync:
-            label += " · clip time %.1f s" % self.sync.phone(t)
+        label = "phone video" + (" (stand-in clip)" if self.test else ", sound removed")
         f = D.sans(20, "bold")
         w = D.text_w(dr, label, f)
-        dr.rectangle([PHONE[0] + 12, PHONE[1] + 12, PHONE[0] + 28 + w, PHONE[1] + 46], fill=(0, 0, 0))
-        dr.text((PHONE[0] + 20, PHONE[1] + 16), label, font=f, fill=(255, 255, 255))
-        img.paste(self.camera_tile(t, step), CAM[:2])
+        dr.rectangle([PHONE[0] + 10, PHONE[1] + 10, PHONE[0] + 26 + w, PHONE[1] + 42], fill=(0, 0, 0))
+        dr.text((PHONE[0] + 18, PHONE[1] + 14), label, font=f, fill=(255, 255, 255))
+        if self.sync:
+            cl = "clip %s" % _mmss_t(self.sync.phone(t))
+            fs = D.sans(17)
+            cw = D.text_w(dr, cl, fs)
+            dr.rectangle([PHONE[0] + 10, PHONE[1] + PHONE[3] - 38, PHONE[0] + 24 + cw, PHONE[1] + PHONE[3] - 10],
+                         fill=(0, 0, 0))
+            dr.text((PHONE[0] + 17, PHONE[1] + PHONE[3] - 35), cl, font=fs, fill=(220, 220, 220))
+        img.paste(self.camera_tile(t), CAM[:2])
+        img.paste(self._caption(t, step, v, piece), CAPTION[:2])
+        img.paste(self._room(v, step), TOPV[:2])
+        stats = [("real time", "%02d:%02d" % divmod(int(max(0.0, t - self.t0)), 60)),
+                 ("model cost", "US$%.2f" % v.cost), ("tags mapped", "%d of %d" % (len(v.mapped), len(ep.tags)))]
+        img.paste(P.header(HEADER[2:], ("PIPELINE TEST" if self.test else "REAL CAR", self.inp.get("label", "")), stats,
+                           self.badge(piece), chip_gap=26), HEADER[:2])
+        slow = piece.hold_s is not None or piece.label == "detail"
+        img.paste(P.step_panel(PANEL[2:], step, len(ep.steps), v.calls, v.report_shown, compact=True, narrow=True,
+                               highlight=("PAUSED" if piece.hold_s is not None else "SLOWED") if slow else None),
+                  PANEL[:2])
+        dr = ImageDraw.Draw(img)
+        dr.line([(TOPV[0], TOPV[1]), (TOPV[0], PROV[1])], fill=D.RULE, width=2)
+        dr.line([(TOPV[0], PANEL[1]), (SIZE[0], PANEL[1])], fill=D.RULE, width=2)
+        img.paste(self._prov(), PROV[:2])
+        return img
+
+    def badge(self, piece):
+        if piece.hold_s is not None:
+            return [("paused", True, D.BELIEF)]
+        if piece.label == "detail":
+            return [("waiting %s" % TL.speed_badge(piece.speed), True, D.BELIEF),
+                    ("wheels %s" % TL.speed_badge(self.move_speed), False, D.OK)]
+        return [("waiting %s" % TL.speed_badge(self.think_speed), piece.label == "think", D.WARN),
+                ("wheels %s" % TL.speed_badge(piece.speed if piece.label == "move" else self.move_speed),
+                 piece.label == "move", D.OK)]
+
+    def _caption(self, t, step, v, piece):
+        W, H = CAPTION[2:]
+        img, dr = D.canvas((W, H), D.BG)
+        moving = v.moving and step.move is not None and step.move_t0 <= t <= step.move_t1
+        text = CAP.caption(step, t, v.calls, v.report_shown, moving)
+        box = [16, 14, W - 16, 150]
+        D.rounded(dr, box, fill=D.HEADER_BG, radius=12)
+        dr.text((34, 22), "STEP %d" % step.k, font=D.sans(20, "bold"), fill=(160, 190, 235))
+        for size in (38, 33, 29):                  # one line if it fits, else two lines of a smaller size
+            f = D.sans(size, "bold")
+            lines = D.wrap(dr, text, f, W - 68)
+            if len(lines) == 1 or (len(lines) == 2 and size < 38):
+                break
+        lines = lines[:2]
+        y = 58 if len(lines) == 1 else 48
+        for line in lines:
+            dr.text((34, y), line, font=f, fill=(255, 255, 255))
+            y += D.line_h(f, 1.02)
+        fk = D.sans(19)
+        key = [("detector", "amber outline: a tag the detector reported (ID, range)"),
+               ("truth", "grey car: where the car was (the batch's tag fix, tracked between fixes)"),
+               ("belief", "blue outline: the pose the model reported"),
+               ("tag_mapped", "green square: a wall tag the model has mapped")]
+        y = 168
+        for kind, line in key:
+            if kind == "detector":
+                dr.rectangle([24, y + 4, 52, y + 24], outline=D.SEEN_FILL, width=3)
+            else:
+                P._icon(dr, kind, 22, y)
+            dr.text((66, y + 2), line, font=fk, fill=D.INK)
+            y += 30
+        return img
+
+    def _room(self, v, step):
         rays = []
-        if v.belief:
+        if v.belief and not v.moving:
             for d in step.observation.get("detections") or []:
                 th = math.radians(v.belief["theta_deg"] + d.get("bearing_deg", 0.0))
-                rays.append((v.belief["x_m"] + d["range_m"] * math.cos(th), v.belief["y_m"] + d["range_m"] * math.sin(th)))
+                rays.append((v.belief["x_m"] + d["range_m"] * math.cos(th),
+                             v.belief["y_m"] + d["range_m"] * math.sin(th)))
         top = self.td.render(truth=v.truth, belief=v.belief, map_entries=v.map_entries, mapped=v.mapped,
                              trail_truth=v.trail_truth, trail_belief=v.trail_belief, start={"x_m": 0.0, "y_m": 0.0},
                              show_fov=v.truth is not None)
@@ -247,27 +386,25 @@ class CarPart:
             for x, y in rays:
                 px, py = self.td.px_out(x, y)
                 dt.line([(bx, by), (px, py)], fill=D.SEEN, width=2)
-                dt.ellipse([px - 5, py - 5, px + 5, py + 5], fill=D.SEEN_FILL, outline=D.SEEN)
-        img.paste(top, TOPV[:2])
-        dr.line([(TOPV[0], TOPV[1]), (TOPV[0], TOPV[1] + TOPV[3])], fill=D.RULE, width=2)
-        stats = [("real time", "%02d:%02d" % divmod(int(t - self.t0), 60)), ("model cost", "US$%.2f" % v.cost),
-                 ("tags mapped", "%d of %d" % (len(v.mapped), len(ep.tags)))]
-        badge = [("waiting %s" % TL.speed_badge(self.think_speed), piece.label == "think", D.WARN),
-                 ("driving %s" % TL.speed_badge(piece.speed if piece.label == "move" else self.move_speed),
-                  piece.label == "move", D.OK)]
-        hdr = P.header(HEADER[2:], ("PIPELINE TEST" if self.test else "REAL CAR", self.inp.get("label", "")), stats,
-                       badge, chip_gap=26)
-        img.paste(hdr, HEADER[:2])
-        img.paste(P.step_panel(PANEL[2:], step, len(ep.steps), v.calls, v.report_shown), PANEL[:2])
-        ImageDraw.Draw(img).line([(PANEL[0], PANEL[1]), (PANEL[0], PANEL[1] + PANEL[3])], fill=D.RULE, width=2)
-        prov, dp = D.canvas(PROV[2:], (250, 228, 228) if self.test else (228, 232, 237))
-        text = self.inp.get("provenance") or ("tags mapped: against the surveyed world file; the true pose (black) is "
-                                              "the batch's tag resection when logged; amber rays: this step's detections "
-                                              "drawn from the believed pose")
-        dp.text((22, 9), D.ellipsize(dp, text, D.sans(19), PROV[2] - 44), font=D.sans(19),
-                fill=D.BAD if self.test else D.MUTED)
-        img.paste(prov, PROV[:2])
+                dt.ellipse([px - 4, py - 4, px + 4, py + 4], fill=D.SEEN_FILL, outline=D.SEEN)
+        img, dr = D.canvas(TOPV[2:], D.BG)
+        img.paste(top, (0, 0))
+        dr.text((14, TOPV[3] - MAP_LEGEND_H + 4), "The room from above, to scale. Amber rays: the tags seen,",
+                font=D.sans(17), fill=D.MUTED)
+        dr.text((14, TOPV[3] - MAP_LEGEND_H + 27), "from the reported pose. Blue rings: the model's beacons.",
+                font=D.sans(17), fill=D.MUTED)
         return img
+
+    def _prov(self):
+        if not hasattr(self, "_prov_img"):
+            img, dp = D.canvas(PROV[2:], (250, 228, 228) if self.test else (228, 232, 237))
+            text = self.nums.fill(self.inp.get("provenance") or (
+                "REAL CAR · {{car.date}} · phone and car camera on the Spark's clock (session clock filmed at the "
+                "clip's start and end) · camera read only when the agent looks · wheel motion from the move logs"))
+            dp.text((22, 10), D.ellipsize(dp, text, D.sans(19), PROV[2] - 44), font=D.sans(19),
+                    fill=D.BAD if self.test else D.MUTED)
+            self._prov_img = img
+        return self._prov_img
 
     def render(self, enc, ffmpeg):
         cues, total = self.plan()
@@ -277,15 +414,18 @@ class CarPart:
                 from .sim_part import card_from_spec
                 enc.write(C.render_card(card_from_spec(self.specs[payload], self.nums, True)), n)
             else:
-                k = 0
                 for piece, m in zip(self.pieces, TL.frame_counts(self.pieces, self.fps)):
                     frames = TL.frame_times([piece], self.fps)
                     for (_i, w, _j), phone in zip(frames, self.phone_frames(ffmpeg, piece, m)):
                         enc.write(self.frame(w, piece, phone))
-                        k += 1
         if enc.n - start != total:
             raise RuntimeError("car part: rendered %d frames, planned %d" % (enc.n - start, total))
         return cues
+
+
+def _mmss_t(s):
+    s = max(0.0, s)
+    return "%d:%04.1f" % (int(s // 60), s - 60 * int(s // 60))
 
 
 # ---------------------------------------------------------------- the pipeline test on stand-in data
@@ -341,6 +481,9 @@ def make_standin_run(src_run, out_dir, t_start, t_end, n_steps, frames, move_s=1
     src = E.find_seed(src_run)
     rows = _jsonl(os.path.join(src_run, "seed_%d.jsonl" % src))[:n_steps]
     os.makedirs(os.path.join(out_dir, "backend"), exist_ok=True)
+    import glob
+    for old in glob.glob(os.path.join(out_dir, "seed_*")):     # this function's own output from an earlier run
+        os.remove(old)
     span = (t_end - t_start) / n_steps
     moves, spend, backend = [], [], []
     ft = [t for t, _ in frames]
