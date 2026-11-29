@@ -9,21 +9,81 @@ There are two sets, one per batch, analysed by the same script:
 
 | Set | Batch | Prompt | Rehearsal (R1) | Role in the report |
 | --- | --- | --- | --- | --- |
-| `prompt20` | `opus-real-01` (config `ce1e244b17f2`, code `a4a8505`), 2026-11-28 23:58 to 01:04 CST | the study prompt v3.3: rule 3 rejects detections beyond **2.0 m** (a launch error, deviation 3 below) | `opus-real-01-dry`, `opus-real-01-dry-ep3` | supplementary |
-| `prompt30` | `opus-real-02`, from 01:26 CST, the rerun | the room variant: **3.0 m**, as the real-log replays and the simulated closed loop | none (the author's decision: a deviation from R1) | primary, **not yet analysed here** |
+| `prompt30` | `opus-real-02` (config `65098a5eafa3`, the rerun), 2026-11-29 01:26 to 03:20 CST, recorder `20261129-012602-batch-opus-real-02` | the room variant (`807e29927b2b`): rule 3 at **3.0 m**, as in the real-log replays and the simulated closed loop | **none**: the author's decision, to save cost and time; a deviation from R1 | **primary** |
+| `prompt20` | `opus-real-01` (config `ce1e244b17f2`, code `a4a8505`), 2026-11-28 23:58 to 01:04 CST | the study prompt v3.3 (`d0b75b25a86e`): rule 3 rejects detections beyond **2.0 m**; a launch error (deviation 3 below) | `opus-real-01-dry`, `opus-real-01-dry-ep3` | supplementary |
 
-**This record covers `prompt20` only, so far.** `prompt30` is added when its batch has finished: copy
-`batches/opus-real-02` to the data root and rerun the script, which then writes both sets and a side-by-side table.
-Then run the procedure replay for it ("Files").
+Both batches ran the same starts (S1, S2, S4), the same other arguments, the new right motor and the Pico firmware
+`buildK2s_b5ab4159`. opus-real-02 started from one camera look (session `20261129-012536-locate-before-opus-real-02`;
+initial pose 2.24, 2.63, −91.5°).
 
 **This is descriptive only.** n = 3 per set, nothing was pre-registered, and no test, interval or verdict is drawn.
-Every number below is computed by [`closed_loop_car.py`](closed_loop_car.py), which writes
-[`result.json`](result.json) and [`result.md`](result.md) (one section per set) and prints `result.md`. The one
-exception is the procedure replay ([`procedure-replay-prompt20.md`](procedure-replay-prompt20.md)/[`.json`](procedure-replay-prompt20.json)),
-which is written by `tools/real_replay.py analyze`. The report's numbers are the keys `closedloop.<set>.*`
-(`tools/report_assets.py`).
+- Every number below is computed by [`closed_loop_car.py`](closed_loop_car.py). It writes [`result.json`](result.json)
+  and [`result.md`](result.md) (one section per set, then the sets side by side by start) and prints `result.md`.
+- The one exception is the procedure replays ([`procedure-replay-prompt30.md`](procedure-replay-prompt30.md) and
+  [`procedure-replay-prompt20.md`](procedure-replay-prompt20.md), each with its `.json`), written by
+  `tools/real_replay.py analyze`.
+- The report's numbers are the keys `closedloop.<set>.*` (`tools/report_assets.py`).
 
-## The numbers (set prompt20, `opus-real-01`)
+## The numbers (set prompt30, `opus-real-02`, the primary set)
+
+| | ep01 | ep02 | ep03 |
+| --- | --- | --- | --- |
+| Start | S1 | S2 | S4 |
+| How it ended | **DONE** (step 59) | **DONE** (step 64) | **halted at the 60-minute episode cap** (`episode_wall_clock`, 3,603 s), step 132, still exploring |
+| Steps / moves executed | 59 / 58 | 64 / 63 | 132 / 130 |
+| Refused `move` calls / emergency stops / fallbacks / ASKs | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+| **Final position error, end circle** (primary) | **7.2 cm** | **4.3 cm** | **none**: the halt came before an end circle |
+| Final position / heading error, tracked truth (secondary) | 3.9 cm / 0.6° | 7.8 cm / 0.2° | 10.0 cm / 2.6° |
+| B0 (dead reckoning on the same odometry): end circle / tracked | 20.8 / 16.3 cm | 35.8 / 32.6 cm | — / 49.3 cm |
+| End circle: tags, rms, stated sigma; tracked truth − circle | 8, 3.1 cm, 3.2 cm; 4.5 cm | 14, 2.3 cm, 2.3 cm; 8.0 cm | — |
+| Tracked truth at the last step: sigma, steps since a fix | 5.0 cm, 0 (a tag fix) | 5.0 cm, 2 | 5.0 cm, 3 |
+| Decision latency per step: median (min–max) | 20.3 s (6.8–26.6) | 21.2 s (10.6–26.9) | 21.8 s (8.7–35.9) |
+| Step cycle: median (min–max) | 23.2 s (9.5–29.6) | 24.4 s (13.1–30.7) | 24.6 s (11.2–38.4) |
+| Cost | US$4.86 | US$5.40 | US$11.62 |
+| Final map: entries / confirmed / within 0.30 m / phantoms (of 20 tags) | 14 / 12 / 14 / 0 | 14 / 14 / 14 / 0 | 19 / 18 / 17 / **2** |
+| Pose sources of the reports | beacon fix 9, position fix 9, odometry 40, prior kept 1 | beacon fix 12, position fix 19, odometry 33 | beacon fix 21, position fix 39, odometry 70, prior kept 2 |
+| Decision = the coded procedure's on the same input | 59 of 59 | 64 of 64 | 131 of 131 |
+| Estimation-tool F1 against the procedure's calls | 1.00 | 0.99 | 0.99 |
+| Detections / of them 2.0–3.0 m (used) | 70 / 17 (17) | 95 / 28 (28) | 170 / 80 (78) |
+| The coded procedure replayed on the same observations, vs end circle | 7.2 cm | 4.4 cm | not replayed (did not end normally) |
+
+**All three episodes:**
+- 2 of 3 ended with DONE;
+- 255 steps and 251 moves; no refused `move` call, no emergency stop, no fallback, no ASK;
+- US$21.87, equal to the batch's spend ledger (the 578 "moves sent" include the transits and circles);
+- decision latency median 21.3 s (6.8–35.9; p95 28.2); step cycle median 24.4 s (9.5–38.4; p95 31.0).
+
+**How ep03 ended.**
+- The batch's limit on an episode's wall-clock time (`--episode-minutes`, default 60, which includes the transit and
+  the start circle) fired at 3,603 s, during step 130.
+- The turn Opus had just called was then refused by the executor (`executor_refused`): the only move not run.
+- At the next observation (row 131) the latch ended the episode without asking the model: `agent_called: false`, the
+  previous report carried forward, 0 s.
+- That row is left out of the latency and of the procedure comparison. Its final error (10.0 cm against the tracked
+  truth) is that carried-forward report against the tracked pose, with no motion in between.
+- This is a run limit, not a fault: no stall, contact or link loss, and the episode was still exploring (19 map
+  entries). The cap halts the batch and sets the latch as a safety halt does.
+- No end circle was turned, so ep03 has no end-circle truth.
+
+**With the room prompt, Opus reproduced the coded procedure.** It made the procedure's decision at every one of the
+254 steps compared, its estimation tool calls matched the procedure's with F1 0.99–1.00 (0.79–0.94 with the study
+prompt, whose 2.0 m rule rejects what the procedure accepts), and the procedure replayed on its observations ended
+within 0.2 cm of it on ep01 and ep02 (7.2 and 4.4 cm against 7.2 and 4.3). Its steps took longer than with the study prompt (median 21.3 against 15.1 s),
+with more detections to handle (335 against 148 over the set).
+
+## The sets side by side (by start)
+
+| Start | prompt30 (room prompt, primary) | prompt20 (study prompt, supplementary) |
+| --- | --- | --- |
+| S1 | DONE, 59 steps; 7.2 cm (end circle) / 3.9 cm (tracked); B0 20.8 cm; US$4.86 | DONE, 55 steps; 9.1 / 5.2 cm; B0 15.8 cm; US$3.83 |
+| S2 | DONE, 64 steps; 4.3 / 7.8 cm; B0 35.8 cm; US$5.40 | asked for help, `no_progress` after 46 steps; no end circle / 8.0 cm; US$3.03 |
+| S4 | halted at the 60-minute cap after 132 steps; no end circle / 10.0 cm; US$11.62 | DONE, 43 steps; 23.0 / 16.0 cm; B0 37.0 cm; US$1.86 |
+| Detections 2.0–3.0 m | 125 of 335, 123 used | 54 of 148, all rejected |
+| Set cost | US$21.87 | US$8.72 (rehearsals US$16.22) |
+
+These are not paired: each set drove its own paths, from the poses its transits reached, an hour apart.
+
+## The numbers (set prompt20, `opus-real-01`, supplementary)
 
 | | ep01 | ep02 | ep03 |
 | --- | --- | --- | --- |
@@ -96,7 +156,7 @@ What does not carry over:
   one episode at a time, the time a step's model turns and tool calls took (`seconds`). The step cycle adds the
   move, the settling and the sensing.
 
-## R1: each car episode against its rehearsal
+## R1 (set prompt20 only; prompt30 was not rehearsed): each car episode against its rehearsal
 
 The rehearsals ran in the batch runner's simulated car with the same starts, agent, prompt, tools and arguments
 (rule R1):
@@ -198,7 +258,7 @@ circle:
    - The recorder's session README prints `buildK2a_d485d7ab` in its firmware field. That field is
      `record_session.sh`'s default (`BM_PICO_BUILD`), not read from the chip; the stand test of 2026-11-28 records
      K2s, and the chip was not re-read.
-3. **The study prompt, not the room prompt.**
+3. **The study prompt, not the room prompt, in opus-real-01 (prompt20).**
    - The batches (real, both rehearsals and the smoke test) ran `prompts/robot_system_prompt_v3.3.txt`, whose rule 3
      rejects detections beyond 2.0 m. `tools/car_batch.py` defaults `--prompt` to it, and the arguments gave none.
    - The design values were the real runs' (`configs/dv-real.json`, 3.0 m) and `--max-range` was 3.0, so detections
@@ -211,15 +271,22 @@ circle:
    - Opus's notes say the same (ep03 step 38: "I rejected all four tags because each was 2.70-2.83 m away, past the
      2.0 m limit").
    - On the car it rejected all 54 of the 148 detections beyond 2.0 m, and in the rehearsals all 88 of 243.
-     Because the rehearsals had the same prompt, R1 holds.
+     Because the rehearsals had the same prompt, R1 holds for that set.
+   - Xiaohui chose to rerun the three episodes with the room prompt: opus-real-02, whose config hash reproduces with
+     the room prompt (`807e29927b2b`). It is the primary set.
 4. **ep02 has no end circle** (above).
 5. **ep03 was resumed after a guard halt, with the car moved by Xiaohui** (above). Its start pose came from the
    batch's own circles, as for every episode. The first circle of the resumed run started from the camera look, not
    from a taped pose.
+6. **No R1 rehearsal for opus-real-02 (prompt30).** Xiaohui's decision, to save cost and time ("skip the rehearsal
+   ... to avoid extra cost and time"). Its episodes have no simulated counterpart; the prompt20 rehearsal ran the
+   other prompt.
+7. **opus-real-02 ep03 ended by the 60-minute episode cap**, a run limit set before the batches, not a fault of the car
+   or the agent; no end circle (above).
 
 ## What is not established, and what not to conclude
 
-- **n = 3, one model, one room, one night.** No comparison here is a test, and nothing orders Opus against the coded
+- **n = 3 per set, one model, one room, one night.** No comparison here is a test, and nothing orders Opus against the coded
   procedure on the car. There is no paired procedure episode, and the replayed procedure saw Opus's moves.
 - **Not that the 2.0 m limit caused ep03's error.** Replayed with 3.0 m, the procedure ended farther off on that
   episode. A run with the room prompt was not made.

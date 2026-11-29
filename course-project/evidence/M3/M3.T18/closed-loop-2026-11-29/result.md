@@ -7,7 +7,7 @@ Descriptive only: n = 3 per set, not pre-registered. Errors in cm; the end circl
 | Episode | Start | Ended | Steps | Moves | Refused move calls | Emergency stops | ASKs | Steps with no move allowed | Final error vs end circle (cm / deg) | vs tracked truth (cm / deg) | B0 vs end circle / tracked (cm) | Decision latency median (min–max) s | Step cycle median (min–max) s | Cost US$ | Map entries / confirmed / tags within 0.30 m / phantoms |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ep01-a1 | S1 | DONE | 55 | 54 | 0 | 0 | 0 | 0 | 9.1 / 5.4 | 5.2 / 0.6 | 15.8 / 7.9 | 16.8 (7.2–25.8) | 19.7 (9.7–30.1) | 3.83 | 10 / 10 / 10 / 0 |
-| ep02-a1 | S2 | error (no_progress) | 46 | 43 | 0 | 0 | 2 | 3 | none (no end circle) | 8.0 / 1.2 | — / 24.5 | 16.9 (8.3–23.6) | 19.5 (10.7–28.1) | 3.03 | 10 / 7 / 10 / 0 |
+| ep02-a1 | S2 | error (no_progress) | 46 | 43 | 0 | 0 | 2 | 3 | none (no end circle: the episode ended by error (no_progress); the batch's end circle was then refused (guard_blocked)) | 8.0 / 1.2 | — / 24.5 | 16.9 (8.3–23.6) | 19.5 (10.7–28.1) | 3.03 | 10 / 7 / 10 / 0 |
 | ep03-a1 | S4 | DONE | 43 | 42 | 0 | 0 | 0 | 0 | 23.0 / 11.9 | 16.0 / 3.5 | 37.0 / 31.7 | 10.3 (7.2–17.8) | 12.9 (9.7–20.3) | 1.86 | 2 / 2 / 2 / 0 |
 
 All 3: 144 steps, 139 moves, US$8.72 (the batch's spend ledger: US$8.72); decision latency median 15.1 s (7.2–25.8), step cycle median 17.9 s (9.7–30.1).
@@ -37,6 +37,44 @@ All 3: 144 steps, 139 moves, US$8.72 (the batch's spend ledger: US$8.72); decisi
 | ep03-a1 | opus-real-01-dry-ep3 ep01-a1 | S4 | DONE / DONE | 43 / 42 | 42 / 41 | 23.0 / — | 16.0 / 1.8 | 2.0 | 37.0 / — | 25 of 32 / 21 of 24 | 2 / 2 | 1.86 / 1.71 |
 |  | (no end-circle truth in this rehearsal: the end circle's fix was blended with the tracked pose (not independent of the tracker)) | | | | | | | | | | | |
 | ep03-a1 | opus-real-01-dry ep03-a1 | S4 | DONE / DONE | 43 / 43 | 42 / 42 | 23.0 / 2.0 | 16.0 / 1.9 | 1.9 | 37.0 / 1.6 | 25 of 32 / 22 of 27 | 2 / 2 | 1.86 / 1.80 |
+
+## Set prompt30: batch `opus-real-02` (config 65098a5eafa3), prompt `prompts/robot_system_prompt_v3.3-room.txt`
+
+| Episode | Start | Ended | Steps | Moves | Refused move calls | Emergency stops | ASKs | Steps with no move allowed | Final error vs end circle (cm / deg) | vs tracked truth (cm / deg) | B0 vs end circle / tracked (cm) | Decision latency median (min–max) s | Step cycle median (min–max) s | Cost US$ | Map entries / confirmed / tags within 0.30 m / phantoms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ep01-a1 | S1 | DONE | 59 | 58 | 0 | 0 | 0 | 0 | 7.2 / 4.4 | 3.9 / 0.6 | 20.8 / 16.3 | 20.3 (6.8–26.6) | 23.2 (9.5–29.6) | 4.86 | 14 / 12 / 14 / 0 |
+| ep02-a1 | S2 | DONE | 64 | 63 | 0 | 0 | 0 | 0 | 4.3 / 5.6 | 7.8 / 0.2 | 35.8 / 32.6 | 21.2 (10.6–26.9) | 24.4 (13.1–30.7) | 5.40 | 14 / 14 / 14 / 0 |
+| ep03-a1 | S4 | latch (latch file HALT.LATCH) | 132 | 130 | 0 | 0 | 0 | 0 | none (no end circle: the episode ended by latch (episode_wall_clock)) | 10.0 / 2.6 | — / 49.3 | 21.8 (8.7–35.9) | 24.6 (11.2–38.4) | 11.62 | 19 / 18 / 17 / 2 |
+
+All 3: 255 steps, 251 moves, US$21.87 (the batch's spend ledger: US$21.87); decision latency median 21.3 s (6.8–35.9), step cycle median 24.4 s (9.5–38.4).
+
+### More per episode
+
+| Episode | Pose sources of the reports | Map RMSE (cm) | Estimation-tool F1 vs the procedure (P / R) | Decision = procedure's | slip_suspected steps | Tokens in (cached) / out | Steps span (min) | Tracked truth at the end: sigma (cm), steps since a fix | Tracked truth − end circle (cm) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ep01-a1 | beacon_fix 9, odometry 40, position_fix 9, prior_kept 1 | 11.9 | 1.00 (0.99 / 1.00) | 59 of 59 | 0 | 3243235 (2972251) / 145418 | 22.3 | 5.0, 0 | 4.5 |
+| ep02-a1 | beacon_fix 12, odometry 33, position_fix 19 | 14.2 | 0.99 (0.99 / 1.00) | 64 of 64 | 0 | 3696815 (3401962) / 162203 | 24.8 | 5.0, 2 | 8.0 |
+| ep03-a1 | beacon_fix 21, odometry 70, position_fix 39, prior_kept 2 | 14.9 | 0.99 (0.98 / 1.00) | 131 of 131 | 0 | 7613649 (6978597) / 352399 | 53.1 | 5.0, 3 | — |
+
+### Detections from 2.0 to 3.0 m (beyond the study prompt's limit, within the room prompt's)
+
+| Episode | Detections (largest range, m) | 2.0–3.0 m | of them rejected by the agent | used | steps whose every detection was beyond 2.0 m |
+| --- | --- | --- | --- | --- | --- |
+| ep01-a1 | 70 (2.93) | 17 | 0 | 17 | 6 of 40 |
+| ep02-a1 | 95 (2.99) | 28 | 0 | 28 | 7 of 48 |
+| ep03-a1 | 170 (2.99) | 80 | 2 | 78 | 31 of 86 |
+
+### R1: each car episode against its rehearsal in simulation
+
+No rehearsal for this set (not run, by the author's decision (a deviation from R1)).
+
+## The sets side by side, by start
+
+| Start | prompt20: ended, steps, vs end circle / tracked (cm), B0 vs end circle (cm), detections 2.0–3.0 m rejected / used, US$ | prompt30: ended, steps, vs end circle / tracked (cm), B0 vs end circle (cm), detections 2.0–3.0 m rejected / used, US$ |
+| --- | --- | --- |
+| S1 | DONE, 55, 9.1 / 5.2, 15.8, 11 / 0, 3.83 | DONE, 59, 7.2 / 3.9, 20.8, 0 / 17, 4.86 |
+| S2 | error (no_progress), 46, — / 8.0, —, 18 / 0, 3.03 | DONE, 64, 4.3 / 7.8, 35.8, 0 / 28, 5.40 |
+| S4 | DONE, 43, 23.0 / 16.0, 37.0, 25 / 0, 1.86 | latch (latch file HALT.LATCH), 132, — / 10.0, —, 2 / 78, 11.62 |
 
 ## The real B2 episodes from the same starts (evidence/M3/M3.T19/real-2026-11-25/result.json; not paired)
 

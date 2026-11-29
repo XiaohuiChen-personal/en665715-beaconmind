@@ -190,16 +190,27 @@ def episode(data, batch, label, entry, world_doc, recompute, car):
     mp = {k: m[k] for k in ("n_entries", "confirmed", "tags_found", "phantoms", "map_rmse_m", "map_precision", "map_recall")}
     if not car:
         mp.update({k: m[k] for k in ("tags_ever_detected", "assoc_precision", "assoc_recall")})
-    secs = [float(r.get("seconds") or 0.0) for r in rows]
+    # the model's time per step, over the steps it was asked (a row the latch ended before the request has 0 s)
+    secs = [float(r.get("seconds") or 0.0) for r in rows if r.get("agent_called") is not False]
     t = [r["t_unix"] for r in _jsonl(os.path.join(ep_dir, "backend", "steps.jsonl"))]
     cycle = [b - a for a, b in zip(t, t[1:])]
     decisions = {}
     for r in rows:
         decisions[r["decision"]] = decisions.get(r["decision"], 0) + 1
-    no_move = sum(1 for r in rows if not (r["observation"]["safety"].get("forward_allowed")
+    no_move = sum(1 for r in rows if r.get("agent_called") is not False and not (r["observation"]["safety"].get("forward_allowed")
                                          or r["observation"]["safety"].get("turn_allowed")
                                          or r["observation"]["safety"].get("backward_allowed")))
     ec = truths["end_circle"]
+    why = truths["end_circle_why"]
+    if ec is None and not entry.get("end_fix") and entry["result"]["ended_by"] not in ("DONE", "budget"):
+        # real_replay's wording ("the batch halted in it") is for a halt inside the end circle; here the episode
+        # itself was ended (no_progress, or a halt during the episode), and no end circle was turned or it was refused
+        why = "no end circle: the episode ended by %s (%s)%s" % (
+            entry["result"]["ended_by"], entry["result"]["detail"].split(":")[0] if entry["result"]["ended_by"] == "error"
+            else (entry.get("halt") or {}).get("code") if isinstance(entry.get("halt"), dict) else entry["result"]["detail"],
+            "; the batch's end circle was then refused (%s)" % entry["halt"]["code"]
+            if isinstance(entry.get("halt"), dict) and entry["result"]["ended_by"] == "error" else "")
+    end_world = entry.get("end_pose_world") or _jsonl(os.path.join(ep_dir, "truth.jsonl"))[-1]["tracked_world"]["pose"]
     out = {"batch": batch, "label": label, "episode": entry["id"], "scenario": entry["scenario"], "seed": seed,
            "status": entry["status"], "ended_by": entry["result"]["ended_by"], "detail": entry["result"]["detail"],
            "halt_after": (entry.get("halt") or {}).get("code") if isinstance(entry.get("halt"), dict) else entry.get("halt"),
@@ -217,7 +228,7 @@ def episode(data, batch, label, entry, world_doc, recompute, car):
            "cost_usd": round(sum(float(r.get("cost_usd") or 0.0) for r in rows), 4),
            "end_circle": None if ec is None else {k: ec[k] for k in ("n_tags", "rms_m", "sigma_xy_m", "logged_truth_off_m",
                                                                         "logged_truth_off_deg")},
-           "end_circle_why": truths["end_circle_why"],
+           "end_circle_why": why,
            "truth_last_step": {"sigma_xy_m": live["truth_sigma_xy_m"], "is_a_fix": live["truth_is_a_fix"],
                                "steps_since_fix": rows[-1]["truth"].get("steps_since_fix")},
            "recomputed_equals_logged_m": None,
@@ -228,12 +239,13 @@ def episode(data, batch, label, entry, world_doc, recompute, car):
                               "vs_sim_truth_m": b0.get("vs_sim_truth_m")},
            "batch_summary_final_pose_error": entry.get("final_pose_error"),
            "start_fix": {k: (entry.get("start_fix") or {}).get(k) for k in ("n_tags", "rms_m", "sigma_xy_m")},
-           # where the episode ended, by the batch's tracked pose (arena frame): the nearest wall and driving-area edge
-           "end_tracked_world": entry.get("end_pose_world"),
-           "end_to_wall": edge_distance((entry["end_pose_world"]["x_m"], entry["end_pose_world"]["y_m"]),
-                                        world_doc["arena"]["polygon_m"]),
-           "end_to_drive_edge": edge_distance((entry["end_pose_world"]["x_m"], entry["end_pose_world"]["y_m"]),
-                                              world_doc["arena"]["drive_polygon_m"]),
+           # where the episode ended, by the batch's tracked pose (arena frame; the manifest's end_pose_world, or the
+           # last truth row's tracked pose for an episode a halt ended): the nearest wall and driving-area edge
+           "end_tracked_world": end_world,
+           "end_to_wall": edge_distance((end_world["x_m"], end_world["y_m"]), world_doc["arena"]["polygon_m"]),
+           "end_to_drive_edge": edge_distance((end_world["x_m"], end_world["y_m"]), world_doc["arena"]["drive_polygon_m"]),
+           # a move the executor refused after the model's call was accepted (a halt arriving during the step)
+           "executor_refused": s["move_results"].get("refused", 0),
            "dead_reckoning_episode": {k: (entry.get("dead_reckoning_episode") or {}).get(k)
                                       for k in ("by_odometry_m", "by_tags_m", "miss_m", "path_m", "tags_over_odometry")}}
     if truths.get("recomputed"):
@@ -384,6 +396,7 @@ def batch_record(data, name):
            "initial_poses": man.get("initial_poses"), "cleared": man.get("cleared"),
            "rig_session": (man.get("rig") or {}).get("session"), "max_range_m": man["params"]["max_range_m"],
            "dv_file": man["params"]["dv_file"], "slip_sigma_per_m": man["params"]["odometry_slip_sigma_per_m"],
+           "episode_wall_s": man["params"].get("episode_wall_s"), "max_steps": man["params"].get("max_steps"),
            "prompt": prompt_of(man)}
     inputs = {"manifest_sha12": sha12(pathlib.Path(bdir, "manifest.json")),
               "seed_logs_sha12": {e["id"]: sha12(pathlib.Path(bdir, "episodes", e["id"], "seed_%d.jsonl" % e["seed"]))
@@ -397,7 +410,7 @@ def totals(data, eps):
     for e in eps:
         bdir = os.path.join(data, "batches", e["batch"], "episodes", e["episode"])
         rows = _jsonl(os.path.join(bdir, "seed_%d.jsonl" % e["seed"]))
-        secs += [float(r.get("seconds") or 0.0) for r in rows]
+        secs += [float(r.get("seconds") or 0.0) for r in rows if r.get("agent_called") is not False]
         t = [r["t_unix"] for r in _jsonl(os.path.join(bdir, "backend", "steps.jsonl"))]
         cyc += [b - x for x, b in zip(t, t[1:])]
     return {"episodes": len(eps), "done": sum(e["ended_by"] == "DONE" for e in eps),
@@ -405,6 +418,8 @@ def totals(data, eps):
             "refused_move_calls": sum(e["summary"]["refused_move_calls"] for e in eps),
             "emergency_stops": sum(e["summary"]["emergency_stops"] for e in eps),
             "asks": sum(e["asks"] for e in eps), "fallbacks": sum(e["summary"]["fallbacks"] for e in eps),
+            "executor_refused": sum(e["executor_refused"] for e in eps),
+            "halted_without_request": sum(e["summary"]["halted_without_request"] for e in eps),
             "cost_usd": round(sum(e["cost_usd"] for e in eps), 2),
             "decision_latency_s": spread(secs), "step_cycle_s": spread(cyc),
             "range_limit": {k: (max if k == "max_range_m" else sum)(e["range_limit"][k] or 0 for e in eps)
