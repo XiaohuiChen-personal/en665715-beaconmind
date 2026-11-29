@@ -25,6 +25,9 @@ CST, about 8 s and US$0.03 a step. Spend approved by Xiaohui: the rehearsal and 
 in all. The real batch starts only if the rehearsal completes, with Xiaohui at the car filming the session clock and
 then episode 1.
 
+**The Pico stayed up past 60 minutes on `buildK2s_b5ab4159` (closes the open lease test):** at 22:32:33 CST uptime
+3,664 s, `boots` 0, one micro-ROS session since the 21:31 power cycle, 5 of 5 pings (`floor-check-2026-11-28.md`).
+
 **Pass marker re-recorded (22:16 CST)** on the Spark at `a4a8505`: stand `20261128-213153-stand-test-new-right-motor`,
 floor `20261128-214749-floor-check-new-right-motor`, world `real-room.json`.
 

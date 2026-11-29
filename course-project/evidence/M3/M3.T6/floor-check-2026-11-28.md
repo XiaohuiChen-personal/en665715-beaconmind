@@ -111,6 +111,13 @@ odometry from the last two-tag fix, to the next three-tag fix): a ratio of about
 seen on 2026-11-25 (0.83 to 0.86). Rough (two turn sets in the path), but it says the slip is the floor, not the
 motor, and `--slip-sigma 0.3` still fits.
 
+## The Pico past 60 minutes on `buildK2s_b5ab4159`
+
+The open item of 2026-11-25 (the longest run on K2s was then 13 minutes; K2a had dropped off at the DHCP lease's 60
+minutes). From the power cycle at about 21:31 CST, `car.sh state` at 22:32:33 CST: `uptime_ms` 3,664,358, `boots` 0,
+`sessions` 1 (no micro-ROS reconnection), telemetry fresh, `cutoffs` 1 (the battery-off move), not locked; 5 of 5
+pings. The static address (no lease) held past the hour.
+
 ## Open
 
 - The right wheel's scale rests on the left wheel's tape value and the gyro; a later batch's range check is its next
