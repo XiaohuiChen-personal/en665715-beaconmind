@@ -43,7 +43,11 @@ IMAGE=beaconmind-ros:humble
 BAG_C=bm-rec-bag
 AGENT_C=bm-micro-ros-agent
 RELAY_S=bm-cam-relay
-PICO_BUILD="${BM_PICO_BUILD:-buildK2a_d485d7ab}"
+# The image last flashed on the Pico, typed here because the chip reports no build id (BM_PICO_BUILD overrides it).
+# buildK2s_b5ab4159 since 2026-11-25 12:52 CST (CONTEXT.md); every session before 2026-11-29 that says buildK2a_d485d7ab
+# and started after that flash carries this stale default, not a reading from the car.
+# AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-29: updated the default after the review found the stale label.
+PICO_BUILD="${BM_PICO_BUILD:-buildK2s_b5ab4159}"
 
 die() { echo "record_session: $*" >&2; exit 1; }
 now_utc() { date -u +%Y-%m-%dT%H:%M:%S.%3NZ; }
