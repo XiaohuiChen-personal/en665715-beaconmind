@@ -51,6 +51,9 @@ data).
 - **Labels are honest.** "SIMULATION · Kinematic simulator (kinsim) · Claude Opus 5.5 drives"; the provenance line
   says kinsim, nominal tag positions, one episode, the noise seed, and that the moves are drawn at their commanded
   speed because the simulator moves instantly. The validator clip is labelled "SCRIPTED TEST: a scripted test model, not a real model".
+  Both parts' provenance lines name the system prompt the episodes ran with and its range rule ("study prompt v3.3,
+  tags accepted to 2.0 m"), read from the prompt file the config names (`prompt`; the batch logs only a hash of it,
+  and the filmed run and its rehearsal used the default study prompt).
 - **Nothing hidden is narrated.** The logs hold tool calls, results, the report and its one-sentence note, not the
   model's reasoning; the panel and the captions show only those. A caption (`captions.py`) is a few words per phrase,
   growing through the step: what the observation held, what the calls so far did (a tag matched, a fix, a tag

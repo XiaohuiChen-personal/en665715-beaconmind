@@ -54,6 +54,8 @@
   "spend": "data/batches/opus-real-01-dry/spend.jsonl",
   "world": "configs/arenas/real-room.json",
   "truth": "sim",
+  "prompt": "prompts/robot_system_prompt_v3.3.txt",
+  "$prompt": "not logged by the batch apart from a hash inside its config hash: tools/car_batch.py's default prompt, the batch having been launched without --prompt (the lead, 2026-11-29); the model's rows agree: detections beyond the limit are never gated or mapped",
   "label": "Kinematic simulator: the rehearsal · Claude Opus 5.5 drives",
   "target_s": 90,
   "target_s_without_car": 165,
@@ -69,7 +71,7 @@
   "end_hold_s": 2,
   "legend_step": 24,
   "view_rot_world_deg": 90,
-  "provenance": "kinsim (kinematic simulator): dry run of the car batch · surveyed room, {{sim.tags}} tags, start {{sim.start-id}}, {{sim.date}} · moves drawn at the commanded {{sim.v-max}} m/s, {{sim.w-max}}°/s (the simulator moves instantly) · grey car: the simulator's pose",
+  "provenance": "kinsim, dry run of the car batch · study prompt {{sim.prompt-version}}, tags accepted to {{sim.prompt-range-m}} m · surveyed room, start {{sim.start-id}}, {{sim.date}} · moves drawn at the commanded {{sim.v-max}} m/s, {{sim.w-max}}°/s (kinsim moves instantly) · grey car: simulator pose",
   "validator": {
    "trace": "evidence/M2/M2.T7/closed-loop/scripted_validator_trace.json",
    "seed": 1010,
@@ -106,6 +108,8 @@
    "episode": "ep01-a1",
    "spend": "data/batches/opus-real-01/spend.jsonl",
    "world": "configs/arenas/real-room.json",
+   "prompt": "prompts/robot_system_prompt_v3.3.txt",
+   "$prompt": "not logged by the batch apart from a hash inside its config hash: tools/car_batch.py's default prompt, the batch having been launched without --prompt (the lead, 2026-11-29); the model's rows agree: detections beyond the limit are never gated or mapped",
    "phone_video": "data/real/20261128-235828-batch-opus-real-01/phone/IMG_8465-proxy-1080x1920-25fps.mp4",
    "$phone_video": "a proxy of phone/IMG_8465.MOV (HEVC 3840x2160, rotation -90, 120 fps, 23:58.9): the same timeline, decoded upright and resampled to 25 fps at 1080 x 1920 without sound by the imageio-ffmpeg build on the Spark (2026-11-29)",
    "clock_readings": [
@@ -118,7 +122,8 @@
    ],
    "$clock_readings": "read by eye from every frame (120 fps) of the two filmed shots of tools/session_clock.py on the Mac (agrees with the Spark within about 0.1 s): each reading is the first frame showing the new tenth, minus half a frame",
    "phone_crop": null,
-   "label": "Claude Opus 5.5 drives the real car"
+   "label": "Claude Opus 5.5 drives the real car",
+   "provenance": "REAL CAR · {{car.date}} · study prompt {{car.prompt-version}}, tags accepted to {{car.prompt-range-m}} m · phone and camera on the Spark's clock (clock filmed at the clip's start and end) · camera read only when the agent looks · wheels from the move logs"
   },
   "$inputs_example": {
    "recorder_session": "data/real/<YYYYmmdd-HHMMSS>-<label>",

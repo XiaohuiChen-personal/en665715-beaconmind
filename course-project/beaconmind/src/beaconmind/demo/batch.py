@@ -223,6 +223,26 @@ def phantom_entries(entries, tags, radius=E.MAP_RADIUS_M):
     return n
 
 
+def prompt_numbers(nums, root, prompt_path, prefix, note=None):
+    """The system prompt the episode ran with: prefix.prompt-version from its file name (robot_system_prompt_<v>.txt)
+    and prefix.prompt-range-m from its rule 3 (a detection is rejected when range_m > <limit>). The batch logs only a
+    hash of the prompt inside its config hash, so the file is named in the configuration, with `note` saying why."""
+    import re
+    path = prompt_path if os.path.isabs(prompt_path) else os.path.join(root, prompt_path)
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    m = re.fullmatch(r"robot_system_prompt_(v[0-9.]+(?:-[a-z]+)?)\.txt", os.path.basename(path))
+    if not m:
+        raise ValueError("%s is not a robot_system_prompt_<version>.txt file" % path)
+    lim = re.findall(r"Per detection: rejected if [^\n]*?range_m > ([0-9]+(?:\.[0-9]+)?)", text)
+    if len(lim) != 1:
+        raise ValueError("%s: expected one range rule, found %d" % (path, len(lim)))
+    src = os.path.relpath(path, root) + ((" (" + note + ")") if note else "")
+    nums.put(prefix + ".prompt-version", m.group(1), src + ": file name")
+    nums.put(prefix + ".prompt-range-m", lim[0], src + ": rule 3, rejected if range_m > the limit")
+    return nums
+
+
 def batch_numbers(nums, ep, prefix):
     """Put the episode's numbers under prefix.* with their sources (every one read or counted from the logs)."""
     src = ep.batch["source"]

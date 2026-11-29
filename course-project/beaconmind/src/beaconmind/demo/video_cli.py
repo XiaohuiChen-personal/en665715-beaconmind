@@ -100,6 +100,9 @@ class Build:
                 if self.sim_is_batch:
                     from . import batch as B
                     B.batch_numbers(n, self.sim_episode, "sim")
+                    if self.cfg["sim"].get("prompt"):
+                        B.prompt_numbers(n, self.root, self.cfg["sim"]["prompt"], "sim",
+                                         self.cfg["sim"].get("$prompt"))
                 else:
                     N.episode_numbers(n, self.sim_episode, self.cfg["sim"].get("evidence_summary"))
                 if self.cfg["sim"].get("validator"):
@@ -123,6 +126,9 @@ class Build:
                 if getattr(car.ep, "batch", None):
                     from . import batch as B
                     B.batch_numbers(n, car.ep, "car")
+                    if self.car_inputs.get("prompt"):
+                        B.prompt_numbers(n, self.root, self.car_inputs["prompt"], "car",
+                                         self.car_inputs.get("$prompt"))
                 n.put("car.think-speed", str(int(car.think_speed)), "fitted: the smallest whole waiting speed that "
                       "fits the car part's target")
                 n.put("car.move-speed", "%g" % car.move_speed, "configs/demo_video.json car.move_speeds (the first "

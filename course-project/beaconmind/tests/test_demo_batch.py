@@ -204,3 +204,19 @@ def test_the_video_s_episodes_agree_with_their_batch(part):
         moves = [s for s in ep.steps if s.move]
         assert len(ep.move_windows) == len(moves)
         assert all(0.2 < s.move_t1 - s.move_t0 < 4.0 for s in moves)
+
+
+def test_the_prompt_numbers_come_from_its_file_name_and_its_range_rule(tmp_path):
+    p = tmp_path / "prompts" / "robot_system_prompt_v9.1-room.txt"
+    p.parent.mkdir()
+    p.write_text("RULES\n3 Per detection: rejected if quality < 0.5, range_m > 3.0, or an id outside 0-29.\n")
+    n = B.prompt_numbers(N.Numbers(), str(tmp_path), "prompts/robot_system_prompt_v9.1-room.txt", "car", "why")
+    assert (n["car.prompt-version"], n["car.prompt-range-m"]) == ("v9.1-room", "3.0")
+    assert n.source("car.prompt-range-m").startswith("prompts/robot_system_prompt_v9.1-room.txt (why)")
+    p.write_text("no range rule here")
+    with pytest.raises(ValueError):
+        B.prompt_numbers(N.Numbers(), str(tmp_path), str(p), "car")
+    for name in ("robot_system_prompt_v3.3.txt", "robot_system_prompt_v3.3-room.txt"):
+        if os.path.exists(os.path.join(ROOT, "prompts", name)):
+            m = B.prompt_numbers(N.Numbers(), ROOT, os.path.join("prompts", name), "x")
+            assert m["x.prompt-range-m"] == ("3.0" if "room" in name else "2.0")
