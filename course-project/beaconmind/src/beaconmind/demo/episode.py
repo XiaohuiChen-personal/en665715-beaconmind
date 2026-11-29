@@ -19,7 +19,8 @@ Every pose here is in the episode's map frame (plan C1: the start pose is the or
 recomputes the numbers the video shows and compares them with the harness's own summary, so a reader error cannot
 reach the screen silently.
 
-AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote this reader.
+AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote this reader; 2026-11-29: spend rows from a car
+batch, the turns' model ids.
 """
 import glob
 import json
@@ -71,6 +72,7 @@ class Step:
     prior: dict = None        # the previous estimate composed with this step's odometry (the first tool call's answer)
     fallback: bool = False
     note: str = None
+    turn_models: list = None  # the model id each turn logged
 
 
 @dataclass
@@ -189,11 +191,12 @@ def move_seconds(move):
     return d + a
 
 
-def load_episode(run_dir, seed=None, time_base="steps", backend_steps=None, draw_motion=False):
+def load_episode(run_dir, seed=None, time_base="steps", backend_steps=None, draw_motion=False, spend_rows=None):
     """Episode of one run folder. time_base "steps" (simulator) or "epoch" (real car; needs the epoch logs).
     draw_motion (steps time base only): give every executed move the duration it takes at its commanded speed limits
     (move_seconds), inserted after the step's report; Episode.logged_time() then takes those drawn seconds out
-    again, so the clock on screen stays the harness's own."""
+    again, so the clock on screen stays the harness's own. spend_rows (epoch time base): the model turns' spend rows
+    when they are not in the run folder (a car batch keeps one spend.jsonl for all its episodes: batch.py)."""
     seed = find_seed(run_dir, seed)
     rows = sorted(_jsonl(os.path.join(run_dir, "seed_%d.jsonl" % seed)), key=lambda r: r["step"])
     if [r["step"] for r in rows] != list(range(len(rows))):
@@ -203,7 +206,8 @@ def load_episode(run_dir, seed=None, time_base="steps", backend_steps=None, draw
     summary = _json(p("seed_%d.summary.json" % seed)) if os.path.exists(p("seed_%d.summary.json" % seed)) else {}
     run = _json(p("run.json")) if os.path.exists(p("run.json")) else {}
     moves = _jsonl(p("seed_%d.moves.jsonl" % seed)) if os.path.exists(p("seed_%d.moves.jsonl" % seed)) else []
-    spend = _jsonl(p("spend.jsonl")) if os.path.exists(p("spend.jsonl")) else []
+    spend = list(spend_rows) if spend_rows is not None else (
+        _jsonl(p("spend.jsonl")) if os.path.exists(p("spend.jsonl")) else [])
     scene = world.get("scene")
     tags = (scene or {}).get("tags") or world.get("world") or []
     tags = [{k: t.get(k) for k in ("tag", "id", "x_m", "y_m", "normal_deg", "uid", "wall")} for t in tags]
@@ -249,7 +253,8 @@ def _step(r, t0, t_report, move_t0, move_t1, turn_ends=None, t1=None):
                 move=r.get("executed_move"), move_calls=r.get("move_calls") or [],
                 violations=r.get("violations") or [], truth=r.get("truth"),
                 estimate=r.get("estimate_pose") or report.get("pose"), prior=r.get("harness_prior"),
-                fallback=bool(r.get("fallback")), note=report.get("note"))
+                fallback=bool(r.get("fallback")), note=report.get("note"),
+                turn_models=[{"model": tr.get("model")} for tr in turns])
 
 
 def place_calls_at(calls, turns, turn_ends, t0, t_end):
