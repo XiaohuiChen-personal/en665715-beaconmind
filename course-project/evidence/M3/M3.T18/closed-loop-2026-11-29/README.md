@@ -1,16 +1,29 @@
 # Closed-loop Claude Opus 5.5 episodes on the real car, 2026-11-29 (M3.T18; work list 3.5; report rows 6 and 7)
 
-Three exploration episodes on the car in which Claude Opus 5.5 chose every move. The validator and the batch
-runner's guard checked each move. Batch `opus-real-01`, config `ce1e244b17f2`, code `a4a8505`, 2026-11-28 23:58 to
-2026-11-29 01:04 CST. The run itself is in `course-project/CONTEXT.md`, entry 2026-11-28; the runner is described in
-[`../../M3.T12/batch-runner/README.md`](../../M3.T12/batch-runner/README.md).
+Claude Opus 5.5 chose every move of three exploration episodes per batch (S1, S2, S4). The validator and the batch
+runner's guard checked each move. The runner is described in
+[`../../M3.T12/batch-runner/README.md`](../../M3.T12/batch-runner/README.md), and the runs in `course-project/CONTEXT.md`,
+entry 2026-11-28.
 
-**This is descriptive only.** n = 3, nothing was pre-registered, and no test, interval or verdict is drawn. Every
-number below is computed by [`closed_loop_car.py`](closed_loop_car.py), which writes [`result.json`](result.json)
-and [`result.md`](result.md) and prints `result.md`. The one exception is the procedure replay, which is
-[`procedure-replay.md`](procedure-replay.md)/[`.json`](procedure-replay.json), written by `tools/real_replay.py analyze`.
+There are two sets, one per batch, analysed by the same script:
 
-## The numbers
+| Set | Batch | Prompt | Rehearsal (R1) | Role in the report |
+| --- | --- | --- | --- | --- |
+| `prompt20` | `opus-real-01` (config `ce1e244b17f2`, code `a4a8505`), 2026-11-28 23:58 to 01:04 CST | the study prompt v3.3: rule 3 rejects detections beyond **2.0 m** (a launch error, deviation 3 below) | `opus-real-01-dry`, `opus-real-01-dry-ep3` | supplementary |
+| `prompt30` | `opus-real-02`, from 01:26 CST, the rerun | the room variant: **3.0 m**, as the real-log replays and the simulated closed loop | none (the author's decision: a deviation from R1) | primary, **not yet analysed here** |
+
+**This record covers `prompt20` only, so far.** `prompt30` is added when its batch has finished: copy
+`batches/opus-real-02` to the data root and rerun the script, which then writes both sets and a side-by-side table.
+Then run the procedure replay for it ("Files").
+
+**This is descriptive only.** n = 3 per set, nothing was pre-registered, and no test, interval or verdict is drawn.
+Every number below is computed by [`closed_loop_car.py`](closed_loop_car.py), which writes
+[`result.json`](result.json) and [`result.md`](result.md) (one section per set) and prints `result.md`. The one
+exception is the procedure replay ([`procedure-replay-prompt20.md`](procedure-replay-prompt20.md)/[`.json`](procedure-replay-prompt20.json)),
+which is written by `tools/real_replay.py analyze`. The report's numbers are the keys `closedloop.<set>.*`
+(`tools/report_assets.py`).
+
+## The numbers (set prompt20, `opus-real-01`)
 
 | | ep01 | ep02 | ep03 |
 | --- | --- | --- | --- |
@@ -71,7 +84,7 @@ What does not carry over:
   paths, so there is no B2 estimate on the same steps.
   - The free stand-in is the coded procedure **replayed** on Opus's observations and moves, with the real runs'
     design values (3.0 m range limit): `tools/real_replay.py run --provider procedure`, then `analyze`
-    ([`procedure-replay.md`](procedure-replay.md)).
+    ([`procedure-replay-prompt20.md`](procedure-replay-prompt20.md)).
   - It ended 9.1 cm (ep01) and **41.5 cm** (ep03) from the end circle, against Opus's 9.1 and 23.0 cm.
   - ep02 is not converted by `convert_batch`, because it did not end normally.
   - The analysis tool's "B2" column there is again the live driver, Opus.
@@ -225,11 +238,13 @@ circle:
     phone video and the bags. All 73 JSON and JSONL files of the four Opus batch folders have the same sha256 as on
     the Spark (checked 2026-11-29). `result.json` keeps each manifest's and seed log's sha12 under `inputs`.
 - `result.json`, `result.md`: its output.
-- `procedure-replay.json`, `procedure-replay.md`, `procedure-run.json`: the coded procedure replayed on ep01 and ep03.
-  - Commands: `real_replay.py convert --batch <data root>/batches/opus-real-01 --out
+- `procedure-replay-<set>.json`, `.md`, `procedure-run-<set>.json`: the coded procedure replayed on each set's
+  DONE episodes (prompt20: ep01 and ep03).
+  - Commands (here for prompt20, with `real-02` and `prompt30` for the other set):
+    `real_replay.py convert --batch <data root>/batches/opus-real-01 --out
     course-project/data/real-replay/opus-real-01/obslogs`, then `run --provider procedure ... --cap-usd 0.01`, then
-    `analyze ... --batches <data root>/batches`.
+    `analyze ... --batches <data root>/batches --out .../procedure-replay-prompt20`.
   - The run rows stay in `course-project/data/real-replay/opus-real-01/` on the Mac (git-ignored).
 
 AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-29: wrote the analysis, ran it and the procedure replay on
-copies of the batch folders, and wrote this record.
+copies of the batch folders, and wrote this record; made the analysis per set for the rerun.

@@ -1,1544 +1,1615 @@
 {
- "schema": "bm.closed_loop_car/1",
- "batch": {
-  "car": {
-   "name": "opus-real-01",
-   "config": "ce1e244b17f2",
-   "real_car": true,
-   "status": "complete",
-   "halt": null,
-   "resumes": 1,
-   "moves_sent": 426,
-   "spent_usd": 8.72,
-   "policy": "claude-opus-5-5",
-   "driver": {
-    "arm": "L2:claude-opus-5-5",
-    "provider": "anthropic_messages",
-    "policy": null,
-    "settings": {
-     "model": "claude-opus-5-5",
-     "max_tokens": 64000,
-     "output_config": {
-      "effort": "medium"
-     }
-    }
-   },
-   "initial_poses": [
-    {
-     "time_utc": "2026-11-29T05:58:33Z",
-     "pose": {
-      "x_m": 2.13,
-      "y_m": 1.31,
-      "theta_deg": -78.0
+ "schema": "bm.closed_loop_car/2",
+ "sets": {
+  "prompt20": {
+   "prompt": "prompts/robot_system_prompt_v3.3.txt",
+   "batch": {
+    "name": "opus-real-01",
+    "config": "ce1e244b17f2",
+    "real_car": true,
+    "status": "complete",
+    "halt": null,
+    "resumes": 1,
+    "moves_sent": 426,
+    "spent_usd": 8.72,
+    "policy": "claude-opus-5-5",
+    "driver": {
+     "arm": "L2:claude-opus-5-5",
+     "provider": "anthropic_messages",
+     "policy": null,
+     "settings": {
+      "model": "claude-opus-5-5",
+      "max_tokens": 64000,
+      "output_config": {
+       "effort": "medium"
+      }
      }
     },
-    {
-     "time_utc": "2026-11-29T06:46:50Z",
-     "pose": {
-      "x_m": 2.25,
-      "y_m": 2.73,
-      "theta_deg": -88.5
+    "initial_poses": [
+     {
+      "time_utc": "2026-11-29T05:58:33Z",
+      "pose": {
+       "x_m": 2.13,
+       "y_m": 1.31,
+       "theta_deg": -78.0
+      }
+     },
+     {
+      "time_utc": "2026-11-29T06:46:50Z",
+      "pose": {
+       "x_m": 2.25,
+       "y_m": 2.73,
+       "theta_deg": -88.5
+      }
      }
+    ],
+    "cleared": [
+     {
+      "operator": "xiaohui",
+      "time_utc": "2026-11-29T06:46:32Z"
+     }
+    ],
+    "rig_session": "20261128-235828-batch-opus-real-01",
+    "max_range_m": 3.0,
+    "dv_file": "configs/dv-real.json sha12 ea2cd23f9186 (differs from the frozen file in reject_range_above_m, sigma_bearing_deg, sigma_range_a_m, sigma_range_b_per_m)",
+    "slip_sigma_per_m": 0.3,
+    "prompt": {
+     "file": "prompts/robot_system_prompt_v3.3.txt",
+     "sha12": "d0b75b25a86e",
+     "config_reproduced": "ce1e244b17f2"
     }
-   ],
-   "cleared": [
+   },
+   "episodes": [
     {
-     "operator": "xiaohui",
-     "time_utc": "2026-11-29T06:46:32Z"
+     "batch": "opus-real-01",
+     "label": "car",
+     "episode": "ep01-a1",
+     "scenario": "S1",
+     "seed": 1,
+     "status": "done",
+     "ended_by": "DONE",
+     "detail": "decision",
+     "halt_after": null,
+     "halt_detail": null,
+     "started": "2026-11-29T05:58:34Z",
+     "ended": "2026-11-29T06:18:42Z",
+     "start_pose_world": {
+      "x_m": 2.441539370493931,
+      "y_m": 1.4823045727278392,
+      "theta_deg": 78.5652310166816
+     },
+     "target_start": {
+      "x_m": 2.5,
+      "y_m": 1.5,
+      "theta_deg": 90.0,
+      "id": "S1"
+     },
+     "summary": {
+      "steps": 55,
+      "ended_by": "DONE",
+      "detail": "decision",
+      "moves_executed": 54,
+      "moves_by_type": {
+       "FORWARD_25": 5,
+       "TURN_LEFT_30": 42,
+       "TURN_RIGHT_30": 7
+      },
+      "move_results": {
+       "done": 54
+      },
+      "move_calls": 54,
+      "refused_move_calls": 0,
+      "refused_by_reason": {},
+      "violations_by_code": {
+       "invalid_tool_call": 2
+      },
+      "steps_without_move": 1,
+      "fallbacks": 0,
+      "halted_without_request": 0,
+      "repaired_reports": 0,
+      "valid_rate": 1.0,
+      "step_errors": 0,
+      "emergency_stops": 0,
+      "path_length_m": 1.71,
+      "pose_sources": {
+       "beacon_fix": 4,
+       "odometry": 43,
+       "position_fix": 7,
+       "prior_kept": 1
+      },
+      "fix_share": {
+       "full": 0.07272727272727272,
+       "position": 0.12727272727272726,
+       "verified_full": 0.07272727272727272
+      },
+      "procedure_agreement": {
+       "steps_compared": 55,
+       "decision": 1.0,
+       "memory": 0.8727272727272727
+      },
+      "state_violations": {
+       "pose_checked": 55,
+       "pose_bad": 0,
+       "map_entries_bad": 0
+      },
+      "tokens": {
+       "in": 2800978,
+       "cached_in": 2579248,
+       "out": 110217
+      },
+      "cost_usd": 3.82822
+     },
+     "map": {
+      "n_entries": 10,
+      "confirmed": 10,
+      "tags_found": 10,
+      "phantoms": 0,
+      "map_rmse_m": 0.08314722484845781,
+      "map_precision": 1.0,
+      "map_recall": 0.5
+     },
+     "tools": {
+      "f1": 0.9440559440559441,
+      "precision": 0.9712230215827338,
+      "recall": 0.9183673469387755,
+      "calls": 248,
+      "calls_per_step": 4.509090909090909,
+      "by_tool": {
+       "exploration_summary": 55,
+       "move": 54,
+       "compose_odometry": 54,
+       "gate_detection": 41,
+       "update_beacon": 20,
+       "fix_pose": 14,
+       "map_point": 10
+      }
+     },
+     "decisions": {
+      "TURN_LEFT_30": 42,
+      "TURN_RIGHT_30": 7,
+      "FORWARD_25": 5,
+      "DONE": 1
+     },
+     "asks": 0,
+     "steps_with_no_move_allowed": 0,
+     "slip_suspected_steps": 0,
+     "range_limit": {
+      "detections": 60,
+      "beyond_prompt_limit": 11,
+      "beyond_and_rejected": 11,
+      "beyond_and_used": 0,
+      "within_and_rejected": 2,
+      "beyond_room_limit": 0,
+      "max_range_m": 2.62,
+      "steps_with_detections": 34,
+      "steps_with_only_detections_beyond": 3
+     },
+     "decision_latency_s": {
+      "n": 55,
+      "median": 16.8,
+      "min": 7.2,
+      "max": 25.8,
+      "mean": 17.1,
+      "p95": 22.8
+     },
+     "step_cycle_s": {
+      "n": 54,
+      "median": 19.7,
+      "min": 9.7,
+      "max": 30.1,
+      "mean": 19.9,
+      "p95": 25.4
+     },
+     "steps_span_min": 18.2,
+     "cost_usd": 3.8282,
+     "end_circle": {
+      "n_tags": 8,
+      "rms_m": 0.0314043554075559,
+      "sigma_xy_m": 0.027919605215758345,
+      "logged_truth_off_m": 0.08488108709865158,
+      "logged_truth_off_deg": -6.016629843693067
+     },
+     "end_circle_why": null,
+     "truth_last_step": {
+      "sigma_xy_m": 0.05,
+      "is_a_fix": true,
+      "steps_since_fix": 0
+     },
+     "recomputed_equals_logged_m": 4e-06,
+     "final_error": {
+      "vs_end_circle_m": 0.09120427053182444,
+      "vs_end_circle_deg": 5.416040270733362,
+      "vs_tracked_m": 0.05151680995181863,
+      "vs_tracked_deg": 0.6005895729597057,
+      "vs_recomputed_m": 0.051518309558964186,
+      "vs_sim_truth_m": null
+     },
+     "b0_final_error": {
+      "vs_end_circle_m": 0.15842095466063963,
+      "vs_tracked_m": 0.07871497927950981,
+      "vs_sim_truth_m": null
+     },
+     "batch_summary_final_pose_error": {
+      "m": 0.052,
+      "deg": 0.6,
+      "truth_sigma_xy_m": 0.05,
+      "truth_is_a_tag_fix": true
+     },
+     "start_fix": {
+      "n_tags": 14,
+      "rms_m": 0.025014077553181486,
+      "sigma_xy_m": 0.02727249457889525
+     },
+     "end_tracked_world": {
+      "x_m": 2.948631169126171,
+      "y_m": 0.8172133721368846,
+      "theta_deg": 54.60127128742158
+     },
+     "end_to_wall": {
+      "m": 0.519,
+      "edge": 1
+     },
+     "end_to_drive_edge": {
+      "m": 0.519,
+      "edge": 1
+     },
+     "dead_reckoning_episode": {
+      "by_odometry_m": 0.734,
+      "by_tags_m": 0.836,
+      "miss_m": 0.17,
+      "path_m": 1.873,
+      "tags_over_odometry": 1.139
+     },
+     "recompute_halts": []
+    },
+    {
+     "batch": "opus-real-01",
+     "label": "car",
+     "episode": "ep02-a1",
+     "scenario": "S2",
+     "seed": 2,
+     "status": "done",
+     "ended_by": "error",
+     "detail": "no_progress: 3 consecutive steps without an executed move (last decision ASK)",
+     "halt_after": "guard_blocked",
+     "halt_detail": "ep02-a1: end pose (scan 1): TURN_LEFT_30 refused (batch guard: turn: the sweep circle is 0.19 m from the edge of the driving area, need 0.19 m)",
+     "started": "2026-11-29T06:18:42Z",
+     "ended": "2026-11-29T06:36:03Z",
+     "start_pose_world": {
+      "x_m": 1.6899068539790194,
+      "y_m": 1.2815469215979294,
+      "theta_deg": -9.381841629614229
+     },
+     "target_start": {
+      "x_m": 1.75,
+      "y_m": 1.4,
+      "theta_deg": 0.0,
+      "id": "S2"
+     },
+     "summary": {
+      "steps": 46,
+      "ended_by": "error",
+      "detail": "no_progress: 3 consecutive steps without an executed move (last decision ASK)",
+      "moves_executed": 43,
+      "moves_by_type": {
+       "FORWARD_25": 8,
+       "TURN_LEFT_30": 33,
+       "TURN_RIGHT_30": 2
+      },
+      "move_results": {
+       "done": 43
+      },
+      "move_calls": 43,
+      "refused_move_calls": 0,
+      "refused_by_reason": {},
+      "violations_by_code": {
+       "invalid_tool_call": 3
+      },
+      "steps_without_move": 3,
+      "fallbacks": 0,
+      "halted_without_request": 0,
+      "repaired_reports": 0,
+      "valid_rate": 1.0,
+      "step_errors": 0,
+      "emergency_stops": 0,
+      "path_length_m": 2.32,
+      "pose_sources": {
+       "beacon_fix": 3,
+       "odometry": 39,
+       "position_fix": 4
+      },
+      "fix_share": {
+       "full": 0.06521739130434782,
+       "position": 0.08695652173913043,
+       "verified_full": 0.06521739130434782
+      },
+      "procedure_agreement": {
+       "steps_compared": 45,
+       "decision": 0.9555555555555556,
+       "memory": 0.8222222222222222
+      },
+      "state_violations": {
+       "pose_checked": 46,
+       "pose_bad": 0,
+       "map_entries_bad": 0
+      },
+      "tokens": {
+       "in": 2210196,
+       "cached_in": 2037063,
+       "out": 87808
+      },
+      "cost_usd": 3.0288
+     },
+     "map": {
+      "n_entries": 10,
+      "confirmed": 7,
+      "tags_found": 10,
+      "phantoms": 0,
+      "map_rmse_m": 0.11120373644801693,
+      "map_precision": 1.0,
+      "map_recall": 0.5
+     },
+     "tools": {
+      "f1": 0.8780487804878049,
+      "precision": 0.9391304347826087,
+      "recall": 0.8244274809160306,
+      "calls": 205,
+      "calls_per_step": 4.456521739130435,
+      "by_tool": {
+       "exploration_summary": 47,
+       "compose_odometry": 45,
+       "move": 43,
+       "gate_detection": 32,
+       "update_beacon": 18,
+       "map_point": 10,
+       "fix_pose": 10
+      }
+     },
+     "decisions": {
+      "TURN_LEFT_30": 33,
+      "TURN_RIGHT_30": 2,
+      "FORWARD_25": 8,
+      "NONE": 1,
+      "ASK": 2
+     },
+     "asks": 2,
+     "steps_with_no_move_allowed": 3,
+     "slip_suspected_steps": 1,
+     "range_limit": {
+      "detections": 56,
+      "beyond_prompt_limit": 18,
+      "beyond_and_rejected": 18,
+      "beyond_and_used": 0,
+      "within_and_rejected": 0,
+      "beyond_room_limit": 0,
+      "max_range_m": 2.85,
+      "steps_with_detections": 30,
+      "steps_with_only_detections_beyond": 6
+     },
+     "decision_latency_s": {
+      "n": 46,
+      "median": 16.9,
+      "min": 8.3,
+      "max": 23.6,
+      "mean": 16.4,
+      "p95": 22.3
+     },
+     "step_cycle_s": {
+      "n": 45,
+      "median": 19.5,
+      "min": 10.7,
+      "max": 28.1,
+      "mean": 19.3,
+      "p95": 25.3
+     },
+     "steps_span_min": 14.7,
+     "cost_usd": 3.0288,
+     "end_circle": null,
+     "end_circle_why": "no end circle",
+     "truth_last_step": {
+      "sigma_xy_m": 0.0904,
+      "is_a_fix": false,
+      "steps_since_fix": 3
+     },
+     "recomputed_equals_logged_m": 1.5e-05,
+     "final_error": {
+      "vs_end_circle_m": null,
+      "vs_end_circle_deg": null,
+      "vs_tracked_m": 0.08036900837643145,
+      "vs_tracked_deg": 1.177976209290108,
+      "vs_recomputed_m": 0.08038401007767933,
+      "vs_sim_truth_m": null
+     },
+     "b0_final_error": {
+      "vs_end_circle_m": null,
+      "vs_tracked_m": 0.2450735468984268,
+      "vs_sim_truth_m": null
+     },
+     "batch_summary_final_pose_error": {
+      "m": 0.08,
+      "deg": 1.2,
+      "truth_sigma_xy_m": 0.0904,
+      "truth_is_a_tag_fix": false
+     },
+     "start_fix": {
+      "n_tags": 12,
+      "rms_m": 0.045042381969732655,
+      "sigma_xy_m": 0.03189318293397174
+     },
+     "end_tracked_world": {
+      "x_m": 1.7646051755412033,
+      "y_m": 0.4211456350928305,
+      "theta_deg": -145.20386542032412
+     },
+     "end_to_wall": {
+      "m": 0.368,
+      "edge": 0
+     },
+     "end_to_drive_edge": {
+      "m": 0.368,
+      "edge": 0
+     },
+     "dead_reckoning_episode": {
+      "by_odometry_m": null,
+      "by_tags_m": null,
+      "miss_m": null,
+      "path_m": null,
+      "tags_over_odometry": null
+     },
+     "recompute_halts": []
+    },
+    {
+     "batch": "opus-real-01",
+     "label": "car",
+     "episode": "ep03-a1",
+     "scenario": "S4",
+     "seed": 3,
+     "status": "done",
+     "ended_by": "DONE",
+     "detail": "decision",
+     "halt_after": null,
+     "halt_detail": null,
+     "started": "2026-11-29T06:46:51Z",
+     "ended": "2026-11-29T07:04:18Z",
+     "start_pose_world": {
+      "x_m": 1.4664372545869717,
+      "y_m": 3.898197859029766,
+      "theta_deg": 51.089127650576074
+     },
+     "target_start": {
+      "x_m": 1.5,
+      "y_m": 4.0,
+      "theta_deg": 45.0,
+      "id": "S4"
+     },
+     "summary": {
+      "steps": 43,
+      "ended_by": "DONE",
+      "detail": "decision",
+      "moves_executed": 42,
+      "moves_by_type": {
+       "FORWARD_10": 1,
+       "FORWARD_25": 3,
+       "TURN_LEFT_30": 38
+      },
+      "move_results": {
+       "done": 42
+      },
+      "move_calls": 42,
+      "refused_move_calls": 0,
+      "refused_by_reason": {},
+      "violations_by_code": {
+       "invalid_tool_call": 1
+      },
+      "steps_without_move": 1,
+      "fallbacks": 0,
+      "halted_without_request": 0,
+      "repaired_reports": 0,
+      "valid_rate": 1.0,
+      "step_errors": 0,
+      "emergency_stops": 0,
+      "path_length_m": 1.21,
+      "pose_sources": {
+       "odometry": 41,
+       "position_fix": 1,
+       "prior_kept": 1
+      },
+      "fix_share": {
+       "full": 0.0,
+       "position": 0.023255813953488372,
+       "verified_full": 0.0
+      },
+      "procedure_agreement": {
+       "steps_compared": 43,
+       "decision": 1.0,
+       "memory": 0.7441860465116279
+      },
+      "state_violations": {
+       "pose_checked": 43,
+       "pose_bad": 0,
+       "map_entries_bad": 0
+      },
+      "tokens": {
+       "in": 1680701,
+       "cached_in": 1557061,
+       "out": 46708
+      },
+      "cost_usd": 1.86348
+     },
+     "map": {
+      "n_entries": 2,
+      "confirmed": 2,
+      "tags_found": 2,
+      "phantoms": 0,
+      "map_rmse_m": 0.18984078855714856,
+      "map_precision": 1.0,
+      "map_recall": 0.1
+     },
+     "tools": {
+      "f1": 0.7883211678832117,
+      "precision": 0.9818181818181818,
+      "recall": 0.6585365853658537,
+      "calls": 140,
+      "calls_per_step": 3.255813953488372,
+      "by_tool": {
+       "exploration_summary": 43,
+       "move": 42,
+       "compose_odometry": 42,
+       "gate_detection": 5,
+       "update_beacon": 3,
+       "fix_pose": 3,
+       "map_point": 2
+      }
+     },
+     "decisions": {
+      "TURN_LEFT_30": 38,
+      "FORWARD_25": 3,
+      "FORWARD_10": 1,
+      "DONE": 1
+     },
+     "asks": 0,
+     "steps_with_no_move_allowed": 0,
+     "slip_suspected_steps": 0,
+     "range_limit": {
+      "detections": 32,
+      "beyond_prompt_limit": 25,
+      "beyond_and_rejected": 25,
+      "beyond_and_used": 0,
+      "within_and_rejected": 1,
+      "beyond_room_limit": 0,
+      "max_range_m": 2.92,
+      "steps_with_detections": 18,
+      "steps_with_only_detections_beyond": 11
+     },
+     "decision_latency_s": {
+      "n": 43,
+      "median": 10.3,
+      "min": 7.2,
+      "max": 17.8,
+      "mean": 10.5,
+      "p95": 13.9
+     },
+     "step_cycle_s": {
+      "n": 42,
+      "median": 12.9,
+      "min": 9.7,
+      "max": 20.3,
+      "mean": 13.2,
+      "p95": 16.8
+     },
+     "steps_span_min": 9.4,
+     "cost_usd": 1.8635,
+     "end_circle": {
+      "n_tags": 7,
+      "rms_m": 0.040590798394606255,
+      "sigma_xy_m": 0.04272888031615295,
+      "logged_truth_off_m": 0.07677455576899131,
+      "logged_truth_off_deg": -8.419063095252568
+     },
+     "end_circle_why": null,
+     "truth_last_step": {
+      "sigma_xy_m": 0.0501,
+      "is_a_fix": false,
+      "steps_since_fix": 2
+     },
+     "recomputed_equals_logged_m": 4.5e-05,
+     "final_error": {
+      "vs_end_circle_m": 0.2303810921846634,
+      "vs_end_circle_deg": 11.87279709207968,
+      "vs_tracked_m": 0.15993267317236975,
+      "vs_tracked_deg": 3.4537339968271112,
+      "vs_recomputed_m": 0.15994248617548334,
+      "vs_sim_truth_m": null
+     },
+     "b0_final_error": {
+      "vs_end_circle_m": 0.3703408510608523,
+      "vs_tracked_m": 0.31741656753977143,
+      "vs_sim_truth_m": null
+     },
+     "batch_summary_final_pose_error": {
+      "m": 0.16,
+      "deg": 3.5,
+      "truth_sigma_xy_m": 0.0501,
+      "truth_is_a_tag_fix": false
+     },
+     "start_fix": {
+      "n_tags": 10,
+      "rms_m": 0.05591553345488034,
+      "sigma_xy_m": 0.04500735571120084
+     },
+     "end_tracked_world": {
+      "x_m": 1.1484695427444536,
+      "y_m": 4.3398712405304005,
+      "theta_deg": 110.04192474265494
+     },
+     "end_to_wall": {
+      "m": 0.811,
+      "edge": 3
+     },
+     "end_to_drive_edge": {
+      "m": 0.488,
+      "edge": 4
+     },
+     "dead_reckoning_episode": {
+      "by_odometry_m": 0.831,
+      "by_tags_m": 0.544,
+      "miss_m": 0.353,
+      "path_m": 1.369,
+      "tags_over_odometry": 0.655
+     },
+     "recompute_halts": []
     }
    ],
-   "rig_session": "20261128-235828-batch-opus-real-01",
-   "max_range_m": 3.0,
-   "dv_file": "configs/dv-real.json sha12 ea2cd23f9186 (differs from the frozen file in reject_range_above_m, sigma_bearing_deg, sigma_range_a_m, sigma_range_b_per_m)",
-   "slip_sigma_per_m": 0.3,
-   "prompt": {
-    "file": "prompts/robot_system_prompt_v3.3.txt",
-    "sha12": "d0b75b25a86e",
-    "config_reproduced": "ce1e244b17f2"
-   }
-  },
-  "rehearsal": {
-   "name": "opus-real-01-dry",
-   "config": "a732d07f6ad2",
-   "real_car": false,
-   "status": "complete",
-   "halt": null,
-   "resumes": 0,
-   "moves_sent": 466,
-   "spent_usd": 14.51,
-   "policy": "claude-opus-5-5",
-   "driver": {
-    "arm": "L2:claude-opus-5-5",
-    "provider": "anthropic_messages",
-    "policy": null,
-    "settings": {
-     "model": "claude-opus-5-5",
-     "max_tokens": 64000,
-     "output_config": {
-      "effort": "medium"
+   "rehearsal_batches": {
+    "opus-real-01-dry": {
+     "name": "opus-real-01-dry",
+     "config": "a732d07f6ad2",
+     "real_car": false,
+     "status": "complete",
+     "halt": null,
+     "resumes": 0,
+     "moves_sent": 466,
+     "spent_usd": 14.51,
+     "policy": "claude-opus-5-5",
+     "driver": {
+      "arm": "L2:claude-opus-5-5",
+      "provider": "anthropic_messages",
+      "policy": null,
+      "settings": {
+       "model": "claude-opus-5-5",
+       "max_tokens": 64000,
+       "output_config": {
+        "effort": "medium"
+       }
+      }
+     },
+     "initial_poses": [
+      {
+       "time_utc": "2026-11-29T04:19:03Z",
+       "pose": {
+        "x_m": 2.13,
+        "y_m": 1.31,
+        "theta_deg": -78.0
+       }
+      }
+     ],
+     "cleared": null,
+     "rig_session": null,
+     "max_range_m": 3.0,
+     "dv_file": "configs/dv-real.json sha12 ea2cd23f9186 (differs from the frozen file in reject_range_above_m, sigma_bearing_deg, sigma_range_a_m, sigma_range_b_per_m)",
+     "slip_sigma_per_m": 0.3,
+     "prompt": {
+      "file": "prompts/robot_system_prompt_v3.3.txt",
+      "sha12": "d0b75b25a86e",
+      "config_reproduced": "a732d07f6ad2"
+     }
+    },
+    "opus-real-01-dry-ep3": {
+     "name": "opus-real-01-dry-ep3",
+     "config": "8beea7e19fae",
+     "real_car": false,
+     "status": "complete",
+     "halt": null,
+     "resumes": 0,
+     "moves_sent": 141,
+     "spent_usd": 1.71,
+     "policy": "claude-opus-5-5",
+     "driver": {
+      "arm": "L2:claude-opus-5-5",
+      "provider": "anthropic_messages",
+      "policy": null,
+      "settings": {
+       "model": "claude-opus-5-5",
+       "max_tokens": 64000,
+       "output_config": {
+        "effort": "medium"
+       }
+      }
+     },
+     "initial_poses": [
+      {
+       "time_utc": "2026-11-29T06:38:51Z",
+       "pose": {
+        "x_m": 2.25,
+        "y_m": 2.73,
+        "theta_deg": -88.5
+       }
+      }
+     ],
+     "cleared": null,
+     "rig_session": null,
+     "max_range_m": 3.0,
+     "dv_file": "configs/dv-real.json sha12 ea2cd23f9186 (differs from the frozen file in reject_range_above_m, sigma_bearing_deg, sigma_range_a_m, sigma_range_b_per_m)",
+     "slip_sigma_per_m": 0.3,
+     "prompt": {
+      "file": "prompts/robot_system_prompt_v3.3.txt",
+      "sha12": "d0b75b25a86e",
+      "config_reproduced": "8beea7e19fae"
      }
     }
    },
-   "initial_poses": [
+   "rehearsal_episodes": [
     {
-     "time_utc": "2026-11-29T04:19:03Z",
-     "pose": {
-      "x_m": 2.13,
-      "y_m": 1.31,
-      "theta_deg": -78.0
-     }
+     "batch": "opus-real-01-dry",
+     "label": "rehearsal",
+     "episode": "ep01-a1",
+     "scenario": "S1",
+     "seed": 1,
+     "status": "done",
+     "ended_by": "DONE",
+     "detail": "decision",
+     "halt_after": null,
+     "halt_detail": null,
+     "started": "2026-11-29T04:19:03Z",
+     "ended": "2026-11-29T04:34:20Z",
+     "start_pose_world": {
+      "x_m": 2.390638937756514,
+      "y_m": 1.5315826528160874,
+      "theta_deg": 97.43085899756676
+     },
+     "target_start": {
+      "x_m": 2.5,
+      "y_m": 1.5,
+      "theta_deg": 90.0,
+      "id": "S1"
+     },
+     "summary": {
+      "steps": 54,
+      "ended_by": "DONE",
+      "detail": "decision",
+      "moves_executed": 53,
+      "moves_by_type": {
+       "FORWARD_10": 1,
+       "FORWARD_25": 4,
+       "TURN_LEFT_30": 39,
+       "TURN_RIGHT_30": 9
+      },
+      "move_results": {
+       "done": 53
+      },
+      "move_calls": 53,
+      "refused_move_calls": 0,
+      "refused_by_reason": {},
+      "violations_by_code": {
+       "invalid_tool_call": 6
+      },
+      "steps_without_move": 1,
+      "fallbacks": 0,
+      "halted_without_request": 0,
+      "repaired_reports": 0,
+      "valid_rate": 1.0,
+      "step_errors": 0,
+      "emergency_stops": 0,
+      "path_length_m": 1.09,
+      "pose_sources": {
+       "beacon_fix": 3,
+       "odometry": 42,
+       "position_fix": 9
+      },
+      "fix_share": {
+       "full": 0.05555555555555555,
+       "position": 0.16666666666666666,
+       "verified_full": 0.05555555555555555
+      },
+      "procedure_agreement": {
+       "steps_compared": 54,
+       "decision": 1.0,
+       "memory": 0.8703703703703703
+      },
+      "state_violations": {
+       "pose_checked": 54,
+       "pose_bad": 0,
+       "map_entries_bad": 0
+      },
+      "tokens": {
+       "in": 2736432,
+       "cached_in": 2527941,
+       "out": 108085
+      },
+      "cost_usd": 3.70916
+     },
+     "map": {
+      "n_entries": 10,
+      "confirmed": 10,
+      "tags_found": 10,
+      "phantoms": 0,
+      "map_rmse_m": 0.007529276193632401,
+      "map_precision": 1.0,
+      "map_recall": 0.5,
+      "tags_ever_detected": 14,
+      "assoc_precision": 1.0,
+      "assoc_recall": 1.0
+     },
+     "tools": {
+      "f1": 0.9420289855072463,
+      "precision": 0.9558823529411765,
+      "recall": 0.9285714285714286,
+      "calls": 243,
+      "calls_per_step": 4.5,
+      "by_tool": {
+       "exploration_summary": 54,
+       "move": 53,
+       "compose_odometry": 53,
+       "gate_detection": 36,
+       "update_beacon": 19,
+       "fix_pose": 18,
+       "map_point": 10
+      }
+     },
+     "decisions": {
+      "TURN_LEFT_30": 39,
+      "TURN_RIGHT_30": 9,
+      "FORWARD_25": 4,
+      "FORWARD_10": 1,
+      "DONE": 1
+     },
+     "asks": 0,
+     "steps_with_no_move_allowed": 0,
+     "slip_suspected_steps": 0,
+     "range_limit": {
+      "detections": 55,
+      "beyond_prompt_limit": 10,
+      "beyond_and_rejected": 10,
+      "beyond_and_used": 0,
+      "within_and_rejected": 0,
+      "beyond_room_limit": 0,
+      "max_range_m": 2.92,
+      "steps_with_detections": 36,
+      "steps_with_only_detections_beyond": 7
+     },
+     "decision_latency_s": {
+      "n": 54,
+      "median": 17.2,
+      "min": 7.1,
+      "max": 23.6,
+      "mean": 16.9,
+      "p95": 21.9
+     },
+     "step_cycle_s": {
+      "n": 53,
+      "median": 16.9,
+      "min": 7.1,
+      "max": 23.6,
+      "mean": 17.0,
+      "p95": 21.9
+     },
+     "steps_span_min": 15.3,
+     "cost_usd": 3.7092,
+     "end_circle": {
+      "n_tags": 7,
+      "rms_m": 0.007689831524510127,
+      "sigma_xy_m": 0.024142975421197622,
+      "logged_truth_off_m": 0.0022062581986890192,
+      "logged_truth_off_deg": 0.05365274952708887
+     },
+     "end_circle_why": null,
+     "truth_last_step": {
+      "sigma_xy_m": 0.05,
+      "is_a_fix": true,
+      "steps_since_fix": 0
+     },
+     "recomputed_equals_logged_m": 1e-06,
+     "final_error": {
+      "vs_end_circle_m": 0.027228830936374182,
+      "vs_end_circle_deg": 0.9164104662035015,
+      "vs_tracked_m": 0.02507456207666102,
+      "vs_tracked_deg": 0.8627577166764127,
+      "vs_recomputed_m": 0.025074675521416383,
+      "vs_sim_truth_m": 0.027510104395406007
+     },
+     "b0_final_error": {
+      "vs_end_circle_m": 0.00842327622583752,
+      "vs_tracked_m": 0.009159677025314526,
+      "vs_sim_truth_m": 0.007554191125964207
+     },
+     "batch_summary_final_pose_error": {
+      "m": 0.025,
+      "deg": 0.9,
+      "truth_sigma_xy_m": 0.05,
+      "truth_is_a_tag_fix": true
+     },
+     "start_fix": {
+      "n_tags": 14,
+      "rms_m": 0.005955857527388074,
+      "sigma_xy_m": 0.027836743550666967
+     },
+     "end_tracked_world": {
+      "x_m": 3.0523711598589234,
+      "y_m": 0.9964557565078855,
+      "theta_deg": -89.80555146863733
+     },
+     "end_to_wall": {
+      "m": 0.573,
+      "edge": 1
+     },
+     "end_to_drive_edge": {
+      "m": 0.573,
+      "edge": 1
+     },
+     "dead_reckoning_episode": {
+      "by_odometry_m": 0.852,
+      "by_tags_m": 0.851,
+      "miss_m": 0.001,
+      "path_m": 1.08,
+      "tags_over_odometry": 0.998
+     },
+     "recompute_halts": []
+    },
+    {
+     "batch": "opus-real-01-dry",
+     "label": "rehearsal",
+     "episode": "ep02-a1",
+     "scenario": "S2",
+     "seed": 2,
+     "status": "done",
+     "ended_by": "DONE",
+     "detail": "decision",
+     "halt_after": null,
+     "halt_detail": null,
+     "started": "2026-11-29T04:34:20Z",
+     "ended": "2026-11-29T05:10:45Z",
+     "start_pose_world": {
+      "x_m": 1.8310892800809093,
+      "y_m": 1.5011363555171848,
+      "theta_deg": 11.527123268978158
+     },
+     "target_start": {
+      "x_m": 1.75,
+      "y_m": 1.4,
+      "theta_deg": 0.0,
+      "id": "S2"
+     },
+     "summary": {
+      "steps": 120,
+      "ended_by": "DONE",
+      "detail": "decision",
+      "moves_executed": 119,
+      "moves_by_type": {
+       "FORWARD_25": 19,
+       "TURN_LEFT_30": 97,
+       "TURN_RIGHT_30": 3
+      },
+      "move_results": {
+       "done": 119
+      },
+      "move_calls": 119,
+      "refused_move_calls": 0,
+      "refused_by_reason": {},
+      "violations_by_code": {
+       "invalid_tool_call": 5
+      },
+      "steps_without_move": 1,
+      "fallbacks": 0,
+      "halted_without_request": 0,
+      "repaired_reports": 0,
+      "valid_rate": 1.0,
+      "step_errors": 0,
+      "emergency_stops": 0,
+      "path_length_m": 4.73,
+      "pose_sources": {
+       "beacon_fix": 14,
+       "odometry": 72,
+       "position_fix": 34
+      },
+      "fix_share": {
+       "full": 0.11666666666666667,
+       "position": 0.2833333333333333,
+       "verified_full": 0.11666666666666667
+      },
+      "procedure_agreement": {
+       "steps_compared": 120,
+       "decision": 0.9916666666666667,
+       "memory": 0.95
+      },
+      "state_violations": {
+       "pose_checked": 120,
+       "pose_bad": 0,
+       "map_entries_bad": 0
+      },
+      "tokens": {
+       "in": 6399752,
+       "cached_in": 5900051,
+       "out": 265968
+      },
+      "cost_usd": 8.99664
+     },
+     "map": {
+      "n_entries": 12,
+      "confirmed": 10,
+      "tags_found": 12,
+      "phantoms": 0,
+      "map_rmse_m": 0.01036178877736208,
+      "map_precision": 1.0,
+      "map_recall": 0.6,
+      "tags_ever_detected": 14,
+      "assoc_precision": 1.0,
+      "assoc_recall": 0.8108108108108109
+     },
+     "tools": {
+      "f1": 0.8984615384615384,
+      "precision": 0.9668874172185431,
+      "recall": 0.8390804597701149,
+      "calls": 541,
+      "calls_per_step": 4.508333333333334,
+      "by_tool": {
+       "exploration_summary": 120,
+       "move": 119,
+       "compose_odometry": 119,
+       "gate_detection": 94,
+       "fix_pose": 53,
+       "update_beacon": 24,
+       "map_point": 12
+      }
+     },
+     "decisions": {
+      "TURN_LEFT_30": 97,
+      "TURN_RIGHT_30": 3,
+      "FORWARD_25": 19,
+      "DONE": 1
+     },
+     "asks": 0,
+     "steps_with_no_move_allowed": 0,
+     "slip_suspected_steps": 0,
+     "range_limit": {
+      "detections": 137,
+      "beyond_prompt_limit": 35,
+      "beyond_and_rejected": 35,
+      "beyond_and_used": 0,
+      "within_and_rejected": 0,
+      "beyond_room_limit": 0,
+      "max_range_m": 2.99,
+      "steps_with_detections": 82,
+      "steps_with_only_detections_beyond": 16
+     },
+     "decision_latency_s": {
+      "n": 120,
+      "median": 18.3,
+      "min": 8.1,
+      "max": 25.1,
+      "mean": 18.2,
+      "p95": 23.3
+     },
+     "step_cycle_s": {
+      "n": 119,
+      "median": 18.4,
+      "min": 8.1,
+      "max": 25.1,
+      "mean": 18.2,
+      "p95": 23.4
+     },
+     "steps_span_min": 36.4,
+     "cost_usd": 8.9966,
+     "end_circle": {
+      "n_tags": 6,
+      "rms_m": 0.008258151971598657,
+      "sigma_xy_m": 0.03233162740120443,
+      "logged_truth_off_m": 0.0044944266576373995,
+      "logged_truth_off_deg": 0.35629018653082767
+     },
+     "end_circle_why": null,
+     "truth_last_step": {
+      "sigma_xy_m": 0.0501,
+      "is_a_fix": false,
+      "steps_since_fix": 2
+     },
+     "recomputed_equals_logged_m": 1e-06,
+     "final_error": {
+      "vs_end_circle_m": 0.01767475044696147,
+      "vs_end_circle_deg": 1.0829247553855907,
+      "vs_tracked_m": 0.013476724700733895,
+      "vs_tracked_deg": 0.7266345688547631,
+      "vs_recomputed_m": 0.013475469592956686,
+      "vs_sim_truth_m": 0.01638336026682206
+     },
+     "b0_final_error": {
+      "vs_end_circle_m": 0.023887520694093747,
+      "vs_tracked_m": 0.027055955250836775,
+      "vs_sim_truth_m": 0.023276068478941973
+     },
+     "batch_summary_final_pose_error": {
+      "m": 0.013,
+      "deg": 0.7,
+      "truth_sigma_xy_m": 0.0501,
+      "truth_is_a_tag_fix": false
+     },
+     "start_fix": {
+      "n_tags": 14,
+      "rms_m": 0.00822035295594302,
+      "sigma_xy_m": 0.03145538389211676
+     },
+     "end_tracked_world": {
+      "x_m": 2.6012871602135412,
+      "y_m": 0.6853006407394682,
+      "theta_deg": -72.10580148639907
+     },
+     "end_to_wall": {
+      "m": 0.607,
+      "edge": 0
+     },
+     "end_to_drive_edge": {
+      "m": 0.607,
+      "edge": 0
+     },
+     "dead_reckoning_episode": {
+      "by_odometry_m": 1.122,
+      "by_tags_m": 1.122,
+      "miss_m": 0.003,
+      "path_m": 4.676,
+      "tags_over_odometry": 1.0
+     },
+     "recompute_halts": []
+    },
+    {
+     "batch": "opus-real-01-dry",
+     "label": "rehearsal",
+     "episode": "ep03-a1",
+     "scenario": "S4",
+     "seed": 3,
+     "status": "done",
+     "ended_by": "DONE",
+     "detail": "decision",
+     "halt_after": null,
+     "halt_detail": null,
+     "started": "2026-11-29T05:10:45Z",
+     "ended": "2026-11-29T05:18:12Z",
+     "start_pose_world": {
+      "x_m": 1.5105140103102082,
+      "y_m": 3.967120937901694,
+      "theta_deg": 53.14884124785584
+     },
+     "target_start": {
+      "x_m": 1.5,
+      "y_m": 4.0,
+      "theta_deg": 45.0,
+      "id": "S4"
+     },
+     "summary": {
+      "steps": 43,
+      "ended_by": "DONE",
+      "detail": "decision",
+      "moves_executed": 42,
+      "moves_by_type": {
+       "FORWARD_10": 2,
+       "FORWARD_25": 2,
+       "TURN_LEFT_30": 38
+      },
+      "move_results": {
+       "done": 42
+      },
+      "move_calls": 42,
+      "refused_move_calls": 0,
+      "refused_by_reason": {},
+      "violations_by_code": {
+       "invalid_tool_call": 2
+      },
+      "steps_without_move": 1,
+      "fallbacks": 0,
+      "halted_without_request": 0,
+      "repaired_reports": 0,
+      "valid_rate": 1.0,
+      "step_errors": 0,
+      "emergency_stops": 0,
+      "path_length_m": 0.7,
+      "pose_sources": {
+       "odometry": 43
+      },
+      "fix_share": {
+       "full": 0.0,
+       "position": 0.0,
+       "verified_full": 0.0
+      },
+      "procedure_agreement": {
+       "steps_compared": 43,
+       "decision": 1.0,
+       "memory": 0.7906976744186046
+      },
+      "state_violations": {
+       "pose_checked": 43,
+       "pose_bad": 0,
+       "map_entries_bad": 0
+      },
+      "tokens": {
+       "in": 1650229,
+       "cached_in": 1534573,
+       "out": 45878
+      },
+      "cost_usd": 1.80237
+     },
+     "map": {
+      "n_entries": 2,
+      "confirmed": 2,
+      "tags_found": 2,
+      "phantoms": 0,
+      "map_rmse_m": 0.006928924880527984,
+      "map_precision": 1.0,
+      "map_recall": 0.1,
+      "tags_ever_detected": 10,
+      "assoc_precision": 1.0,
+      "assoc_recall": 1.0
+     },
+     "tools": {
+      "f1": 0.78125,
+      "precision": 0.9615384615384616,
+      "recall": 0.6578947368421053,
+      "calls": 138,
+      "calls_per_step": 3.2093023255813953,
+      "by_tool": {
+       "exploration_summary": 44,
+       "move": 42,
+       "compose_odometry": 42,
+       "gate_detection": 3,
+       "update_beacon": 3,
+       "fix_pose": 2,
+       "map_point": 2
+      }
+     },
+     "decisions": {
+      "TURN_LEFT_30": 38,
+      "FORWARD_25": 2,
+      "FORWARD_10": 2,
+      "DONE": 1
+     },
+     "asks": 0,
+     "steps_with_no_move_allowed": 0,
+     "slip_suspected_steps": 0,
+     "range_limit": {
+      "detections": 27,
+      "beyond_prompt_limit": 22,
+      "beyond_and_rejected": 22,
+      "beyond_and_used": 0,
+      "within_and_rejected": 0,
+      "beyond_room_limit": 0,
+      "max_range_m": 2.97,
+      "steps_with_detections": 14,
+      "steps_with_only_detections_beyond": 9
+     },
+     "decision_latency_s": {
+      "n": 43,
+      "median": 10.2,
+      "min": 7.9,
+      "max": 14.7,
+      "mean": 10.3,
+      "p95": 12.5
+     },
+     "step_cycle_s": {
+      "n": 42,
+      "median": 10.2,
+      "min": 7.9,
+      "max": 14.7,
+      "mean": 10.4,
+      "p95": 12.5
+     },
+     "steps_span_min": 7.4,
+     "cost_usd": 1.8024,
+     "end_circle": {
+      "n_tags": 6,
+      "rms_m": 0.0056616896393694325,
+      "sigma_xy_m": 0.050335079945943786,
+      "logged_truth_off_m": 0.002254705330982127,
+      "logged_truth_off_deg": -0.10852495877321644
+     },
+     "end_circle_why": null,
+     "truth_last_step": {
+      "sigma_xy_m": 0.0552,
+      "is_a_fix": false,
+      "steps_since_fix": 3
+     },
+     "recomputed_equals_logged_m": 0.0,
+     "final_error": {
+      "vs_end_circle_m": 0.020106136014322318,
+      "vs_end_circle_deg": 0.13222785817180238,
+      "vs_tracked_m": 0.018826230163528603,
+      "vs_tracked_deg": 0.24075281694501882,
+      "vs_recomputed_m": 0.0188264813720935,
+      "vs_sim_truth_m": 0.019462460839164638
+     },
+     "b0_final_error": {
+      "vs_end_circle_m": 0.01639168338718577,
+      "vs_tracked_m": 0.015513759546015698,
+      "vs_sim_truth_m": 0.01563794271297605
+     },
+     "batch_summary_final_pose_error": {
+      "m": 0.019,
+      "deg": 0.2,
+      "truth_sigma_xy_m": 0.0552,
+      "truth_is_a_tag_fix": false
+     },
+     "start_fix": {
+      "n_tags": 10,
+      "rms_m": 0.007445362529391627,
+      "sigma_xy_m": 0.04308413314655574
+     },
+     "end_tracked_world": {
+      "x_m": 1.2430353298676229,
+      "y_m": 4.596033006434486,
+      "theta_deg": 109.05661338973295
+     },
+     "end_to_wall": {
+      "m": 0.558,
+      "edge": 3
+     },
+     "end_to_drive_edge": {
+      "m": 0.558,
+      "edge": 3
+     },
+     "dead_reckoning_episode": {
+      "by_odometry_m": 0.683,
+      "by_tags_m": 0.683,
+      "miss_m": 0.001,
+      "path_m": 0.684,
+      "tags_over_odometry": 1.001
+     },
+     "recompute_halts": []
+    },
+    {
+     "batch": "opus-real-01-dry-ep3",
+     "label": "rehearsal",
+     "episode": "ep01-a1",
+     "scenario": "S4",
+     "seed": 1,
+     "status": "done",
+     "ended_by": "DONE",
+     "detail": "decision",
+     "halt_after": null,
+     "halt_detail": null,
+     "started": "2026-11-29T06:38:51Z",
+     "ended": "2026-11-29T06:46:09Z",
+     "start_pose_world": {
+      "x_m": 1.5031611486850498,
+      "y_m": 4.026938104154904,
+      "theta_deg": 55.48033456993551
+     },
+     "target_start": {
+      "x_m": 1.5,
+      "y_m": 4.0,
+      "theta_deg": 45.0,
+      "id": "S4"
+     },
+     "summary": {
+      "steps": 42,
+      "ended_by": "DONE",
+      "detail": "decision",
+      "moves_executed": 41,
+      "moves_by_type": {
+       "FORWARD_10": 1,
+       "FORWARD_25": 2,
+       "TURN_LEFT_30": 38
+      },
+      "move_results": {
+       "done": 41
+      },
+      "move_calls": 41,
+      "refused_move_calls": 0,
+      "refused_by_reason": {},
+      "violations_by_code": {
+       "invalid_tool_call": 1
+      },
+      "steps_without_move": 1,
+      "fallbacks": 0,
+      "halted_without_request": 0,
+      "repaired_reports": 0,
+      "valid_rate": 1.0,
+      "step_errors": 0,
+      "emergency_stops": 0,
+      "path_length_m": 0.6,
+      "pose_sources": {
+       "odometry": 42
+      },
+      "fix_share": {
+       "full": 0.0,
+       "position": 0.0,
+       "verified_full": 0.0
+      },
+      "procedure_agreement": {
+       "steps_compared": 41,
+       "decision": 1.0,
+       "memory": 0.7804878048780488
+      },
+      "state_violations": {
+       "pose_checked": 42,
+       "pose_bad": 0,
+       "map_entries_bad": 0
+      },
+      "tokens": {
+       "in": 1559574,
+       "cached_in": 1449447,
+       "out": 43680
+      },
+      "cost_usd": 1.71376
+     },
+     "map": {
+      "n_entries": 2,
+      "confirmed": 0,
+      "tags_found": 2,
+      "phantoms": 0,
+      "map_rmse_m": 0.014164215474215267,
+      "map_precision": 1.0,
+      "map_recall": 0.1,
+      "tags_ever_detected": 9,
+      "assoc_precision": 1.0,
+      "assoc_recall": 1.0
+     },
+     "tools": {
+      "f1": 0.782608695652174,
+      "precision": 0.9782608695652174,
+      "recall": 0.6521739130434783,
+      "calls": 129,
+      "calls_per_step": 3.0714285714285716,
+      "by_tool": {
+       "exploration_summary": 42,
+       "move": 41,
+       "compose_odometry": 41,
+       "map_point": 2,
+       "fix_pose": 1,
+       "gate_detection": 1,
+       "update_beacon": 1
+      }
+     },
+     "decisions": {
+      "TURN_LEFT_30": 38,
+      "FORWARD_25": 2,
+      "FORWARD_10": 1,
+      "DONE": 1
+     },
+     "asks": 0,
+     "steps_with_no_move_allowed": 0,
+     "slip_suspected_steps": 0,
+     "range_limit": {
+      "detections": 24,
+      "beyond_prompt_limit": 21,
+      "beyond_and_rejected": 21,
+      "beyond_and_used": 0,
+      "within_and_rejected": 0,
+      "beyond_room_limit": 0,
+      "max_range_m": 2.95,
+      "steps_with_detections": 11,
+      "steps_with_only_detections_beyond": 8
+     },
+     "decision_latency_s": {
+      "n": 42,
+      "median": 10.1,
+      "min": 6.9,
+      "max": 20.5,
+      "mean": 10.4,
+      "p95": 12.3
+     },
+     "step_cycle_s": {
+      "n": 41,
+      "median": 10.1,
+      "min": 6.9,
+      "max": 20.5,
+      "mean": 10.4,
+      "p95": 12.3
+     },
+     "steps_span_min": 7.3,
+     "cost_usd": 1.7138,
+     "end_circle": null,
+     "end_circle_why": "the end circle's fix was blended with the tracked pose (not independent of the tracker)",
+     "truth_last_step": {
+      "sigma_xy_m": 0.082,
+      "is_a_fix": false,
+      "steps_since_fix": 3
+     },
+     "recomputed_equals_logged_m": 1e-06,
+     "final_error": {
+      "vs_end_circle_m": null,
+      "vs_end_circle_deg": null,
+      "vs_tracked_m": 0.01803196916905213,
+      "vs_tracked_deg": 0.03206012232107014,
+      "vs_recomputed_m": 0.018032721293627957,
+      "vs_sim_truth_m": 0.020284475724231397
+     },
+     "b0_final_error": {
+      "vs_end_circle_m": null,
+      "vs_tracked_m": 0.013153900772955363,
+      "vs_sim_truth_m": 0.013165513450823427
+     },
+     "batch_summary_final_pose_error": {
+      "m": 0.018,
+      "deg": 0.0,
+      "truth_sigma_xy_m": 0.082,
+      "truth_is_a_tag_fix": false
+     },
+     "start_fix": {
+      "n_tags": 10,
+      "rms_m": 0.007896534231944363,
+      "sigma_xy_m": 0.04212822323864079
+     },
+     "end_tracked_world": {
+      "x_m": 1.2841341430486972,
+      "y_m": 4.57383040661737,
+      "theta_deg": 107.19649282852441
+     },
+     "end_to_wall": {
+      "m": 0.581,
+      "edge": 3
+     },
+     "end_to_drive_edge": {
+      "m": 0.581,
+      "edge": 3
+     },
+     "dead_reckoning_episode": {
+      "by_odometry_m": 0.588,
+      "by_tags_m": 0.589,
+      "miss_m": 0.007,
+      "path_m": 0.589,
+      "tags_over_odometry": 1.002
+     },
+     "recompute_halts": []
     }
    ],
-   "cleared": null,
-   "rig_session": null,
-   "max_range_m": 3.0,
-   "dv_file": "configs/dv-real.json sha12 ea2cd23f9186 (differs from the frozen file in reject_range_above_m, sigma_bearing_deg, sigma_range_a_m, sigma_range_b_per_m)",
-   "slip_sigma_per_m": 0.3,
-   "prompt": {
-    "file": "prompts/robot_system_prompt_v3.3.txt",
-    "sha12": "d0b75b25a86e",
-    "config_reproduced": "a732d07f6ad2"
-   }
-  },
-  "rehearsal-ep3": {
-   "name": "opus-real-01-dry-ep3",
-   "config": "8beea7e19fae",
-   "real_car": false,
-   "status": "complete",
-   "halt": null,
-   "resumes": 0,
-   "moves_sent": 141,
-   "spent_usd": 1.71,
-   "policy": "claude-opus-5-5",
-   "driver": {
-    "arm": "L2:claude-opus-5-5",
-    "provider": "anthropic_messages",
-    "policy": null,
-    "settings": {
-     "model": "claude-opus-5-5",
-     "max_tokens": 64000,
-     "output_config": {
-      "effort": "medium"
-     }
+   "rehearsal_main": "opus-real-01-dry",
+   "no_rehearsal": null,
+   "totals": {
+    "episodes": 3,
+    "done": 2,
+    "steps": 144,
+    "moves": 139,
+    "refused_move_calls": 0,
+    "emergency_stops": 0,
+    "asks": 2,
+    "fallbacks": 0,
+    "cost_usd": 8.72,
+    "decision_latency_s": {
+     "n": 144,
+     "median": 15.1,
+     "min": 7.2,
+     "max": 25.8,
+     "mean": 14.9,
+     "p95": 22.3
+    },
+    "step_cycle_s": {
+     "n": 141,
+     "median": 17.9,
+     "min": 9.7,
+     "max": 30.1,
+     "mean": 17.7,
+     "p95": 25.0
+    },
+    "range_limit": {
+     "detections": 148,
+     "beyond_prompt_limit": 54,
+     "beyond_and_rejected": 54,
+     "beyond_and_used": 0,
+     "within_and_rejected": 3,
+     "beyond_room_limit": 0,
+     "max_range_m": 2.92,
+     "steps_with_detections": 82,
+     "steps_with_only_detections_beyond": 20
     }
    },
-   "initial_poses": [
-    {
-     "time_utc": "2026-11-29T06:38:51Z",
-     "pose": {
-      "x_m": 2.25,
-      "y_m": 2.73,
-      "theta_deg": -88.5
-     }
+   "rehearsal_totals": {
+    "episodes": 4,
+    "done": 4,
+    "range_limit": {
+     "detections": 243,
+     "beyond_prompt_limit": 88,
+     "beyond_and_rejected": 88,
+     "beyond_and_used": 0
     }
-   ],
-   "cleared": null,
-   "rig_session": null,
-   "max_range_m": 3.0,
-   "dv_file": "configs/dv-real.json sha12 ea2cd23f9186 (differs from the frozen file in reject_range_above_m, sigma_bearing_deg, sigma_range_a_m, sigma_range_b_per_m)",
-   "slip_sigma_per_m": 0.3,
-   "prompt": {
-    "file": "prompts/robot_system_prompt_v3.3.txt",
-    "sha12": "d0b75b25a86e",
-    "config_reproduced": "8beea7e19fae"
    }
   }
  },
- "episodes": [
-  {
-   "batch": "opus-real-01",
-   "label": "car",
-   "episode": "ep01-a1",
-   "scenario": "S1",
-   "seed": 1,
-   "status": "done",
-   "ended_by": "DONE",
-   "detail": "decision",
-   "halt_after": null,
-   "halt_detail": null,
-   "started": "2026-11-29T05:58:34Z",
-   "ended": "2026-11-29T06:18:42Z",
-   "start_pose_world": {
-    "x_m": 2.441539370493931,
-    "y_m": 1.4823045727278392,
-    "theta_deg": 78.5652310166816
-   },
-   "target_start": {
-    "x_m": 2.5,
-    "y_m": 1.5,
-    "theta_deg": 90.0,
-    "id": "S1"
-   },
-   "summary": {
-    "steps": 55,
-    "ended_by": "DONE",
-    "detail": "decision",
-    "moves_executed": 54,
-    "moves_by_type": {
-     "FORWARD_25": 5,
-     "TURN_LEFT_30": 42,
-     "TURN_RIGHT_30": 7
-    },
-    "move_results": {
-     "done": 54
-    },
-    "move_calls": 54,
-    "refused_move_calls": 0,
-    "refused_by_reason": {},
-    "violations_by_code": {
-     "invalid_tool_call": 2
-    },
-    "steps_without_move": 1,
-    "fallbacks": 0,
-    "halted_without_request": 0,
-    "repaired_reports": 0,
-    "valid_rate": 1.0,
-    "step_errors": 0,
-    "emergency_stops": 0,
-    "path_length_m": 1.71,
-    "pose_sources": {
-     "beacon_fix": 4,
-     "odometry": 43,
-     "position_fix": 7,
-     "prior_kept": 1
-    },
-    "fix_share": {
-     "full": 0.07272727272727272,
-     "position": 0.12727272727272726,
-     "verified_full": 0.07272727272727272
-    },
-    "procedure_agreement": {
-     "steps_compared": 55,
-     "decision": 1.0,
-     "memory": 0.8727272727272727
-    },
-    "state_violations": {
-     "pose_checked": 55,
-     "pose_bad": 0,
-     "map_entries_bad": 0
-    },
-    "tokens": {
-     "in": 2800978,
-     "cached_in": 2579248,
-     "out": 110217
-    },
-    "cost_usd": 3.82822
-   },
-   "map": {
-    "n_entries": 10,
-    "confirmed": 10,
-    "tags_found": 10,
-    "phantoms": 0,
-    "map_rmse_m": 0.08314722484845781,
-    "map_precision": 1.0,
-    "map_recall": 0.5
-   },
-   "tools": {
-    "f1": 0.9440559440559441,
-    "precision": 0.9712230215827338,
-    "recall": 0.9183673469387755,
-    "calls": 248,
-    "calls_per_step": 4.509090909090909,
-    "by_tool": {
-     "exploration_summary": 55,
-     "move": 54,
-     "compose_odometry": 54,
-     "gate_detection": 41,
-     "update_beacon": 20,
-     "fix_pose": 14,
-     "map_point": 10
-    }
-   },
-   "decisions": {
-    "TURN_LEFT_30": 42,
-    "TURN_RIGHT_30": 7,
-    "FORWARD_25": 5,
-    "DONE": 1
-   },
-   "asks": 0,
-   "steps_with_no_move_allowed": 0,
-   "slip_suspected_steps": 0,
-   "range_limit": {
-    "detections": 60,
-    "beyond_prompt_limit": 11,
-    "beyond_and_rejected": 11,
-    "beyond_and_used": 0,
-    "within_and_rejected": 2,
-    "steps_with_detections": 34,
-    "steps_with_only_detections_beyond": 3
-   },
-   "decision_latency_s": {
-    "n": 55,
-    "median": 16.8,
-    "min": 7.2,
-    "max": 25.8,
-    "mean": 17.1,
-    "p95": 22.8
-   },
-   "step_cycle_s": {
-    "n": 54,
-    "median": 19.7,
-    "min": 9.7,
-    "max": 30.1,
-    "mean": 19.9,
-    "p95": 25.4
-   },
-   "steps_span_min": 18.2,
-   "cost_usd": 3.8282,
-   "end_circle": {
-    "n_tags": 8,
-    "rms_m": 0.0314043554075559,
-    "sigma_xy_m": 0.027919605215758345,
-    "logged_truth_off_m": 0.08488108709865158,
-    "logged_truth_off_deg": -6.016629843693067
-   },
-   "end_circle_why": null,
-   "truth_last_step": {
-    "sigma_xy_m": 0.05,
-    "is_a_fix": true,
-    "steps_since_fix": 0
-   },
-   "recomputed_equals_logged_m": 4e-06,
-   "final_error": {
-    "vs_end_circle_m": 0.09120427053182444,
-    "vs_end_circle_deg": 5.416040270733362,
-    "vs_tracked_m": 0.05151680995181863,
-    "vs_tracked_deg": 0.6005895729597057,
-    "vs_recomputed_m": 0.051518309558964186,
-    "vs_sim_truth_m": null
-   },
-   "b0_final_error": {
-    "vs_end_circle_m": 0.15842095466063963,
-    "vs_tracked_m": 0.07871497927950981,
-    "vs_sim_truth_m": null
-   },
-   "batch_summary_final_pose_error": {
-    "m": 0.052,
-    "deg": 0.6,
-    "truth_sigma_xy_m": 0.05,
-    "truth_is_a_tag_fix": true
-   },
-   "start_fix": {
-    "n_tags": 14,
-    "rms_m": 0.025014077553181486,
-    "sigma_xy_m": 0.02727249457889525
-   },
-   "end_tracked_world": {
-    "x_m": 2.948631169126171,
-    "y_m": 0.8172133721368846,
-    "theta_deg": 54.60127128742158
-   },
-   "end_to_wall": {
-    "m": 0.519,
-    "edge": 1
-   },
-   "end_to_drive_edge": {
-    "m": 0.519,
-    "edge": 1
-   },
-   "dead_reckoning_episode": {
-    "by_odometry_m": 0.734,
-    "by_tags_m": 0.836,
-    "miss_m": 0.17,
-    "path_m": 1.873,
-    "tags_over_odometry": 1.139
-   },
-   "recompute_halts": []
-  },
-  {
-   "batch": "opus-real-01",
-   "label": "car",
-   "episode": "ep02-a1",
-   "scenario": "S2",
-   "seed": 2,
-   "status": "done",
-   "ended_by": "error",
-   "detail": "no_progress: 3 consecutive steps without an executed move (last decision ASK)",
-   "halt_after": "guard_blocked",
-   "halt_detail": "ep02-a1: end pose (scan 1): TURN_LEFT_30 refused (batch guard: turn: the sweep circle is 0.19 m from the edge of the driving area, need 0.19 m)",
-   "started": "2026-11-29T06:18:42Z",
-   "ended": "2026-11-29T06:36:03Z",
-   "start_pose_world": {
-    "x_m": 1.6899068539790194,
-    "y_m": 1.2815469215979294,
-    "theta_deg": -9.381841629614229
-   },
-   "target_start": {
-    "x_m": 1.75,
-    "y_m": 1.4,
-    "theta_deg": 0.0,
-    "id": "S2"
-   },
-   "summary": {
-    "steps": 46,
-    "ended_by": "error",
-    "detail": "no_progress: 3 consecutive steps without an executed move (last decision ASK)",
-    "moves_executed": 43,
-    "moves_by_type": {
-     "FORWARD_25": 8,
-     "TURN_LEFT_30": 33,
-     "TURN_RIGHT_30": 2
-    },
-    "move_results": {
-     "done": 43
-    },
-    "move_calls": 43,
-    "refused_move_calls": 0,
-    "refused_by_reason": {},
-    "violations_by_code": {
-     "invalid_tool_call": 3
-    },
-    "steps_without_move": 3,
-    "fallbacks": 0,
-    "halted_without_request": 0,
-    "repaired_reports": 0,
-    "valid_rate": 1.0,
-    "step_errors": 0,
-    "emergency_stops": 0,
-    "path_length_m": 2.32,
-    "pose_sources": {
-     "beacon_fix": 3,
-     "odometry": 39,
-     "position_fix": 4
-    },
-    "fix_share": {
-     "full": 0.06521739130434782,
-     "position": 0.08695652173913043,
-     "verified_full": 0.06521739130434782
-    },
-    "procedure_agreement": {
-     "steps_compared": 45,
-     "decision": 0.9555555555555556,
-     "memory": 0.8222222222222222
-    },
-    "state_violations": {
-     "pose_checked": 46,
-     "pose_bad": 0,
-     "map_entries_bad": 0
-    },
-    "tokens": {
-     "in": 2210196,
-     "cached_in": 2037063,
-     "out": 87808
-    },
-    "cost_usd": 3.0288
-   },
-   "map": {
-    "n_entries": 10,
-    "confirmed": 7,
-    "tags_found": 10,
-    "phantoms": 0,
-    "map_rmse_m": 0.11120373644801693,
-    "map_precision": 1.0,
-    "map_recall": 0.5
-   },
-   "tools": {
-    "f1": 0.8780487804878049,
-    "precision": 0.9391304347826087,
-    "recall": 0.8244274809160306,
-    "calls": 205,
-    "calls_per_step": 4.456521739130435,
-    "by_tool": {
-     "exploration_summary": 47,
-     "compose_odometry": 45,
-     "move": 43,
-     "gate_detection": 32,
-     "update_beacon": 18,
-     "map_point": 10,
-     "fix_pose": 10
-    }
-   },
-   "decisions": {
-    "TURN_LEFT_30": 33,
-    "TURN_RIGHT_30": 2,
-    "FORWARD_25": 8,
-    "NONE": 1,
-    "ASK": 2
-   },
-   "asks": 2,
-   "steps_with_no_move_allowed": 3,
-   "slip_suspected_steps": 1,
-   "range_limit": {
-    "detections": 56,
-    "beyond_prompt_limit": 18,
-    "beyond_and_rejected": 18,
-    "beyond_and_used": 0,
-    "within_and_rejected": 0,
-    "steps_with_detections": 30,
-    "steps_with_only_detections_beyond": 6
-   },
-   "decision_latency_s": {
-    "n": 46,
-    "median": 16.9,
-    "min": 8.3,
-    "max": 23.6,
-    "mean": 16.4,
-    "p95": 22.3
-   },
-   "step_cycle_s": {
-    "n": 45,
-    "median": 19.5,
-    "min": 10.7,
-    "max": 28.1,
-    "mean": 19.3,
-    "p95": 25.3
-   },
-   "steps_span_min": 14.7,
-   "cost_usd": 3.0288,
-   "end_circle": null,
-   "end_circle_why": "no end circle",
-   "truth_last_step": {
-    "sigma_xy_m": 0.0904,
-    "is_a_fix": false,
-    "steps_since_fix": 3
-   },
-   "recomputed_equals_logged_m": 1.5e-05,
-   "final_error": {
-    "vs_end_circle_m": null,
-    "vs_end_circle_deg": null,
-    "vs_tracked_m": 0.08036900837643145,
-    "vs_tracked_deg": 1.177976209290108,
-    "vs_recomputed_m": 0.08038401007767933,
-    "vs_sim_truth_m": null
-   },
-   "b0_final_error": {
-    "vs_end_circle_m": null,
-    "vs_tracked_m": 0.2450735468984268,
-    "vs_sim_truth_m": null
-   },
-   "batch_summary_final_pose_error": {
-    "m": 0.08,
-    "deg": 1.2,
-    "truth_sigma_xy_m": 0.0904,
-    "truth_is_a_tag_fix": false
-   },
-   "start_fix": {
-    "n_tags": 12,
-    "rms_m": 0.045042381969732655,
-    "sigma_xy_m": 0.03189318293397174
-   },
-   "end_tracked_world": {
-    "x_m": 1.7646051755412033,
-    "y_m": 0.4211456350928305,
-    "theta_deg": -145.20386542032412
-   },
-   "end_to_wall": {
-    "m": 0.368,
-    "edge": 0
-   },
-   "end_to_drive_edge": {
-    "m": 0.368,
-    "edge": 0
-   },
-   "dead_reckoning_episode": {
-    "by_odometry_m": null,
-    "by_tags_m": null,
-    "miss_m": null,
-    "path_m": null,
-    "tags_over_odometry": null
-   },
-   "recompute_halts": []
-  },
-  {
-   "batch": "opus-real-01",
-   "label": "car",
-   "episode": "ep03-a1",
-   "scenario": "S4",
-   "seed": 3,
-   "status": "done",
-   "ended_by": "DONE",
-   "detail": "decision",
-   "halt_after": null,
-   "halt_detail": null,
-   "started": "2026-11-29T06:46:51Z",
-   "ended": "2026-11-29T07:04:18Z",
-   "start_pose_world": {
-    "x_m": 1.4664372545869717,
-    "y_m": 3.898197859029766,
-    "theta_deg": 51.089127650576074
-   },
-   "target_start": {
-    "x_m": 1.5,
-    "y_m": 4.0,
-    "theta_deg": 45.0,
-    "id": "S4"
-   },
-   "summary": {
-    "steps": 43,
-    "ended_by": "DONE",
-    "detail": "decision",
-    "moves_executed": 42,
-    "moves_by_type": {
-     "FORWARD_10": 1,
-     "FORWARD_25": 3,
-     "TURN_LEFT_30": 38
-    },
-    "move_results": {
-     "done": 42
-    },
-    "move_calls": 42,
-    "refused_move_calls": 0,
-    "refused_by_reason": {},
-    "violations_by_code": {
-     "invalid_tool_call": 1
-    },
-    "steps_without_move": 1,
-    "fallbacks": 0,
-    "halted_without_request": 0,
-    "repaired_reports": 0,
-    "valid_rate": 1.0,
-    "step_errors": 0,
-    "emergency_stops": 0,
-    "path_length_m": 1.21,
-    "pose_sources": {
-     "odometry": 41,
-     "position_fix": 1,
-     "prior_kept": 1
-    },
-    "fix_share": {
-     "full": 0.0,
-     "position": 0.023255813953488372,
-     "verified_full": 0.0
-    },
-    "procedure_agreement": {
-     "steps_compared": 43,
-     "decision": 1.0,
-     "memory": 0.7441860465116279
-    },
-    "state_violations": {
-     "pose_checked": 43,
-     "pose_bad": 0,
-     "map_entries_bad": 0
-    },
-    "tokens": {
-     "in": 1680701,
-     "cached_in": 1557061,
-     "out": 46708
-    },
-    "cost_usd": 1.86348
-   },
-   "map": {
-    "n_entries": 2,
-    "confirmed": 2,
-    "tags_found": 2,
-    "phantoms": 0,
-    "map_rmse_m": 0.18984078855714856,
-    "map_precision": 1.0,
-    "map_recall": 0.1
-   },
-   "tools": {
-    "f1": 0.7883211678832117,
-    "precision": 0.9818181818181818,
-    "recall": 0.6585365853658537,
-    "calls": 140,
-    "calls_per_step": 3.255813953488372,
-    "by_tool": {
-     "exploration_summary": 43,
-     "move": 42,
-     "compose_odometry": 42,
-     "gate_detection": 5,
-     "update_beacon": 3,
-     "fix_pose": 3,
-     "map_point": 2
-    }
-   },
-   "decisions": {
-    "TURN_LEFT_30": 38,
-    "FORWARD_25": 3,
-    "FORWARD_10": 1,
-    "DONE": 1
-   },
-   "asks": 0,
-   "steps_with_no_move_allowed": 0,
-   "slip_suspected_steps": 0,
-   "range_limit": {
-    "detections": 32,
-    "beyond_prompt_limit": 25,
-    "beyond_and_rejected": 25,
-    "beyond_and_used": 0,
-    "within_and_rejected": 1,
-    "steps_with_detections": 18,
-    "steps_with_only_detections_beyond": 11
-   },
-   "decision_latency_s": {
-    "n": 43,
-    "median": 10.3,
-    "min": 7.2,
-    "max": 17.8,
-    "mean": 10.5,
-    "p95": 13.9
-   },
-   "step_cycle_s": {
-    "n": 42,
-    "median": 12.9,
-    "min": 9.7,
-    "max": 20.3,
-    "mean": 13.2,
-    "p95": 16.8
-   },
-   "steps_span_min": 9.4,
-   "cost_usd": 1.8635,
-   "end_circle": {
-    "n_tags": 7,
-    "rms_m": 0.040590798394606255,
-    "sigma_xy_m": 0.04272888031615295,
-    "logged_truth_off_m": 0.07677455576899131,
-    "logged_truth_off_deg": -8.419063095252568
-   },
-   "end_circle_why": null,
-   "truth_last_step": {
-    "sigma_xy_m": 0.0501,
-    "is_a_fix": false,
-    "steps_since_fix": 2
-   },
-   "recomputed_equals_logged_m": 4.5e-05,
-   "final_error": {
-    "vs_end_circle_m": 0.2303810921846634,
-    "vs_end_circle_deg": 11.87279709207968,
-    "vs_tracked_m": 0.15993267317236975,
-    "vs_tracked_deg": 3.4537339968271112,
-    "vs_recomputed_m": 0.15994248617548334,
-    "vs_sim_truth_m": null
-   },
-   "b0_final_error": {
-    "vs_end_circle_m": 0.3703408510608523,
-    "vs_tracked_m": 0.31741656753977143,
-    "vs_sim_truth_m": null
-   },
-   "batch_summary_final_pose_error": {
-    "m": 0.16,
-    "deg": 3.5,
-    "truth_sigma_xy_m": 0.0501,
-    "truth_is_a_tag_fix": false
-   },
-   "start_fix": {
-    "n_tags": 10,
-    "rms_m": 0.05591553345488034,
-    "sigma_xy_m": 0.04500735571120084
-   },
-   "end_tracked_world": {
-    "x_m": 1.1484695427444536,
-    "y_m": 4.3398712405304005,
-    "theta_deg": 110.04192474265494
-   },
-   "end_to_wall": {
-    "m": 0.811,
-    "edge": 3
-   },
-   "end_to_drive_edge": {
-    "m": 0.488,
-    "edge": 4
-   },
-   "dead_reckoning_episode": {
-    "by_odometry_m": 0.831,
-    "by_tags_m": 0.544,
-    "miss_m": 0.353,
-    "path_m": 1.369,
-    "tags_over_odometry": 0.655
-   },
-   "recompute_halts": []
-  },
-  {
-   "batch": "opus-real-01-dry",
-   "label": "rehearsal",
-   "episode": "ep01-a1",
-   "scenario": "S1",
-   "seed": 1,
-   "status": "done",
-   "ended_by": "DONE",
-   "detail": "decision",
-   "halt_after": null,
-   "halt_detail": null,
-   "started": "2026-11-29T04:19:03Z",
-   "ended": "2026-11-29T04:34:20Z",
-   "start_pose_world": {
-    "x_m": 2.390638937756514,
-    "y_m": 1.5315826528160874,
-    "theta_deg": 97.43085899756676
-   },
-   "target_start": {
-    "x_m": 2.5,
-    "y_m": 1.5,
-    "theta_deg": 90.0,
-    "id": "S1"
-   },
-   "summary": {
-    "steps": 54,
-    "ended_by": "DONE",
-    "detail": "decision",
-    "moves_executed": 53,
-    "moves_by_type": {
-     "FORWARD_10": 1,
-     "FORWARD_25": 4,
-     "TURN_LEFT_30": 39,
-     "TURN_RIGHT_30": 9
-    },
-    "move_results": {
-     "done": 53
-    },
-    "move_calls": 53,
-    "refused_move_calls": 0,
-    "refused_by_reason": {},
-    "violations_by_code": {
-     "invalid_tool_call": 6
-    },
-    "steps_without_move": 1,
-    "fallbacks": 0,
-    "halted_without_request": 0,
-    "repaired_reports": 0,
-    "valid_rate": 1.0,
-    "step_errors": 0,
-    "emergency_stops": 0,
-    "path_length_m": 1.09,
-    "pose_sources": {
-     "beacon_fix": 3,
-     "odometry": 42,
-     "position_fix": 9
-    },
-    "fix_share": {
-     "full": 0.05555555555555555,
-     "position": 0.16666666666666666,
-     "verified_full": 0.05555555555555555
-    },
-    "procedure_agreement": {
-     "steps_compared": 54,
-     "decision": 1.0,
-     "memory": 0.8703703703703703
-    },
-    "state_violations": {
-     "pose_checked": 54,
-     "pose_bad": 0,
-     "map_entries_bad": 0
-    },
-    "tokens": {
-     "in": 2736432,
-     "cached_in": 2527941,
-     "out": 108085
-    },
-    "cost_usd": 3.70916
-   },
-   "map": {
-    "n_entries": 10,
-    "confirmed": 10,
-    "tags_found": 10,
-    "phantoms": 0,
-    "map_rmse_m": 0.007529276193632401,
-    "map_precision": 1.0,
-    "map_recall": 0.5,
-    "tags_ever_detected": 14,
-    "assoc_precision": 1.0,
-    "assoc_recall": 1.0
-   },
-   "tools": {
-    "f1": 0.9420289855072463,
-    "precision": 0.9558823529411765,
-    "recall": 0.9285714285714286,
-    "calls": 243,
-    "calls_per_step": 4.5,
-    "by_tool": {
-     "exploration_summary": 54,
-     "move": 53,
-     "compose_odometry": 53,
-     "gate_detection": 36,
-     "update_beacon": 19,
-     "fix_pose": 18,
-     "map_point": 10
-    }
-   },
-   "decisions": {
-    "TURN_LEFT_30": 39,
-    "TURN_RIGHT_30": 9,
-    "FORWARD_25": 4,
-    "FORWARD_10": 1,
-    "DONE": 1
-   },
-   "asks": 0,
-   "steps_with_no_move_allowed": 0,
-   "slip_suspected_steps": 0,
-   "range_limit": {
-    "detections": 55,
-    "beyond_prompt_limit": 10,
-    "beyond_and_rejected": 10,
-    "beyond_and_used": 0,
-    "within_and_rejected": 0,
-    "steps_with_detections": 36,
-    "steps_with_only_detections_beyond": 7
-   },
-   "decision_latency_s": {
-    "n": 54,
-    "median": 17.2,
-    "min": 7.1,
-    "max": 23.6,
-    "mean": 16.9,
-    "p95": 21.9
-   },
-   "step_cycle_s": {
-    "n": 53,
-    "median": 16.9,
-    "min": 7.1,
-    "max": 23.6,
-    "mean": 17.0,
-    "p95": 21.9
-   },
-   "steps_span_min": 15.3,
-   "cost_usd": 3.7092,
-   "end_circle": {
-    "n_tags": 7,
-    "rms_m": 0.007689831524510127,
-    "sigma_xy_m": 0.024142975421197622,
-    "logged_truth_off_m": 0.0022062581986890192,
-    "logged_truth_off_deg": 0.05365274952708887
-   },
-   "end_circle_why": null,
-   "truth_last_step": {
-    "sigma_xy_m": 0.05,
-    "is_a_fix": true,
-    "steps_since_fix": 0
-   },
-   "recomputed_equals_logged_m": 1e-06,
-   "final_error": {
-    "vs_end_circle_m": 0.027228830936374182,
-    "vs_end_circle_deg": 0.9164104662035015,
-    "vs_tracked_m": 0.02507456207666102,
-    "vs_tracked_deg": 0.8627577166764127,
-    "vs_recomputed_m": 0.025074675521416383,
-    "vs_sim_truth_m": 0.027510104395406007
-   },
-   "b0_final_error": {
-    "vs_end_circle_m": 0.00842327622583752,
-    "vs_tracked_m": 0.009159677025314526,
-    "vs_sim_truth_m": 0.007554191125964207
-   },
-   "batch_summary_final_pose_error": {
-    "m": 0.025,
-    "deg": 0.9,
-    "truth_sigma_xy_m": 0.05,
-    "truth_is_a_tag_fix": true
-   },
-   "start_fix": {
-    "n_tags": 14,
-    "rms_m": 0.005955857527388074,
-    "sigma_xy_m": 0.027836743550666967
-   },
-   "end_tracked_world": {
-    "x_m": 3.0523711598589234,
-    "y_m": 0.9964557565078855,
-    "theta_deg": -89.80555146863733
-   },
-   "end_to_wall": {
-    "m": 0.573,
-    "edge": 1
-   },
-   "end_to_drive_edge": {
-    "m": 0.573,
-    "edge": 1
-   },
-   "dead_reckoning_episode": {
-    "by_odometry_m": 0.852,
-    "by_tags_m": 0.851,
-    "miss_m": 0.001,
-    "path_m": 1.08,
-    "tags_over_odometry": 0.998
-   },
-   "recompute_halts": []
-  },
-  {
-   "batch": "opus-real-01-dry",
-   "label": "rehearsal",
-   "episode": "ep02-a1",
-   "scenario": "S2",
-   "seed": 2,
-   "status": "done",
-   "ended_by": "DONE",
-   "detail": "decision",
-   "halt_after": null,
-   "halt_detail": null,
-   "started": "2026-11-29T04:34:20Z",
-   "ended": "2026-11-29T05:10:45Z",
-   "start_pose_world": {
-    "x_m": 1.8310892800809093,
-    "y_m": 1.5011363555171848,
-    "theta_deg": 11.527123268978158
-   },
-   "target_start": {
-    "x_m": 1.75,
-    "y_m": 1.4,
-    "theta_deg": 0.0,
-    "id": "S2"
-   },
-   "summary": {
-    "steps": 120,
-    "ended_by": "DONE",
-    "detail": "decision",
-    "moves_executed": 119,
-    "moves_by_type": {
-     "FORWARD_25": 19,
-     "TURN_LEFT_30": 97,
-     "TURN_RIGHT_30": 3
-    },
-    "move_results": {
-     "done": 119
-    },
-    "move_calls": 119,
-    "refused_move_calls": 0,
-    "refused_by_reason": {},
-    "violations_by_code": {
-     "invalid_tool_call": 5
-    },
-    "steps_without_move": 1,
-    "fallbacks": 0,
-    "halted_without_request": 0,
-    "repaired_reports": 0,
-    "valid_rate": 1.0,
-    "step_errors": 0,
-    "emergency_stops": 0,
-    "path_length_m": 4.73,
-    "pose_sources": {
-     "beacon_fix": 14,
-     "odometry": 72,
-     "position_fix": 34
-    },
-    "fix_share": {
-     "full": 0.11666666666666667,
-     "position": 0.2833333333333333,
-     "verified_full": 0.11666666666666667
-    },
-    "procedure_agreement": {
-     "steps_compared": 120,
-     "decision": 0.9916666666666667,
-     "memory": 0.95
-    },
-    "state_violations": {
-     "pose_checked": 120,
-     "pose_bad": 0,
-     "map_entries_bad": 0
-    },
-    "tokens": {
-     "in": 6399752,
-     "cached_in": 5900051,
-     "out": 265968
-    },
-    "cost_usd": 8.99664
-   },
-   "map": {
-    "n_entries": 12,
-    "confirmed": 10,
-    "tags_found": 12,
-    "phantoms": 0,
-    "map_rmse_m": 0.01036178877736208,
-    "map_precision": 1.0,
-    "map_recall": 0.6,
-    "tags_ever_detected": 14,
-    "assoc_precision": 1.0,
-    "assoc_recall": 0.8108108108108109
-   },
-   "tools": {
-    "f1": 0.8984615384615384,
-    "precision": 0.9668874172185431,
-    "recall": 0.8390804597701149,
-    "calls": 541,
-    "calls_per_step": 4.508333333333334,
-    "by_tool": {
-     "exploration_summary": 120,
-     "move": 119,
-     "compose_odometry": 119,
-     "gate_detection": 94,
-     "fix_pose": 53,
-     "update_beacon": 24,
-     "map_point": 12
-    }
-   },
-   "decisions": {
-    "TURN_LEFT_30": 97,
-    "TURN_RIGHT_30": 3,
-    "FORWARD_25": 19,
-    "DONE": 1
-   },
-   "asks": 0,
-   "steps_with_no_move_allowed": 0,
-   "slip_suspected_steps": 0,
-   "range_limit": {
-    "detections": 137,
-    "beyond_prompt_limit": 35,
-    "beyond_and_rejected": 35,
-    "beyond_and_used": 0,
-    "within_and_rejected": 0,
-    "steps_with_detections": 82,
-    "steps_with_only_detections_beyond": 16
-   },
-   "decision_latency_s": {
-    "n": 120,
-    "median": 18.3,
-    "min": 8.1,
-    "max": 25.1,
-    "mean": 18.2,
-    "p95": 23.3
-   },
-   "step_cycle_s": {
-    "n": 119,
-    "median": 18.4,
-    "min": 8.1,
-    "max": 25.1,
-    "mean": 18.2,
-    "p95": 23.4
-   },
-   "steps_span_min": 36.4,
-   "cost_usd": 8.9966,
-   "end_circle": {
-    "n_tags": 6,
-    "rms_m": 0.008258151971598657,
-    "sigma_xy_m": 0.03233162740120443,
-    "logged_truth_off_m": 0.0044944266576373995,
-    "logged_truth_off_deg": 0.35629018653082767
-   },
-   "end_circle_why": null,
-   "truth_last_step": {
-    "sigma_xy_m": 0.0501,
-    "is_a_fix": false,
-    "steps_since_fix": 2
-   },
-   "recomputed_equals_logged_m": 1e-06,
-   "final_error": {
-    "vs_end_circle_m": 0.01767475044696147,
-    "vs_end_circle_deg": 1.0829247553855907,
-    "vs_tracked_m": 0.013476724700733895,
-    "vs_tracked_deg": 0.7266345688547631,
-    "vs_recomputed_m": 0.013475469592956686,
-    "vs_sim_truth_m": 0.01638336026682206
-   },
-   "b0_final_error": {
-    "vs_end_circle_m": 0.023887520694093747,
-    "vs_tracked_m": 0.027055955250836775,
-    "vs_sim_truth_m": 0.023276068478941973
-   },
-   "batch_summary_final_pose_error": {
-    "m": 0.013,
-    "deg": 0.7,
-    "truth_sigma_xy_m": 0.0501,
-    "truth_is_a_tag_fix": false
-   },
-   "start_fix": {
-    "n_tags": 14,
-    "rms_m": 0.00822035295594302,
-    "sigma_xy_m": 0.03145538389211676
-   },
-   "end_tracked_world": {
-    "x_m": 2.6012871602135412,
-    "y_m": 0.6853006407394682,
-    "theta_deg": -72.10580148639907
-   },
-   "end_to_wall": {
-    "m": 0.607,
-    "edge": 0
-   },
-   "end_to_drive_edge": {
-    "m": 0.607,
-    "edge": 0
-   },
-   "dead_reckoning_episode": {
-    "by_odometry_m": 1.122,
-    "by_tags_m": 1.122,
-    "miss_m": 0.003,
-    "path_m": 4.676,
-    "tags_over_odometry": 1.0
-   },
-   "recompute_halts": []
-  },
-  {
-   "batch": "opus-real-01-dry",
-   "label": "rehearsal",
-   "episode": "ep03-a1",
-   "scenario": "S4",
-   "seed": 3,
-   "status": "done",
-   "ended_by": "DONE",
-   "detail": "decision",
-   "halt_after": null,
-   "halt_detail": null,
-   "started": "2026-11-29T05:10:45Z",
-   "ended": "2026-11-29T05:18:12Z",
-   "start_pose_world": {
-    "x_m": 1.5105140103102082,
-    "y_m": 3.967120937901694,
-    "theta_deg": 53.14884124785584
-   },
-   "target_start": {
-    "x_m": 1.5,
-    "y_m": 4.0,
-    "theta_deg": 45.0,
-    "id": "S4"
-   },
-   "summary": {
-    "steps": 43,
-    "ended_by": "DONE",
-    "detail": "decision",
-    "moves_executed": 42,
-    "moves_by_type": {
-     "FORWARD_10": 2,
-     "FORWARD_25": 2,
-     "TURN_LEFT_30": 38
-    },
-    "move_results": {
-     "done": 42
-    },
-    "move_calls": 42,
-    "refused_move_calls": 0,
-    "refused_by_reason": {},
-    "violations_by_code": {
-     "invalid_tool_call": 2
-    },
-    "steps_without_move": 1,
-    "fallbacks": 0,
-    "halted_without_request": 0,
-    "repaired_reports": 0,
-    "valid_rate": 1.0,
-    "step_errors": 0,
-    "emergency_stops": 0,
-    "path_length_m": 0.7,
-    "pose_sources": {
-     "odometry": 43
-    },
-    "fix_share": {
-     "full": 0.0,
-     "position": 0.0,
-     "verified_full": 0.0
-    },
-    "procedure_agreement": {
-     "steps_compared": 43,
-     "decision": 1.0,
-     "memory": 0.7906976744186046
-    },
-    "state_violations": {
-     "pose_checked": 43,
-     "pose_bad": 0,
-     "map_entries_bad": 0
-    },
-    "tokens": {
-     "in": 1650229,
-     "cached_in": 1534573,
-     "out": 45878
-    },
-    "cost_usd": 1.80237
-   },
-   "map": {
-    "n_entries": 2,
-    "confirmed": 2,
-    "tags_found": 2,
-    "phantoms": 0,
-    "map_rmse_m": 0.006928924880527984,
-    "map_precision": 1.0,
-    "map_recall": 0.1,
-    "tags_ever_detected": 10,
-    "assoc_precision": 1.0,
-    "assoc_recall": 1.0
-   },
-   "tools": {
-    "f1": 0.78125,
-    "precision": 0.9615384615384616,
-    "recall": 0.6578947368421053,
-    "calls": 138,
-    "calls_per_step": 3.2093023255813953,
-    "by_tool": {
-     "exploration_summary": 44,
-     "move": 42,
-     "compose_odometry": 42,
-     "gate_detection": 3,
-     "update_beacon": 3,
-     "fix_pose": 2,
-     "map_point": 2
-    }
-   },
-   "decisions": {
-    "TURN_LEFT_30": 38,
-    "FORWARD_25": 2,
-    "FORWARD_10": 2,
-    "DONE": 1
-   },
-   "asks": 0,
-   "steps_with_no_move_allowed": 0,
-   "slip_suspected_steps": 0,
-   "range_limit": {
-    "detections": 27,
-    "beyond_prompt_limit": 22,
-    "beyond_and_rejected": 22,
-    "beyond_and_used": 0,
-    "within_and_rejected": 0,
-    "steps_with_detections": 14,
-    "steps_with_only_detections_beyond": 9
-   },
-   "decision_latency_s": {
-    "n": 43,
-    "median": 10.2,
-    "min": 7.9,
-    "max": 14.7,
-    "mean": 10.3,
-    "p95": 12.5
-   },
-   "step_cycle_s": {
-    "n": 42,
-    "median": 10.2,
-    "min": 7.9,
-    "max": 14.7,
-    "mean": 10.4,
-    "p95": 12.5
-   },
-   "steps_span_min": 7.4,
-   "cost_usd": 1.8024,
-   "end_circle": {
-    "n_tags": 6,
-    "rms_m": 0.0056616896393694325,
-    "sigma_xy_m": 0.050335079945943786,
-    "logged_truth_off_m": 0.002254705330982127,
-    "logged_truth_off_deg": -0.10852495877321644
-   },
-   "end_circle_why": null,
-   "truth_last_step": {
-    "sigma_xy_m": 0.0552,
-    "is_a_fix": false,
-    "steps_since_fix": 3
-   },
-   "recomputed_equals_logged_m": 0.0,
-   "final_error": {
-    "vs_end_circle_m": 0.020106136014322318,
-    "vs_end_circle_deg": 0.13222785817180238,
-    "vs_tracked_m": 0.018826230163528603,
-    "vs_tracked_deg": 0.24075281694501882,
-    "vs_recomputed_m": 0.0188264813720935,
-    "vs_sim_truth_m": 0.019462460839164638
-   },
-   "b0_final_error": {
-    "vs_end_circle_m": 0.01639168338718577,
-    "vs_tracked_m": 0.015513759546015698,
-    "vs_sim_truth_m": 0.01563794271297605
-   },
-   "batch_summary_final_pose_error": {
-    "m": 0.019,
-    "deg": 0.2,
-    "truth_sigma_xy_m": 0.0552,
-    "truth_is_a_tag_fix": false
-   },
-   "start_fix": {
-    "n_tags": 10,
-    "rms_m": 0.007445362529391627,
-    "sigma_xy_m": 0.04308413314655574
-   },
-   "end_tracked_world": {
-    "x_m": 1.2430353298676229,
-    "y_m": 4.596033006434486,
-    "theta_deg": 109.05661338973295
-   },
-   "end_to_wall": {
-    "m": 0.558,
-    "edge": 3
-   },
-   "end_to_drive_edge": {
-    "m": 0.558,
-    "edge": 3
-   },
-   "dead_reckoning_episode": {
-    "by_odometry_m": 0.683,
-    "by_tags_m": 0.683,
-    "miss_m": 0.001,
-    "path_m": 0.684,
-    "tags_over_odometry": 1.001
-   },
-   "recompute_halts": []
-  },
-  {
-   "batch": "opus-real-01-dry-ep3",
-   "label": "rehearsal-ep3",
-   "episode": "ep01-a1",
-   "scenario": "S4",
-   "seed": 1,
-   "status": "done",
-   "ended_by": "DONE",
-   "detail": "decision",
-   "halt_after": null,
-   "halt_detail": null,
-   "started": "2026-11-29T06:38:51Z",
-   "ended": "2026-11-29T06:46:09Z",
-   "start_pose_world": {
-    "x_m": 1.5031611486850498,
-    "y_m": 4.026938104154904,
-    "theta_deg": 55.48033456993551
-   },
-   "target_start": {
-    "x_m": 1.5,
-    "y_m": 4.0,
-    "theta_deg": 45.0,
-    "id": "S4"
-   },
-   "summary": {
-    "steps": 42,
-    "ended_by": "DONE",
-    "detail": "decision",
-    "moves_executed": 41,
-    "moves_by_type": {
-     "FORWARD_10": 1,
-     "FORWARD_25": 2,
-     "TURN_LEFT_30": 38
-    },
-    "move_results": {
-     "done": 41
-    },
-    "move_calls": 41,
-    "refused_move_calls": 0,
-    "refused_by_reason": {},
-    "violations_by_code": {
-     "invalid_tool_call": 1
-    },
-    "steps_without_move": 1,
-    "fallbacks": 0,
-    "halted_without_request": 0,
-    "repaired_reports": 0,
-    "valid_rate": 1.0,
-    "step_errors": 0,
-    "emergency_stops": 0,
-    "path_length_m": 0.6,
-    "pose_sources": {
-     "odometry": 42
-    },
-    "fix_share": {
-     "full": 0.0,
-     "position": 0.0,
-     "verified_full": 0.0
-    },
-    "procedure_agreement": {
-     "steps_compared": 41,
-     "decision": 1.0,
-     "memory": 0.7804878048780488
-    },
-    "state_violations": {
-     "pose_checked": 42,
-     "pose_bad": 0,
-     "map_entries_bad": 0
-    },
-    "tokens": {
-     "in": 1559574,
-     "cached_in": 1449447,
-     "out": 43680
-    },
-    "cost_usd": 1.71376
-   },
-   "map": {
-    "n_entries": 2,
-    "confirmed": 0,
-    "tags_found": 2,
-    "phantoms": 0,
-    "map_rmse_m": 0.014164215474215267,
-    "map_precision": 1.0,
-    "map_recall": 0.1,
-    "tags_ever_detected": 9,
-    "assoc_precision": 1.0,
-    "assoc_recall": 1.0
-   },
-   "tools": {
-    "f1": 0.782608695652174,
-    "precision": 0.9782608695652174,
-    "recall": 0.6521739130434783,
-    "calls": 129,
-    "calls_per_step": 3.0714285714285716,
-    "by_tool": {
-     "exploration_summary": 42,
-     "move": 41,
-     "compose_odometry": 41,
-     "map_point": 2,
-     "fix_pose": 1,
-     "gate_detection": 1,
-     "update_beacon": 1
-    }
-   },
-   "decisions": {
-    "TURN_LEFT_30": 38,
-    "FORWARD_25": 2,
-    "FORWARD_10": 1,
-    "DONE": 1
-   },
-   "asks": 0,
-   "steps_with_no_move_allowed": 0,
-   "slip_suspected_steps": 0,
-   "range_limit": {
-    "detections": 24,
-    "beyond_prompt_limit": 21,
-    "beyond_and_rejected": 21,
-    "beyond_and_used": 0,
-    "within_and_rejected": 0,
-    "steps_with_detections": 11,
-    "steps_with_only_detections_beyond": 8
-   },
-   "decision_latency_s": {
-    "n": 42,
-    "median": 10.1,
-    "min": 6.9,
-    "max": 20.5,
-    "mean": 10.4,
-    "p95": 12.3
-   },
-   "step_cycle_s": {
-    "n": 41,
-    "median": 10.1,
-    "min": 6.9,
-    "max": 20.5,
-    "mean": 10.4,
-    "p95": 12.3
-   },
-   "steps_span_min": 7.3,
-   "cost_usd": 1.7138,
-   "end_circle": null,
-   "end_circle_why": "the end circle's fix was blended with the tracked pose (not independent of the tracker)",
-   "truth_last_step": {
-    "sigma_xy_m": 0.082,
-    "is_a_fix": false,
-    "steps_since_fix": 3
-   },
-   "recomputed_equals_logged_m": 1e-06,
-   "final_error": {
-    "vs_end_circle_m": null,
-    "vs_end_circle_deg": null,
-    "vs_tracked_m": 0.01803196916905213,
-    "vs_tracked_deg": 0.03206012232107014,
-    "vs_recomputed_m": 0.018032721293627957,
-    "vs_sim_truth_m": 0.020284475724231397
-   },
-   "b0_final_error": {
-    "vs_end_circle_m": null,
-    "vs_tracked_m": 0.013153900772955363,
-    "vs_sim_truth_m": 0.013165513450823427
-   },
-   "batch_summary_final_pose_error": {
-    "m": 0.018,
-    "deg": 0.0,
-    "truth_sigma_xy_m": 0.082,
-    "truth_is_a_tag_fix": false
-   },
-   "start_fix": {
-    "n_tags": 10,
-    "rms_m": 0.007896534231944363,
-    "sigma_xy_m": 0.04212822323864079
-   },
-   "end_tracked_world": {
-    "x_m": 1.2841341430486972,
-    "y_m": 4.57383040661737,
-    "theta_deg": 107.19649282852441
-   },
-   "end_to_wall": {
-    "m": 0.581,
-    "edge": 3
-   },
-   "end_to_drive_edge": {
-    "m": 0.581,
-    "edge": 3
-   },
-   "dead_reckoning_episode": {
-    "by_odometry_m": 0.588,
-    "by_tags_m": 0.589,
-    "miss_m": 0.007,
-    "path_m": 0.589,
-    "tags_over_odometry": 1.002
-   },
-   "recompute_halts": []
-  }
- ],
  "inputs": {
   "opus-real-01": {
    "manifest_sha12": "a4d3ac4eacef",
@@ -1562,64 +1633,6 @@
     "ep01-a1": "a9d7ff75af43"
    }
   }
- },
- "totals": {
-  "car": {
-   "episodes": 3,
-   "done": 2,
-   "steps": 144,
-   "moves": 139,
-   "refused_move_calls": 0,
-   "emergency_stops": 0,
-   "asks": 2,
-   "fallbacks": 0,
-   "cost_usd": 8.72,
-   "decision_latency_s": {
-    "n": 144,
-    "median": 15.1,
-    "min": 7.2,
-    "max": 25.8,
-    "mean": 14.9,
-    "p95": 22.3
-   },
-   "step_cycle_s": {
-    "n": 141,
-    "median": 17.9,
-    "min": 9.7,
-    "max": 30.1,
-    "mean": 17.7,
-    "p95": 25.0
-   },
-   "range_limit": {
-    "detections": 148,
-    "beyond_prompt_limit": 54,
-    "beyond_and_rejected": 54,
-    "beyond_and_used": 0,
-    "within_and_rejected": 3,
-    "steps_with_detections": 82,
-    "steps_with_only_detections_beyond": 20
-   }
-  }
- },
- "r1": {
-  "ep01-a1": [
-   {
-    "rehearsal": "opus-real-01-dry ep01-a1"
-   }
-  ],
-  "ep02-a1": [
-   {
-    "rehearsal": "opus-real-01-dry ep02-a1"
-   }
-  ],
-  "ep03-a1": [
-   {
-    "rehearsal": "opus-real-01-dry-ep3 ep01-a1"
-   },
-   {
-    "rehearsal": "opus-real-01-dry ep03-a1"
-   }
-  ]
  },
  "b2_same_start": {
   "S1": [
@@ -1671,5 +1684,5 @@
    }
   ]
  },
- "created": "2026-11-29T01:19:24-0600"
+ "created": "2026-11-29T01:35:30-0600"
 }

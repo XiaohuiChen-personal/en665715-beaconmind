@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
-"""The closed-loop Claude Opus 5.5 episodes on the real car (batch opus-real-01, 2026-11-29) and their rehearsals.
+"""The closed-loop Claude Opus 5.5 episodes on the real car (2026-11-29), one set per batch, and their rehearsals.
 
     python3 course-project/evidence/M3/M3.T18/closed-loop-2026-11-29/closed_loop_car.py \\
-        [--data course-project/data] [--out course-project/evidence/M3/M3.T18/closed-loop-2026-11-29/result]
+        [--data course-project/data] [--set prompt20] [--set prompt30] \\
+        [--out course-project/evidence/M3/M3.T18/closed-loop-2026-11-29/result]
 
-Reads (all under --data, git-ignored): batches/opus-real-01 (the car), batches/opus-real-01-dry (its R1 rehearsal in
-the batch runner's simulated car, the same three starts) and batches/opus-real-01-dry-ep3 (S4 rehearsed again from the
-pose where the car was put down before episode 3). Writes <out>.json and <out>.md and prints the Markdown.
+A set is one batch of three episodes (S1, S2, S4) and the rehearsals that rehearse them (SETS below):
+- prompt20: batches/opus-real-01, run with the study prompt v3.3, whose rule 3 rejects detections beyond 2.0 m (a
+  launch error: tools/car_batch.py defaults --prompt to it). Its R1 rehearsals are batches/opus-real-01-dry (the three
+  starts) and batches/opus-real-01-dry-ep3 (S4 again from the pose where the car was put down before episode 3).
+- prompt30: batches/opus-real-02, the rerun with the room variant (rule 3 at 3.0 m, as the real-log replays and the
+  simulated closed loop). It has no rehearsal (the author's decision, a deviation from R1).
+Without --set, every set whose car batch exists under --data. Each set's prompt is checked against its manifest's
+config hash (prompt_of). Writes <out>.json and <out>.md (per set, and the sets side by side by start) and prints the
+Markdown.
 
-Descriptive only (n = 3, not pre-registered): no test, no interval, no verdict.
+Descriptive only (n = 3 per set, not pre-registered): no test, no interval, no verdict.
 
 The same definitions and code paths as the real B2 analysis (evidence/M3/M3.T19/real-2026-11-25/), so the numbers can
 be set beside it:
@@ -26,12 +33,13 @@ be set beside it:
   defined there and are left out; the map is scored against the surveyed tags moved into the episode's map frame
   (C10.3: same ID within 0.30 m), so the start circle's own error enters it.
 Added here (not in the B2 analysis): ASK decisions; steps on which the safety flags allowed no move at all; the
-detections beyond the prompt's 2.0 m range limit (the batches ran the study prompt v3.3, whose rule 3 rejects
-range_m > 2.0, with detections up to 3.0 m: the config hash in each manifest is reproduced with that prompt's sha12);
-the decision latency per step (the row's `seconds`: the model's turns and tool calls, as in the replays) and the step
-cycle (from one sensing to the next, backend/steps.jsonl t_unix: decision, move and sensing).
+detections from 2.0 to 3.0 m (beyond the study prompt's range limit, within the room prompt's and the batch's
+--max-range) and what the agent's report did with them (rejected or used); the decision latency per step (the row's
+`seconds`: the model's turns and tool calls, as in the replays) and the step cycle (from one sensing to the next,
+backend/steps.jsonl t_unix: decision, move and sensing).
 
-AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-29: wrote this analysis for the report's closed loop on the car.
+AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-29: wrote this analysis for the report's closed loop on the car;
+made it per set for the rerun with the room prompt.
 """
 import argparse
 import hashlib
@@ -54,11 +62,16 @@ from beaconmind.metrics import closed_loop as mc  # noqa: E402
 DV_REAL = ROOT / "configs" / "dv-real.json"
 PROMPT_STUDY = ROOT / "prompts" / "robot_system_prompt_v3.3.txt"
 PROMPT_ROOM = ROOT / "prompts" / "robot_system_prompt_v3.3-room.txt"
-PROMPT_RANGE_M = 2.0           # rule 3 of the study prompt v3.3 (the room variant has 3.0)
-BATCHES = {"car": "opus-real-01", "rehearsal": "opus-real-01-dry", "rehearsal-ep3": "opus-real-01-dry-ep3"}
-# R1: which rehearsal episode rehearses which car episode (same start, agent, prompt, tools and arguments)
-R1 = {"ep01-a1": [("rehearsal", "ep01-a1")], "ep02-a1": [("rehearsal", "ep02-a1")],
-      "ep03-a1": [("rehearsal-ep3", "ep01-a1"), ("rehearsal", "ep03-a1")]}
+STUDY_LIMIT_M, ROOM_LIMIT_M = 2.0, 3.0     # rule 3 of the study prompt v3.3 and of its room variant
+# per set: the car batch, the prompt it must have run (checked against the config hash), and for each start the
+# rehearsal episodes (batch, episode id) that rehearse it: same start, agent, prompt, tools and arguments (rule R1)
+SETS = {
+    "prompt20": {"car": "opus-real-01", "prompt": "prompts/robot_system_prompt_v3.3.txt",
+                 "rehearsals": {"S1": [("opus-real-01-dry", "ep01-a1")], "S2": [("opus-real-01-dry", "ep02-a1")],
+                                "S4": [("opus-real-01-dry-ep3", "ep01-a1"), ("opus-real-01-dry", "ep03-a1")]},
+                 "rehearsal_main": "opus-real-01-dry"},      # the rehearsal batch of all three starts
+    "prompt30": {"car": "opus-real-02", "prompt": "prompts/robot_system_prompt_v3.3-room.txt", "rehearsals": {}},
+}
 SUMMARY_KEYS = ("steps", "ended_by", "detail", "moves_executed", "moves_by_type", "move_results", "move_calls",
                 "refused_move_calls", "refused_by_reason", "violations_by_code", "steps_without_move", "fallbacks",
                 "halted_without_request", "repaired_reports", "valid_rate", "step_errors", "emergency_stops",
@@ -131,21 +144,25 @@ def edge_distance(point, polygon):
 
 
 def range_limit(rows):
-    """Detections the agent saw, split at the prompt's range limit, and what its report did with them."""
+    """Detections the agent saw, split at the study prompt's 2.0 m (the band up to the room prompt's 3.0 m), and what
+    its report did with them (the association result: rejected, or used: matched or new)."""
     out = {"detections": 0, "beyond_prompt_limit": 0, "beyond_and_rejected": 0, "beyond_and_used": 0,
-           "within_and_rejected": 0, "steps_with_detections": 0, "steps_with_only_detections_beyond": 0}
+           "within_and_rejected": 0, "beyond_room_limit": 0, "max_range_m": None, "steps_with_detections": 0,
+           "steps_with_only_detections_beyond": 0}
     for r in rows:
         dets = (r.get("observation") or {}).get("detections") or []
         assoc = {a.get("det"): a.get("result") for a in ((r.get("report") or {}).get("associations") or [])
                  if isinstance(a, dict)}
         if dets:
             out["steps_with_detections"] += 1
-            if all(d["range_m"] > PROMPT_RANGE_M for d in dets):
+            if all(d["range_m"] > STUDY_LIMIT_M for d in dets):
                 out["steps_with_only_detections_beyond"] += 1
         for d in dets:
             out["detections"] += 1
+            out["max_range_m"] = max(out["max_range_m"] or 0.0, d["range_m"])
+            out["beyond_room_limit"] += d["range_m"] > ROOM_LIMIT_M
             res = assoc.get(d["det"])
-            if d["range_m"] > PROMPT_RANGE_M:
+            if d["range_m"] > STUDY_LIMIT_M:
                 out["beyond_prompt_limit"] += 1
                 out["beyond_and_rejected"] += res == "rejected"
                 out["beyond_and_used"] += res in ("matched", "new")
@@ -154,8 +171,9 @@ def range_limit(rows):
     return out
 
 
-def episode(data, label, entry, world_doc, recompute, car):
-    bdir = os.path.join(data, "batches", BATCHES[label])
+def episode(data, batch, label, entry, world_doc, recompute, car):
+    """One episode of `batch` (label: "car" or "rehearsal")."""
+    bdir = os.path.join(data, "batches", batch)
     seed = int(entry["seed"])
     ep_dir = os.path.join(bdir, "episodes", entry["id"])
     rows = sorted(_jsonl(os.path.join(ep_dir, "seed_%d.jsonl" % seed)), key=lambda r: r["step"])
@@ -182,7 +200,7 @@ def episode(data, label, entry, world_doc, recompute, car):
                                          or r["observation"]["safety"].get("turn_allowed")
                                          or r["observation"]["safety"].get("backward_allowed")))
     ec = truths["end_circle"]
-    out = {"batch": BATCHES[label], "label": label, "episode": entry["id"], "scenario": entry["scenario"], "seed": seed,
+    out = {"batch": batch, "label": label, "episode": entry["id"], "scenario": entry["scenario"], "seed": seed,
            "status": entry["status"], "ended_by": entry["result"]["ended_by"], "detail": entry["result"]["detail"],
            "halt_after": (entry.get("halt") or {}).get("code") if isinstance(entry.get("halt"), dict) else entry.get("halt"),
            "halt_detail": (entry.get("halt") or {}).get("detail") if isinstance(entry.get("halt"), dict) else None,
@@ -235,36 +253,38 @@ def cm(v, nd=1):
     return "—" if v is None else "%.*f" % (nd, 100 * v)
 
 
-def markdown(doc):
-    car = [e for e in doc["episodes"] if e["label"] == "car"]
-    reh = {(e["label"], e["episode"]): e for e in doc["episodes"] if e["label"] != "car"}
-    L = ["# Closed-loop Opus 5.5 episodes on the car: numbers (generated by closed_loop_car.py)", "",
-         "Descriptive only: n = 3, not pre-registered. Errors in cm; the end circle is the primary truth.", ""]
+def ended(e):
+    return e["ended_by"] + ("" if e["ended_by"] == "DONE" else " (%s)" % e["detail"].split(":")[0])
+
+
+def set_markdown(name, S):
+    car, reh = S["episodes"], {(e["batch"], e["episode"]): e for e in S["rehearsal_episodes"]}
+    b = S["batch"]
+    L = ["## Set %s: batch `%s` (config %s), prompt `%s`" % (name, b["name"], b["config"], b["prompt"]["file"]), ""]
     L += ["| Episode | Start | Ended | Steps | Moves | Refused move calls | Emergency stops | ASKs | "
           "Steps with no move allowed | Final error vs end circle (cm / deg) | vs tracked truth (cm / deg) | "
           "B0 vs end circle / tracked (cm) | Decision latency median (min–max) s | Step cycle median (min–max) s | "
           "Cost US$ | Map entries / confirmed / tags within 0.30 m / phantoms |",
           "| --- |" * 1 + " --- |" * 15]
     for e in car:
-        s, f, b, lat, cyc, mp = e["summary"], e["final_error"], e["b0_final_error"], e["decision_latency_s"], \
+        s, f, b0, lat, cyc, mp = e["summary"], e["final_error"], e["b0_final_error"], e["decision_latency_s"], \
             e["step_cycle_s"], e["map"]
         L.append("| %s | %s | %s | %d | %d | %d | %d | %d | %d | %s | %s / %.1f | %s / %s | %.1f (%.1f–%.1f) | "
                  "%.1f (%.1f–%.1f) | %.2f | %d / %d / %d / %d |" % (
-                     e["episode"], e["scenario"], e["ended_by"] + ("" if e["ended_by"] == "DONE" else " (%s)" % e["detail"].split(":")[0]),
-                     s["steps"], s["moves_executed"], s["refused_move_calls"], s["emergency_stops"], e["asks"],
-                     e["steps_with_no_move_allowed"],
+                     e["episode"], e["scenario"], ended(e), s["steps"], s["moves_executed"], s["refused_move_calls"],
+                     s["emergency_stops"], e["asks"], e["steps_with_no_move_allowed"],
                      "none (%s)" % e["end_circle_why"] if f["vs_end_circle_m"] is None else
                      "%s / %.1f" % (cm(f["vs_end_circle_m"]), f["vs_end_circle_deg"]),
-                     cm(f["vs_tracked_m"]), f["vs_tracked_deg"], cm(b["vs_end_circle_m"]), cm(b["vs_tracked_m"]),
+                     cm(f["vs_tracked_m"]), f["vs_tracked_deg"], cm(b0["vs_end_circle_m"]), cm(b0["vs_tracked_m"]),
                      lat["median"], lat["min"], lat["max"], cyc["median"], cyc["min"], cyc["max"], e["cost_usd"],
                      mp["n_entries"], mp["confirmed"], mp["tags_found"], mp["phantoms"]))
-    t = doc["totals"]["car"]
-    L += ["", "All three: %d steps, %d moves, US$%.2f (the batch's spend ledger: US$%.2f); decision latency median %.1f s "
+    t = S["totals"]
+    L += ["", "All %d: %d steps, %d moves, US$%.2f (the batch's spend ledger: US$%.2f); decision latency median %.1f s "
           "(%.1f–%.1f), step cycle median %.1f s (%.1f–%.1f)." % (
-              t["steps"], t["moves"], t["cost_usd"], doc["batch"]["car"]["spent_usd"], t["decision_latency_s"]["median"],
-              t["decision_latency_s"]["min"], t["decision_latency_s"]["max"], t["step_cycle_s"]["median"],
-              t["step_cycle_s"]["min"], t["step_cycle_s"]["max"]), ""]
-    L += ["## More per episode (car)", "",
+              t["episodes"], t["steps"], t["moves"], t["cost_usd"], S["batch"]["spent_usd"],
+              t["decision_latency_s"]["median"], t["decision_latency_s"]["min"], t["decision_latency_s"]["max"],
+              t["step_cycle_s"]["median"], t["step_cycle_s"]["min"], t["step_cycle_s"]["max"]), ""]
+    L += ["### More per episode", "",
           "| Episode | Pose sources of the reports | Map RMSE (cm) | Estimation-tool F1 vs the procedure (P / R) | "
           "Decision = procedure's | slip_suspected steps | Tokens in (cached) / out | Steps span (min) | "
           "Tracked truth at the end: sigma (cm), steps since a fix | Tracked truth − end circle (cm) |",
@@ -278,25 +298,28 @@ def markdown(doc):
             e["slip_suspected_steps"], s["tokens"]["in"], s["tokens"]["cached_in"], s["tokens"]["out"],
             e["steps_span_min"], cm(e["truth_last_step"]["sigma_xy_m"]), e["truth_last_step"]["steps_since_fix"],
             "—" if not e["end_circle"] else cm(e["end_circle"]["logged_truth_off_m"])))
-    L += ["", "## The prompt's 2.0 m range limit", "",
-          "| Episode | Detections | beyond 2.0 m | of them rejected by the agent | used | steps whose every detection was beyond 2.0 m |",
-          "| --- | --- | --- | --- | --- | --- |"]
+    L += ["", "### Detections from 2.0 to 3.0 m (beyond the study prompt's limit, within the room prompt's)", "",
+          "| Episode | Detections (largest range, m) | 2.0–3.0 m | of them rejected by the agent | used | "
+          "steps whose every detection was beyond 2.0 m |", "| --- | --- | --- | --- | --- | --- |"]
     for e in car:
         r = e["range_limit"]
-        L.append("| %s | %d | %d | %d | %d | %d of %d |" % (e["episode"], r["detections"], r["beyond_prompt_limit"],
-                                                          r["beyond_and_rejected"], r["beyond_and_used"],
-                                                          r["steps_with_only_detections_beyond"], r["steps_with_detections"]))
-    L += ["", "## R1: each car episode against its rehearsal in simulation", "",
-          "| Car episode | Rehearsal | Start | Ended (car / rehearsal) | Steps (car / rehearsal) | Moves | "
+        L.append("| %s | %d (%.2f) | %d | %d | %d | %d of %d |" % (
+            e["episode"], r["detections"], r["max_range_m"] or 0.0, r["beyond_prompt_limit"], r["beyond_and_rejected"],
+            r["beyond_and_used"], r["steps_with_only_detections_beyond"], r["steps_with_detections"]))
+    L += ["", "### R1: each car episode against its rehearsal in simulation", ""]
+    if not S["rehearsal_episodes"]:
+        L += ["No rehearsal for this set (%s)." % S["no_rehearsal"], ""]
+        return L
+    L += ["| Car episode | Rehearsal | Start | Ended (car / rehearsal) | Steps (car / rehearsal) | Moves | "
           "Final error vs end circle, cm (car / rehearsal) | vs tracked truth, cm | rehearsal vs the simulator's truth, cm | "
-          "B0 vs end circle, cm (car / rehearsal) | Detections beyond 2.0 m (car / rehearsal) | "
+          "B0 vs end circle, cm (car / rehearsal) | Detections 2.0–3.0 m (car / rehearsal) | "
           "Map: tags within 0.30 m (car / rehearsal) | Cost US$ (car / rehearsal) |", "| --- |" + " --- |" * 12]
     for e in car:
-        for lab, ep in R1[e["episode"]]:
-            r = reh[(lab, ep)]
+        for rb, rep in SETS[name]["rehearsals"].get(e["scenario"], []):
+            r = reh[(rb, rep)]
             L.append("| %s | %s %s | %s | %s / %s | %d / %d | %d / %d | %s / %s | %s / %s | %s | %s / %s | %d of %d / "
                      "%d of %d | %d / %d | %.2f / %.2f |" % (
-                         e["episode"], r["batch"], ep, e["scenario"], e["ended_by"], r["ended_by"], e["summary"]["steps"],
+                         e["episode"], rb, rep, e["scenario"], e["ended_by"], r["ended_by"], e["summary"]["steps"],
                          r["summary"]["steps"], e["summary"]["moves_executed"], r["summary"]["moves_executed"],
                          cm(e["final_error"]["vs_end_circle_m"]), cm(r["final_error"]["vs_end_circle_m"]),
                          cm(e["final_error"]["vs_tracked_m"]), cm(r["final_error"]["vs_tracked_m"]),
@@ -307,7 +330,33 @@ def markdown(doc):
                          e["cost_usd"], r["cost_usd"]))
             if r["end_circle_why"]:
                 L.append("|  | (no end-circle truth in this rehearsal: %s) |" % r["end_circle_why"] + " |" * 11)
-    L += ["", "## The real B2 episodes from the same starts (evidence/M3/M3.T19/real-2026-11-25/result.json)", "",
+    L.append("")
+    return L
+
+
+def markdown(doc):
+    L = ["# Closed-loop Opus 5.5 episodes on the car: numbers (generated by closed_loop_car.py)", "",
+         "Descriptive only: n = 3 per set, not pre-registered. Errors in cm; the end circle is the primary truth.", ""]
+    for name, S in doc["sets"].items():
+        L += set_markdown(name, S)
+    if len(doc["sets"]) > 1:
+        names = list(doc["sets"])
+        L += ["## The sets side by side, by start", "",
+              "| Start | " + " | ".join("%s: ended, steps, vs end circle / tracked (cm), B0 vs end circle (cm), "
+                                       "detections 2.0–3.0 m rejected / used, US$" % n for n in names) + " |",
+              "| --- |" + " --- |" * len(names)]
+        starts = sorted({e["scenario"] for S in doc["sets"].values() for e in S["episodes"]})
+        for sc in starts:
+            cells = []
+            for n in names:
+                e = next((x for x in doc["sets"][n]["episodes"] if x["scenario"] == sc), None)
+                cells.append("—" if e is None else "%s, %d, %s / %s, %s, %d / %d, %.2f" % (
+                    ended(e), e["summary"]["steps"], cm(e["final_error"]["vs_end_circle_m"]),
+                    cm(e["final_error"]["vs_tracked_m"]), cm(e["b0_final_error"]["vs_end_circle_m"]),
+                    e["range_limit"]["beyond_and_rejected"], e["range_limit"]["beyond_and_used"], e["cost_usd"]))
+            L.append("| %s | %s |" % (sc, " | ".join(cells)))
+        L.append("")
+    L += ["## The real B2 episodes from the same starts (evidence/M3/M3.T19/real-2026-11-25/result.json; not paired)", "",
           "| Start | B2 episodes (seed: steps, B2 vs end circle cm) |", "| --- | --- |"]
     for sc, items in sorted(doc["b2_same_start"].items()):
         L.append("| %s | %s |" % (sc, "; ".join("%s: %d steps, %s" % (i["seed"], i["steps"], cm(i["b2_vs_end_circle_m"]))
@@ -326,50 +375,89 @@ def b2_same_start(scenarios):
     return out
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--data", default=str(ROOT / "data"))
-    ap.add_argument("--out", default=str(pathlib.Path(__file__).with_name("result")))
-    a = ap.parse_args(argv)
-    recompute = load_tool("real_replay").recompute_with_tool(0.3, 0.0)
-    doc = {"schema": "bm.closed_loop_car/1", "batch": {}, "episodes": [], "inputs": {}}
-    for label, name in BATCHES.items():
-        bdir = os.path.join(a.data, "batches", name)
-        man = json.loads(pathlib.Path(bdir, "manifest.json").read_text(encoding="utf-8"))
-        world_doc = json.loads((ROOT / man["params"]["world_path"]).read_text(encoding="utf-8"))
-        doc["batch"][label] = {"name": name, "config": man["config"], "real_car": man.get("real_car"),
-                               "status": man["status"], "halt": man.get("halt"), "resumes": man.get("resumes"),
-                               "moves_sent": man["moves_sent"], "spent_usd": round(man["spent_usd"], 2),
-                               "policy": man["params"]["policy"], "driver": man.get("driver"),
-                               "initial_poses": man.get("initial_poses"), "cleared": man.get("cleared"),
-                               "rig_session": (man.get("rig") or {}).get("session"),
-                               "max_range_m": man["params"]["max_range_m"], "dv_file": man["params"]["dv_file"],
-                               "slip_sigma_per_m": man["params"]["odometry_slip_sigma_per_m"],
-                               "prompt": prompt_of(man)}
-        doc["inputs"][name] = {"manifest_sha12": sha12(pathlib.Path(bdir, "manifest.json")),
-                               "seed_logs_sha12": {e["id"]: sha12(pathlib.Path(bdir, "episodes", e["id"], "seed_%d.jsonl" % e["seed"]))
-                                                   for e in man["episodes"]}}
-        for entry in man["episodes"]:
-            doc["episodes"].append(episode(a.data, label, entry, world_doc, recompute, man.get("real_car")))
-    car = [e for e in doc["episodes"] if e["label"] == "car"]
+def batch_record(data, name):
+    bdir = os.path.join(data, "batches", name)
+    man = json.loads(pathlib.Path(bdir, "manifest.json").read_text(encoding="utf-8"))
+    rec = {"name": name, "config": man["config"], "real_car": man.get("real_car"), "status": man["status"],
+           "halt": man.get("halt"), "resumes": man.get("resumes"), "moves_sent": man["moves_sent"],
+           "spent_usd": round(man["spent_usd"], 2), "policy": man["params"]["policy"], "driver": man.get("driver"),
+           "initial_poses": man.get("initial_poses"), "cleared": man.get("cleared"),
+           "rig_session": (man.get("rig") or {}).get("session"), "max_range_m": man["params"]["max_range_m"],
+           "dv_file": man["params"]["dv_file"], "slip_sigma_per_m": man["params"]["odometry_slip_sigma_per_m"],
+           "prompt": prompt_of(man)}
+    inputs = {"manifest_sha12": sha12(pathlib.Path(bdir, "manifest.json")),
+              "seed_logs_sha12": {e["id"]: sha12(pathlib.Path(bdir, "episodes", e["id"], "seed_%d.jsonl" % e["seed"]))
+                                  for e in man["episodes"]
+                                  if pathlib.Path(bdir, "episodes", e["id"], "seed_%d.jsonl" % e["seed"]).exists()}}
+    return man, rec, inputs
+
+
+def totals(data, eps):
     secs, cyc = [], []
-    for e in car:
-        bdir = os.path.join(a.data, "batches", e["batch"], "episodes", e["episode"])
+    for e in eps:
+        bdir = os.path.join(data, "batches", e["batch"], "episodes", e["episode"])
         rows = _jsonl(os.path.join(bdir, "seed_%d.jsonl" % e["seed"]))
         secs += [float(r.get("seconds") or 0.0) for r in rows]
         t = [r["t_unix"] for r in _jsonl(os.path.join(bdir, "backend", "steps.jsonl"))]
         cyc += [b - x for x, b in zip(t, t[1:])]
-    doc["totals"] = {"car": {"episodes": len(car), "done": sum(e["ended_by"] == "DONE" for e in car),
-                             "steps": sum(e["summary"]["steps"] for e in car),
-                             "moves": sum(e["summary"]["moves_executed"] for e in car),
-                             "refused_move_calls": sum(e["summary"]["refused_move_calls"] for e in car),
-                             "emergency_stops": sum(e["summary"]["emergency_stops"] for e in car),
-                             "asks": sum(e["asks"] for e in car), "fallbacks": sum(e["summary"]["fallbacks"] for e in car),
-                             "cost_usd": round(sum(e["cost_usd"] for e in car), 2),
-                             "decision_latency_s": spread(secs), "step_cycle_s": spread(cyc),
-                             "range_limit": {k: sum(e["range_limit"][k] for e in car) for k in car[0]["range_limit"]}}}
-    doc["r1"] = {e["episode"]: [{"rehearsal": "%s %s" % (BATCHES[lab], ep)} for lab, ep in R1[e["episode"]]] for e in car}
-    doc["b2_same_start"] = b2_same_start({e["scenario"] for e in car})
+    return {"episodes": len(eps), "done": sum(e["ended_by"] == "DONE" for e in eps),
+            "steps": sum(e["summary"]["steps"] for e in eps), "moves": sum(e["summary"]["moves_executed"] for e in eps),
+            "refused_move_calls": sum(e["summary"]["refused_move_calls"] for e in eps),
+            "emergency_stops": sum(e["summary"]["emergency_stops"] for e in eps),
+            "asks": sum(e["asks"] for e in eps), "fallbacks": sum(e["summary"]["fallbacks"] for e in eps),
+            "cost_usd": round(sum(e["cost_usd"] for e in eps), 2),
+            "decision_latency_s": spread(secs), "step_cycle_s": spread(cyc),
+            "range_limit": {k: (max if k == "max_range_m" else sum)(e["range_limit"][k] or 0 for e in eps)
+                            for k in eps[0]["range_limit"]}}
+
+
+def run_set(data, name, recompute, inputs):
+    cfg = SETS[name]
+    man, rec, inputs[cfg["car"]] = batch_record(data, cfg["car"])
+    if rec["prompt"] is None or rec["prompt"]["file"] != cfg["prompt"]:
+        raise SystemExit("set %s: batch %s did not run %s (config hash reproduced with: %s)" % (
+            name, cfg["car"], cfg["prompt"], rec["prompt"]))
+    world_doc = json.loads((ROOT / man["params"]["world_path"]).read_text(encoding="utf-8"))
+    eps = [episode(data, cfg["car"], "car", entry, world_doc, recompute, True) for entry in man["episodes"]
+           if entry.get("result") and entry.get("ended")]
+    out = {"prompt": cfg["prompt"], "batch": rec, "episodes": eps, "rehearsal_batches": {}, "rehearsal_episodes": [],
+           "rehearsal_main": cfg.get("rehearsal_main"),
+           "no_rehearsal": None if cfg["rehearsals"] else "not run, by the author's decision (a deviation from R1)"}
+    wanted = {}
+    for pairs in cfg["rehearsals"].values():
+        for rb, rep in pairs:
+            wanted.setdefault(rb, set()).add(rep)
+    for rb, ids in wanted.items():
+        rman, rrec, inputs[rb] = batch_record(data, rb)
+        if rrec["prompt"] is None or rrec["prompt"]["file"] != cfg["prompt"]:
+            raise SystemExit("set %s: rehearsal %s did not run %s" % (name, rb, cfg["prompt"]))
+        out["rehearsal_batches"][rb] = rrec
+        rworld = json.loads((ROOT / rman["params"]["world_path"]).read_text(encoding="utf-8"))
+        out["rehearsal_episodes"] += [episode(data, rb, "rehearsal", entry, rworld, recompute, False)
+                                      for entry in rman["episodes"] if entry["id"] in ids]
+    out["totals"] = totals(data, eps)
+    if out["rehearsal_episodes"]:
+        out["rehearsal_totals"] = {"episodes": len(out["rehearsal_episodes"]),
+                                   "done": sum(e["ended_by"] == "DONE" for e in out["rehearsal_episodes"]),
+                                   "range_limit": {k: sum(e["range_limit"][k] or 0 for e in out["rehearsal_episodes"])
+                                                   for k in ("detections", "beyond_prompt_limit", "beyond_and_rejected",
+                                                             "beyond_and_used")}}
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--data", default=str(ROOT / "data"))
+    ap.add_argument("--set", action="append", choices=sorted(SETS),
+                    help="a set to analyse (repeatable); default: every set whose car batch exists under --data")
+    ap.add_argument("--out", default=str(pathlib.Path(__file__).with_name("result")))
+    a = ap.parse_args(argv)
+    names = a.set or [n for n, c in SETS.items() if os.path.exists(os.path.join(a.data, "batches", c["car"], "manifest.json"))]
+    recompute = load_tool("real_replay").recompute_with_tool(0.3, 0.0)
+    doc = {"schema": "bm.closed_loop_car/2", "sets": {}, "inputs": {}}
+    for name in names:
+        doc["sets"][name] = run_set(a.data, name, recompute, doc["inputs"])
+    doc["b2_same_start"] = b2_same_start({e["scenario"] for S in doc["sets"].values() for e in S["episodes"]})
     doc["created"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     pathlib.Path(a.out + ".json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     md = markdown(doc)
