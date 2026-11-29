@@ -298,7 +298,11 @@ class CarPart:
         img = Image.new("RGB", SIZE, D.BG)
         img.paste(phone_img, PHONE[:2])
         dr = ImageDraw.Draw(img)
-        label = "phone video" + (" (stand-in clip)" if self.test else ", sound removed")
+        label = "phone video" + (" (stand-in clip)" if self.test else "")
+        if getattr(self, "crop", None):
+            label += ", zoomed %s\u00d7" % ("%.2f" % (1.0 / (float(self.crop[2]) - float(self.crop[0])))).rstrip("0").rstrip(".")
+        if not self.test:
+            label += ", sound removed"
         f = D.sans(20, "bold")
         w = D.text_w(dr, label, f)
         dr.rectangle([PHONE[0] + 10, PHONE[1] + 10, PHONE[0] + 26 + w, PHONE[1] + 42], fill=(0, 0, 0))

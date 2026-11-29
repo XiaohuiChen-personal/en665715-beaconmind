@@ -177,6 +177,12 @@ def test_every_card_and_narration_block_fills_from_the_logs():
     assert b.nums["sim.steps"] == str(len(b.sim_episode.steps)) == str(b.sim_episode.batch["entry"]["result"]["steps"])
     assert b.nums["car.steps"] == str(len(b.car.ep.steps)) == str(b.car.ep.batch["entry"]["result"]["steps"])
     assert "seed_" in b.nums.source("car.tags-mapped") and "manifest" in b.nums.source("car.final-err-cm")
+    # the compare card's final errors are the report's evidence (end circle for the car, simulator truth for the
+    # rehearsal), and both runs name the same prompt
+    assert "vs_end_circle_m" in b.nums.source("car.final-err-truth-cm")
+    assert "vs_sim_truth_m" in b.nums.source("sim.final-err-truth-cm")
+    assert b.nums["sim.prompt-version"] == b.nums["car.prompt-version"]
+    assert b.nums["sim.prompt-range-m"] == b.nums["car.prompt-range-m"]
 
 
 def test_the_car_part_fits_its_target_with_motion_in_real_time():
@@ -194,6 +200,9 @@ def test_the_car_part_fits_its_target_with_motion_in_real_time():
     c0, c1 = car.sync.phone(car.t0), car.sync.phone(car.t1)
     first_shot, last_shot = (min(p for p, _e in car.sync.readings), max(p for p, _e in car.sync.readings))
     assert first_shot < c0 < c1 < last_shot                 # the clock shots themselves are never shown
+    crop = car.crop
+    if crop:                                                 # a zoom that keeps the panel's 9:16 shape
+        assert abs((crop[2] - crop[0]) - (crop[3] - crop[1])) < 1e-9 and 0 <= crop[0] < crop[2] <= 1
 
 
 def test_the_plan_fits_the_simulation_target():

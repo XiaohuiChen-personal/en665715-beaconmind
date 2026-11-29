@@ -220,3 +220,28 @@ def test_the_prompt_numbers_come_from_its_file_name_and_its_range_rule(tmp_path)
         if os.path.exists(os.path.join(ROOT, "prompts", name)):
             m = B.prompt_numbers(N.Numbers(), ROOT, os.path.join("prompts", name), "x")
             assert m["x.prompt-range-m"] == ("3.0" if "room" in name else "2.0")
+
+
+def test_the_final_error_comes_from_the_report_s_evidence_only_for_the_same_logs(batch):
+    import hashlib
+    ep = B.load_batch_episode(batch["root"], dict(batch["spec"], time_base="epoch"))
+    sha = hashlib.sha256(open(os.path.join(ep.run_dir, "seed_1.jsonl"), "rb").read()).hexdigest()[:12]
+    res = {"inputs": {"b": {"seed_logs_sha12": {"ep01-a1": sha}}},
+           "sets": {"p": {"batch": {"prompt": {"file": "prompts/x.txt"}},
+                          "episodes": [{"batch": "b", "episode": "ep01-a1",
+                                        "final_error": {"vs_end_circle_m": 0.0912, "vs_sim_truth_m": None}}]}}}
+    path = os.path.join(batch["root"], "result.json")
+    with open(path, "w") as fh:
+        json.dump(res, fh)
+    spec = {"result": "result.json", "set": "p", "list": "episodes", "key": "vs_end_circle_m", "prompt": "prompts/x.txt"}
+    n = B.evidence_final_error(N.Numbers(), batch["root"], ep, spec, "car")
+    assert n["car.final-err-truth-cm"] == "9.1" and sha in n.source("car.final-err-truth-cm")
+    with pytest.raises(ValueError):                                   # no such truth for this episode
+        B.evidence_final_error(N.Numbers(), batch["root"], ep, dict(spec, key="vs_sim_truth_m"), "car")
+    with pytest.raises(ValueError):                                   # the evidence names another prompt
+        B.evidence_final_error(N.Numbers(), batch["root"], ep, dict(spec, prompt="prompts/y.txt"), "car")
+    res["inputs"]["b"]["seed_logs_sha12"]["ep01-a1"] = "000000000000"  # the evidence is about other logs
+    with open(path, "w") as fh:
+        json.dump(res, fh)
+    with pytest.raises(ValueError):
+        B.evidence_final_error(N.Numbers(), batch["root"], ep, spec, "car")

@@ -95,7 +95,7 @@
    ],
    [
     "Final pose error",
-    "{{sim.final-err-cm}} cm against the batch's tag fix"
+    "{{sim.final-err-truth-cm}} cm against the simulator's true pose"
    ],
    [
     "Safety",
@@ -161,8 +161,8 @@
    ],
    [
     "Final pose error",
-    "{{sim.final-err-cm}} cm, {{sim.final-err-deg}}°",
-    "{{car.final-err-cm}} cm, {{car.final-err-deg}}°"
+    "{{sim.final-err-truth-cm}} cm",
+    "{{car.final-err-truth-cm}} cm"
    ],
    [
     "Time, model cost",
@@ -171,7 +171,8 @@
    ]
   ],
   "lines": [
-   "=Final pose error: the model's last reported pose against the batch's tag fix (uncertain by about {{car.ref-sigma-cm}} cm).",
+   "=Final pose error. Simulation: against the simulator's true pose. Real car: against the end circle, the tags measured after the episode.",
+   "=Both runs used the study prompt {{car.prompt-version}} (tags accepted to {{car.prompt-range-m}} m), so the pairing is exact.",
    "!One episode each: a demonstration that the loop runs on the real car, not a statistical result."
   ],
   "font": 30

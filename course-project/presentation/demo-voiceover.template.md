@@ -64,7 +64,8 @@ between looks.
 
 @@ car.first-fix
 Here it fixes its position from tags it mapped earlier, and keeps alternating scans and short legs. It decides DONE
-after {{car.steps}} steps; its last reported pose is {{car.final-err-cm}} centimetres from the batch's tag fix.
+after {{car.steps}} steps; its last reported pose is {{car.final-err-truth-cm}} centimetres from the end circle,
+the tags measured after the episode.
 
 @@ compare
 Side by side: both runs ended with DONE, the rehearsal mapped {{sim.tags-mapped}} and the real car {{car.tags-mapped}}

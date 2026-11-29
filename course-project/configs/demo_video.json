@@ -56,6 +56,13 @@
   "truth": "sim",
   "prompt": "prompts/robot_system_prompt_v3.3.txt",
   "$prompt": "not logged by the batch apart from a hash inside its config hash: tools/car_batch.py's default prompt, the batch having been launched without --prompt (the lead, 2026-11-29); the model's rows agree: detections beyond the limit are never gated or mapped",
+  "final_error": {
+   "result": "evidence/M3/M3.T18/closed-loop-2026-11-29/result.json",
+   "set": "prompt20",
+   "list": "rehearsal_episodes",
+   "key": "vs_sim_truth_m",
+   "$why": "the report's measure for a rehearsal: against the simulator's true pose (the lead, 2026-11-29)"
+  },
   "label": "Kinematic simulator: the rehearsal · Claude Opus 5.5 drives",
   "target_s": 90,
   "target_s_without_car": 165,
@@ -110,6 +117,13 @@
    "world": "configs/arenas/real-room.json",
    "prompt": "prompts/robot_system_prompt_v3.3.txt",
    "$prompt": "not logged by the batch apart from a hash inside its config hash: tools/car_batch.py's default prompt, the batch having been launched without --prompt (the lead, 2026-11-29); the model's rows agree: detections beyond the limit are never gated or mapped",
+   "final_error": {
+    "result": "evidence/M3/M3.T18/closed-loop-2026-11-29/result.json",
+    "set": "prompt20",
+    "list": "episodes",
+    "key": "vs_end_circle_m",
+    "$why": "the report's primary truth for a real episode: the end circle, the tags measured after the episode (the lead, 2026-11-29)"
+   },
    "phone_video": "data/real/20261128-235828-batch-opus-real-01/phone/IMG_8465-proxy-1080x1920-25fps.mp4",
    "$phone_video": "a proxy of phone/IMG_8465.MOV (HEVC 3840x2160, rotation -90, 120 fps, 23:58.9): the same timeline, decoded upright and resampled to 25 fps at 1080 x 1920 without sound by the imageio-ffmpeg build on the Spark (2026-11-29)",
    "clock_readings": [
@@ -121,7 +135,13 @@
     "1432.093=1795933307.4"
    ],
    "$clock_readings": "read by eye from every frame (120 fps) of the two filmed shots of tools/session_clock.py on the Mac (agrees with the Spark within about 0.1 s): each reading is the first frame showing the new tenth, minus half a frame",
-   "phone_crop": null,
+   "phone_crop": [
+    0.199,
+    0.2,
+    0.77,
+    0.771
+   ],
+   "$phone_crop": "a 1.75x crop (9:16, fills the panel): the car's dark pixels, found in a proxy frame every 2 s over the whole part (clip 123.5-1216 s), stay at least 0.093 of the frame width inside it (100 px of 1080); the frames where that detection failed (the phone's zoom and pan around 454-500 s and 812-872 s) were checked by eye; at 2x the margin falls to 61 px",
    "label": "Claude Opus 5.5 drives the real car",
    "provenance": "REAL CAR · {{car.date}} · study prompt {{car.prompt-version}}, tags accepted to {{car.prompt-range-m}} m · phone and camera on the Spark's clock (clock filmed at the clip's start and end) · camera read only when the agent looks · wheels from the move logs"
   },

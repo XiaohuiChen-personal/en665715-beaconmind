@@ -103,6 +103,10 @@ class Build:
                     if self.cfg["sim"].get("prompt"):
                         B.prompt_numbers(n, self.root, self.cfg["sim"]["prompt"], "sim",
                                          self.cfg["sim"].get("$prompt"))
+                    if self.cfg["sim"].get("final_error"):
+                        B.evidence_final_error(n, self.root, self.sim_episode,
+                                               dict(self.cfg["sim"]["final_error"], prompt=self.cfg["sim"].get("prompt")),
+                                               "sim")
                 else:
                     N.episode_numbers(n, self.sim_episode, self.cfg["sim"].get("evidence_summary"))
                 if self.cfg["sim"].get("validator"):
@@ -129,6 +133,14 @@ class Build:
                     if self.car_inputs.get("prompt"):
                         B.prompt_numbers(n, self.root, self.car_inputs["prompt"], "car",
                                          self.car_inputs.get("$prompt"))
+                    if self.car_inputs.get("final_error"):
+                        B.evidence_final_error(n, self.root, car.ep,
+                                               dict(self.car_inputs["final_error"], prompt=self.car_inputs.get("prompt")),
+                                               "car")
+                for k in ("prompt-version", "prompt-range-m"):        # the pairing claims the same prompt
+                    if "sim." + k in n and "car." + k in n and n["sim." + k] != n["car." + k]:
+                        raise SystemExit("demo_video: the rehearsal and the real run name different prompts (%s: %s, "
+                                         "%s)" % (k, n["sim." + k], n["car." + k]))
                 n.put("car.think-speed", str(int(car.think_speed)), "fitted: the smallest whole waiting speed that "
                       "fits the car part's target")
                 n.put("car.move-speed", "%g" % car.move_speed, "configs/demo_video.json car.move_speeds (the first "

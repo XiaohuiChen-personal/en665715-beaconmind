@@ -243,6 +243,44 @@ def prompt_numbers(nums, root, prompt_path, prefix, note=None):
     return nums
 
 
+def evidence_final_error(nums, root, ep, spec, prefix):
+    """prefix.final-err-truth-cm: the episode's final pose error as the report's evidence gives it (spec: result, the
+    closed-loop result.json of evidence/M3/M3.T18; set, e.g. prompt20; list, "episodes" for the car or
+    "rehearsal_episodes" for a dry run; key, e.g. vs_end_circle_m or vs_sim_truth_m). The entry is the one of this
+    batch and episode, and it is used only when the result's hash of this episode's seed log matches the file read here
+    and the result names the same prompt file (spec prompt), so the number cannot belong to another run."""
+    import hashlib
+    path = spec["result"] if os.path.isabs(spec["result"]) else os.path.join(root, spec["result"])
+    with open(path, encoding="utf-8") as fh:
+        res = json.load(fh)
+    src = ep.batch["source"]
+    batch, episode = os.path.normpath(src).split(os.sep)[-3], ep.batch["entry"]["id"]
+    seed_log = os.path.join(ep.run_dir, "seed_%d.jsonl" % ep.seed)
+    with open(seed_log, "rb") as fh:
+        mine = hashlib.sha256(fh.read()).hexdigest()[:12]
+    theirs = ((res.get("inputs") or {}).get(batch) or {}).get("seed_logs_sha12", {}).get(episode)
+    if mine != theirs:
+        raise ValueError("%s: the seed log of %s %s is %s here, %s there" % (path, batch, episode, mine, theirs))
+    st = res["sets"][spec["set"]]
+    rows = [e for e in st[spec["list"]] if e.get("batch") == batch and e.get("episode") == episode]
+    if len(rows) != 1:
+        raise ValueError("%s: %d entries for %s %s in sets.%s.%s" % (path, len(rows), batch, episode, spec["set"],
+                                                                     spec["list"]))
+    if spec.get("prompt"):
+        pb = st["batch"] if spec["list"] == "episodes" else st["rehearsal_batches"][batch]
+        if (pb.get("prompt") or {}).get("file") != spec["prompt"]:
+            raise ValueError("%s: %s ran prompt %s, not %s" % (path, batch, (pb.get("prompt") or {}).get("file"),
+                                                                spec["prompt"]))
+    v = rows[0]["final_error"][spec["key"]]
+    if v is None:
+        raise ValueError("%s: %s %s has no final_error.%s" % (path, batch, episode, spec["key"]))
+    rel = os.path.relpath(path, root)
+    nums.put(prefix + ".final-err-truth-cm", "%.1f" % (100 * float(v)),
+             "%s sets.%s.%s[%s %s].final_error.%s (m to cm; seed log sha12 %s matches)"
+             % (rel, spec["set"], spec["list"], batch, episode, spec["key"], mine))
+    return nums
+
+
 def batch_numbers(nums, ep, prefix):
     """Put the episode's numbers under prefix.* with their sources (every one read or counted from the logs)."""
     src = ep.batch["source"]

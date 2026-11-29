@@ -83,6 +83,13 @@ event and the last encoder change in the recorder's move log (`batch.movelog_win
 to result window, which also holds the stop confirmation and the odometry read-back. The wheels play in real time,
 the waits are sped up to fit.
 
+The phone panel shows a 1.75x crop of the clip (`phone_crop`, 9:16 so it fills the panel; the label says "zoomed
+1.75x"): the car's dark pixels, found in a frame every 2 s over the whole part, stay at least a tenth of the frame's
+width inside it, and the frames where that detection failed (the phone's own zoom and pan) were checked by eye. The
+comparison card's final pose errors are the report's (`final_error`: evidence/M3/M3.T18's closed-loop result.json,
+used only when its hash of the episode's seed log matches): the real run against the end circle, the rehearsal
+against the simulator's true pose.
+
 The phone clip (HEVC 3840 x 2160, rotation -90, 120 fps, 24 min) is first turned into a proxy on the Spark: decoded
 upright, 1080 x 1920, 25 fps, H.264, no sound, the same timeline (`ffmpeg -i IMG.MOV -map 0:v:0 -an -vf
 fps=25,scale=1080:1920 ...`, at `nice 19`). The clock readings are taken on the original 120 fps frames: for each

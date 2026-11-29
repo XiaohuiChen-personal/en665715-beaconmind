@@ -24,7 +24,7 @@ Blocks over their word budget: `idea`, `sim.part`, `sim.detail.end`, `closing`.
 | 1:45.0 | 1:51.0 | `car.part` | 6.0 | 11 / 13 |
 | 1:51.0 | 2:15.9 | `car.episode` | 25.0 | 35 / 54 |
 | 2:15.9 | 2:40.2 | `car.first-leg` | 24.3 | 26 / 52 |
-| 2:40.2 | 3:28.6 | `car.first-fix` | 48.4 | 35 / 104 |
+| 2:40.2 | 3:28.6 | `car.first-fix` | 48.4 | 40 / 104 |
 | 3:28.6 | 3:40.6 | `compare` | 12.0 | 25 / 26 |
 | 3:40.6 | 3:48.6 | `closing` | 8.0 | 22 / 17 (over) |
 | 3:48.6 | 3:56.6 | `disclosure` | 8.0 | 17 / 17 |
@@ -91,10 +91,11 @@ room and the step. Waiting is sped up ×21; the wheels play in real time.
 Its first leg on the real floor, after a full scan. The camera is read only when the agent looks, so its frame holds
 between looks.
 
-### 2:40.2 to 3:28.6 · `car.first-fix` · 48.4 s, 35 words (budget 104)
+### 2:40.2 to 3:28.6 · `car.first-fix` · 48.4 s, 40 words (budget 104)
 
 Here it fixes its position from tags it mapped earlier, and keeps alternating scans and short legs. It decides DONE
-after 55 steps; its last reported pose is 5.2 centimetres from the batch's tag fix.
+after 55 steps; its last reported pose is 9.1 centimetres from the end circle,
+the tags measured after the episode.
 
 ### 3:28.6 to 3:40.6 · `compare` · 12.0 s, 25 words (budget 26)
 
