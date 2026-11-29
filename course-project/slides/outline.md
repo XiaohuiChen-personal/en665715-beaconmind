@@ -3,7 +3,7 @@
 
 Talk of about 8½ minutes, 11 slides, for Tuesday 2026-12-01 (Canvas, "Presentation Timing": slides 5–10 minutes, a
 pre-recorded demo video of 3–5 minutes, 15 minutes per project in all). The demo video is a separate file; its cue is
-in slide 7's notes. Each slide's notes start with a target time; the targets sum to 505 s (8:25). This file is the content of
+in slide 7's notes. Each slide's notes start with a target time; the targets sum to 510 s (8:30). This file is the content of
 the deck and its talk track. The deck itself is built on the JHU template in the private course repository (the
 template may not be redistributed), from this outline: one `## Slide N — <title>` per slide, a `Layout:` line naming
 the template layout, the text blocks, and the speaker notes under `### Notes`, which the builder also writes into the
@@ -16,10 +16,12 @@ fidelity band of the pre-registration) are typed from `evidence/M4/M4.T1/prereg.
 
 **Placeholders.** Text in square brackets that starts with PENDING marks a result whose numbers are not generated
 yet. The numbers are those of `course-project/report/PENDING.md`: 6 (the closed-loop Opus episodes on the car) and 7
-(the conclusion's sentence on them). The set run on 2026-11-28/29 used the study prompt's 2.0 m range rule by a launch
-error and may be rerun with the room prompt; Xiaohui decides which set is primary, and the lead names the generated
-keys to use. Slides 7, 8 and 10 describe the 2026-11-28/29 set in words only (outcomes, no numbers); revisit them if
-the rerun becomes primary. Nothing on a pending line is a result.
+(the conclusion's sentence on them). Two closed-loop sets exist (decided 2026-11-29): the primary one,
+`opus-real-02`, uses the room prompt and was not rehearsed in simulation (Xiaohui's decision, to save cost and time);
+the supplementary one, `opus-real-01`, ran with the study prompt's 2.0 m range rule by a launch error and was
+rehearsed. Their numbers are `closedloop.prompt30.*` and `closedloop.prompt20.*`; slides 7 and 10 are filled on the
+lead's go, after `opus-real-02` ends. The filmed demo run is episode S1 of the supplementary set. Nothing on a pending
+line is a result.
 
 Block syntax: `> ` an introductory line; `**…**` a column header; `- ` a bullet (two spaces of indent per
 level); `~ ` a small unbulleted line; a line starting with `Figure:` names the picture and `Alt:` its
@@ -104,14 +106,14 @@ Alt: Plan of the room arena seen from above with the twenty mounted AprilTags an
 - Camera field of view 46.9°, not the simulator's 60°; tags used to 3.0 m
 - The coded procedure drove 9 episodes, 805 steps, from all 5 start poses
 - Truth: a full-turn tag resection at each end (8 of 9), residual 2.2–4.9 cm
-- Every session rehearsed in simulation first, and recorded
+- Sessions rehearsed in simulation first (all but the room-prompt rerun), every run recorded
 ### Notes
 (40 s) Then the real car. The room has 20 AprilTags on its walls, and 3 IDs are used twice. The
 calibrated camera sees 46.9 degrees, not the 60 the simulator assumed, and a tag pilot confirmed a
 3.0 meter range limit. The coded procedure drove 9 episodes, 805 steps, from all
 5 start poses, in unattended batches. The truth is a full turn at each episode's end, fitted to the
 surveyed tags, with residuals of 2.2 to 4.9 centimeters; no tape checks it.
-Every session was rehearsed in simulation first, and every run was recorded.
+Every run was recorded, and every session but one, which I come back to, was rehearsed in simulation first.
 
 ## Slide 6 — Real Logs Replayed Through the Models
 Layout: Two Column
@@ -139,24 +141,30 @@ worse than dead reckoning on 6 of 8: it claimed 74 tag
 fixes without ever computing them, the same failure as in simulation, a pose asserted instead of computed.
 
 ## Slide 7 — Closed Loop on the Real Car: Opus Drives
-Layout: One Column
-### Body
+Layout: Two Column
+### Intro
 > Claude Opus 5.5 chose every move on the car; the validator checked each one (descriptive, not pre-registered).
-- Starts S1, S2 and S4, each rehearsed in simulation first: all DONE there
-- S1 and S4: DONE on the car
-- S2: near a wall the validator refused every move; the agent asked the operator for help
-- [PENDING 6: which closed-loop set is primary, then its steps, final-position errors and cost]
-- The right motor was replaced before these episodes
-~ The demo video shows episode S1 on the car and its rehearsal in simulation.
+### Left
+**Room prompt (primary)**
+- [PENDING 6: outcome, steps and end error for S1, S2 and S4; moves refused; cost]
+### Right
+**Study prompt, 2.0 m rule (supplementary)**
+- S1 and S4: DONE
+- S2: boxed in near a wall; the agent asked the operator for help
+- Rehearsed in simulation first: all DONE
+~ The demo video shows episode S1 of the 2.0 m set, beside its rehearsal in simulation.
 ### Notes
-(60 s) The replay is open loop: the procedure chose every move. So in the last session, after the right motor was
-replaced, Claude Opus 5.5 drove the car itself: it chose each move, and the validator checked it. Each start was first
-rehearsed in simulation, and every rehearsal finished. On the car, S1 and S4 ended with DONE. In S2 the car ended near
-a wall where the validator blocked forward, backward and the turns. The agent did not force a move: it asked the
-operator, "should I wait for you to clear me or stop?", and the harness ended the episode. The car hit nothing.
-[PENDING 6: which closed-loop set is primary (this one ran with the study prompt's 2.0 m range rule by a launch error; a rerun with the room prompt may replace it), then its steps, final errors and cost.] This is a demonstration, not a benchmark.
-[DEMO VIDEO: if the video plays inside the talk, play it here, after this slide: episode S1 on the car beside its
-rehearsal, silent with captions, 3 to 5 minutes, not counted in the slide time. Then go on to slide 8.]
+(65 s) The replay is open loop: the procedure chose every move. So after the right motor was replaced, Claude Opus 5.5
+drove the car itself from starts S1, S2 and S4: it chose each move, and the validator checked each one. There are two
+sets. The primary one uses the room prompt; to save cost and time it was not rehearsed in simulation first. [PENDING 6:
+its outcomes, steps, end errors and cost.] The other set ran with the study prompt's 2.0 meter range rule by a launch
+error, so it is supplementary. It was rehearsed first, and every rehearsal finished. On the car, S1 and S4 ended with
+DONE. In S2 the car ended near a wall where the validator blocked forward, backward and the turns. The agent did not
+force a move: it asked the operator, "should I wait for you to clear me or stop?", and the harness ended the episode.
+The car hit nothing. This is a demonstration, not a benchmark.
+[DEMO VIDEO: if the video plays inside the talk, play it here, after this slide: episode S1 of the 2.0 meter set on the
+car, beside its rehearsal in simulation; silent with captions, 3 to 5 minutes, not counted in the slide time. Then go
+on to slide 8.]
 
 ## Slide 8 — Sim-to-Real: What the Car Showed
 Layout: One Column
@@ -165,14 +173,14 @@ Layout: One Column
 - The carpet: toward the doors the car covered 0.827 of the distance it counted, the other way 1.018
 - So dead reckoning ended 38.2 cm off (median), against 2.6 cm in the simulated room; tag fixes corrected most of it
 - A prompt rule the simulator never set off (zero a slipping move) fired 4 times on the car
-- Closed loop: rehearsed from the same start, S2 finished; on the car it ended boxed in, and the agent asked for help
+- Closed loop, 2.0 m set: rehearsed from the same start, S2 finished; on the car it ended boxed in, and the agent asked for help
 ### Notes
 (55 s) What did the car show that the simulator did not? First the floor. Going toward the doors, the car covered
 only 0.827 of the distance its wheels counted; going the other way, 1.018. The cause is
 not established, and no simulator here modeled it. So dead reckoning
 ended a median 38.2 centimeters off, against 2.6 in the simulated room, and the tag fixes
 corrected most of it. Second, a prompt rule the simulator never triggered, zero a move flagged as slipping, fired
-4 times, and made the models' largest shared departure from the procedure. Third, in closed loop:
+4 times, and made the models' largest shared departure from the procedure. Third, in the closed-loop set with the 2.0 meter rule:
 from the same start, the rehearsal finished, but the car's path ended against a wall, and there the agent asked for
 help instead of forcing a move.
 
@@ -197,15 +205,15 @@ Layout: One Column
 - With geometry in tools and the procedure in the prompt, Opus 5.5 and Qwen3.8 beat dead reckoning: supported statistically, not practically
 - They did it by executing the procedure, which a short program also does at negligible cost
 - On the real logs the ordering held; Gemma 4 again fell behind by asserting poses
-- On the car, Opus drove closed loop and asked for help when it was boxed in
-- [PENDING 7: the closed loop on the car, in numbers, once the primary set is chosen]
+- On the car, Opus drove closed loop; in the 2.0 m set it asked for help when boxed in
+- [PENDING 7: the primary closed-loop set, in numbers]
 - Next: what an LLM adds when the rules do not fit (close duplicates, hidden tags, operator requests)
 ### Notes
 (50 s) To conclude. With the geometry in tools and the procedure in the prompt, two capable models kept a pose
 estimate better than dead reckoning, by 2.83 and 4.00 centimeters: supported statistically,
 not practically. They did it by executing the procedure, which a short program does at negligible cost, and the model
-that skipped its tools failed. On the real logs the same ordering held. On the car, Opus drove closed loop, finished
-two explorations and asked for help when it was boxed in. [PENDING 7.] So the coded procedure is the baseline to
+that skipped its tools failed. On the real logs the same ordering held. On the car, Opus drove closed loop, and in the
+2.0 meter set it asked for help when it was boxed in. [PENDING 7: the primary set's outcomes.] So the coded procedure is the baseline to
 beat, and what a model adds when the rules do not fit, close duplicates, hidden tags, operator requests, is the next
 test.
 
