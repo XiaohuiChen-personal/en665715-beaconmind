@@ -1,0 +1,10 @@
+MEAS F0 {"t_unix": 1795924729.48, "frames": 10, "tags": {"1": {"n": 10, "range_m": 2.7048, "bearing_deg": 18.56}, "3": {"n": 10, "range_m": 2.9149, "bearing_deg": -17.17}, "8": {"n": 10, "range_m": 2.7709, "bearing_deg": -4.96}, "9": {"n": 10, "range_m": 2.7665, "bearing_deg": 9.25}, "23": {"n": 10, "range_m": 2.7291, "bearing_deg": 2.69}}}
+MOVE FORWARD_25 -> done None fwd=+0.2463 dyaw=+3.08 L=4772 R=4880 dur=2.56 peak=0.132
+MEAS F1.1 {"t_unix": 1795924736.65, "frames": 10, "tags": {"1": {"n": 10, "range_m": 2.4583, "bearing_deg": 16.91}, "8": {"n": 10, "range_m": 2.5367, "bearing_deg": -8.88}, "9": {"n": 10, "range_m": 2.5253, "bearing_deg": 6.7}, "23": {"n": 10, "range_m": 2.5022, "bearing_deg": -0.51}}}
+MOVE FORWARD_25 -> done None fwd=+0.2447 dyaw=+2.45 L=4730 R=4861 dur=2.58 peak=0.138
+MEAS F1.2 {"t_unix": 1795924744.08, "frames": 10, "tags": {"1": {"n": 10, "range_m": 2.215, "bearing_deg": 15.72}, "8": {"n": 10, "range_m": 2.2951, "bearing_deg": -12.88}, "9": {"n": 10, "range_m": 2.2728, "bearing_deg": 4.37}, "23": {"n": 10, "range_m": 2.2494, "bearing_deg": -3.62}}}
+MOVE FORWARD_25 -> done None fwd=+0.2453 dyaw=+2.36 L=4790 R=4823 dur=2.66 peak=0.125
+MEAS F1.3 {"t_unix": 1795924751.57, "frames": 10, "tags": {"1": {"n": 10, "range_m": 1.9793, "bearing_deg": 14.6}, "8": {"n": 10, "range_m": 2.0654, "bearing_deg": -17.43}, "9": {"n": 10, "range_m": 2.0287, "bearing_deg": 1.86}, "23": {"n": 10, "range_m": 2.0151, "bearing_deg": -7.09}}}
+MOVE FORWARD_25 -> done None fwd=+0.2428 dyaw=+2.08 L=4694 R=4821 dur=2.73 peak=0.123
+MEAS F1.4 {"t_unix": 1795924759.07, "frames": 10, "tags": {"1": {"n": 10, "range_m": 1.7394, "bearing_deg": 13.99}, "9": {"n": 10, "range_m": 1.7875, "bearing_deg": -0.51}, "23": {"n": 10, "range_m": 1.7765, "bearing_deg": -10.7}}}
+PART A DONE: read the tape now

@@ -1,0 +1,6 @@
+run           L        R     turn arc(tags) | R (left-ref) |   L (tags)   R (tags)
+A         18986    19385     9.97    0.9917 |      19334 |      19372      19321
+V          9172     9603     6.21    0.4767 |      19694 |      19537      19844
+A2        18776    19261    10.75    0.9990 |      19384 |      19033      19042
+pooled    46934    48249    26.93    2.4674 |      19425 |      19267      19309
+odometry over the pooled straights: 2.4525 m at L 19385 / R 19425, 2.4287 m at the old R 19804; tags 2.4674 m (tags / odometry 1.0061 new, 1.0159 old)

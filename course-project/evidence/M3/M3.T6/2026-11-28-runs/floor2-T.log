@@ -1,0 +1,20 @@
+MOVE TURN_LEFT_30 -> done None fwd=+0.0089 dyaw=+31.08 L=-614 R=958 dur=0.96 peak=0.018
+MOVE TURN_LEFT_30 -> done None fwd=+0.0112 dyaw=+28.33 L=-516 R=948 dur=0.98 peak=0.020
+MOVE TURN_LEFT_30 -> done None fwd=+0.0089 dyaw=+27.62 L=-544 R=886 dur=0.96 peak=0.019
+MOVE TURN_LEFT_30 -> done None fwd=+0.0099 dyaw=+30.52 L=-572 R=952 dur=0.98 peak=0.018
+MOVE TURN_LEFT_30 -> done None fwd=+0.0098 dyaw=+28.79 L=-581 R=960 dur=1.03 peak=0.017
+MOVE TURN_LEFT_30 -> done None fwd=+0.0098 dyaw=+28.13 L=-543 R=922 dur=0.98 peak=0.021
+MOVE FORWARD_25 -> done None fwd=+0.2434 dyaw=+2.24 L=4707 R=4714 dur=2.66 peak=0.128
+MOVE FORWARD_25 -> done None fwd=+0.2458 dyaw=+3.20 L=4693 R=4823 dur=2.66 peak=0.128
+MOVE FORWARD_25 -> done None fwd=+0.2466 dyaw=+3.48 L=4766 R=4779 dur=2.67 peak=0.130
+MOVE FORWARD_25 -> done None fwd=+0.2446 dyaw=+1.96 L=4710 R=4758 dur=2.63 peak=0.130
+MOVE FORWARD_25 -> done None fwd=+0.2456 dyaw=+3.41 L=4712 R=4794 dur=2.76 peak=0.125
+MOVE FORWARD_25 -> done None fwd=+0.2452 dyaw=+3.23 L=4742 R=4750 dur=2.78 peak=0.120
+MOVE TURN_RIGHT_30 -> done None fwd=-0.0094 dyaw=-30.73 L=604 R=-966 dur=1.03 peak=0.015
+MOVE TURN_RIGHT_30 -> done None fwd=-0.0125 dyaw=-31.64 L=521 R=-1004 dur=1.01 peak=0.021
+MOVE TURN_RIGHT_30 -> done None fwd=-0.0093 dyaw=-27.72 L=490 R=-847 dur=0.93 peak=0.017
+MOVE TURN_RIGHT_30 -> done None fwd=-0.0092 dyaw=-28.12 L=520 R=-875 dur=0.92 peak=0.022
+MOVE TURN_RIGHT_30 -> done None fwd=-0.0096 dyaw=-30.04 L=552 R=-920 dur=1.03 peak=0.022
+MOVE TURN_RIGHT_30 -> done None fwd=-0.0099 dyaw=-28.99 L=604 R=-983 dur=1.06 peak=0.020
+MEAS T1 {"t_unix": 1795925183.6, "frames": 10, "tags": {"0": {"n": 10, "range_m": 2.1899, "bearing_deg": 13.09}, "1": {"n": 10, "range_m": 2.2922, "bearing_deg": -2.6}, "9": {"n": 10, "range_m": 2.2908, "bearing_deg": -13.83}}}
+TRANSIT DONE

@@ -1,0 +1,40 @@
+### floor2-A.log
+F0        T12,T02,T17,T18,T03      axle (2.3407, 2.8596) th   -91.81  rms 0.0123  spread 1.89  resect (2.300, 2.851, -91.00)
+F1.1      T12,T17,T18,T03          axle (2.3434, 2.6119) th   -89.11  rms 0.0041  spread 0.44  resect (2.342, 2.610, -89.07)
+F1.2      T12,T17,T18,T03          axle (2.3676, 2.3576) th   -86.54  rms 0.0038  spread 0.47  resect (2.366, 2.356, -86.51)
+F1.3      T12,T17,T18,T03          axle (2.4034, 2.1154) th   -84.08  rms 0.0013  spread 0.55  resect (2.402, 2.113, -84.04)
+F1.4      T12,T18,T03              axle (2.4485, 1.8725) th   -82.17  rms 0.0026  spread 0.51  resect (2.447, 1.870, -82.13)
+  F1.1    along 0.2477  chord vs normal -1.97 deg  arc 0.2479 | odometry at car.json 0.2463 (printed 0.2463) ratio 1.0065 | turn gyro +3.08 tags +2.71 | L 4772 R 4880
+  F1.2    along 0.2548  chord vs normal +0.79 deg  arc 0.2549 | odometry at car.json 0.2447 (printed 0.2447) ratio 1.0415 | turn gyro +2.45 tags +2.57 | L 4730 R 4861
+  F1.3    along 0.2432  chord vs normal +3.20 deg  arc 0.2436 | odometry at car.json 0.2453 (printed 0.2453) ratio 0.9930 | turn gyro +2.36 tags +2.46 | L 4790 R 4823
+  F1.4    along 0.2442  chord vs normal +5.42 deg  arc 0.2453 | odometry at car.json 0.2428 (printed 0.2428) ratio 1.0103 | turn gyro +2.08 tags +1.90 | L 4694 R 4821
+TOTAL arc 0.9917 m over 4 moves, turn 9.97 deg (gyro) 9.64 (tags first->last), counts L 18986 R 19385
+wheel distances L 0.9801 R 1.0033 -> scales L 19372  R 19322 counts/m  (car.json L 19385 R 19804)
+per-move arc/odometry ratios ['1.0065', '1.0415', '0.9930', '1.0103']  mean 1.0128  sd 0.0205  se 0.0103
+left wheel as the reference (L = 19385): right = 19334 counts/m
+T03 range 2.7291 -> 1.7765 (bias-corrected change 0.9684 m), bearing +2.69 -> -10.70
+### floor2-V.log
+V0        T12,T18,T03              axle (2.4482, 1.8719) th   -82.16  rms 0.0028  spread 0.51  resect (2.447, 1.870, -82.11)
+V1        T12,T18,T03              axle (2.4895, 1.6319) th   -78.95  rms 0.0015  spread 0.60  resect (2.489, 1.630, -78.93)
+V2        T12,T18                  axle (2.5499, 1.4044) th   -76.10  rms 0.0000  spread 0.52  resect (2.545, 1.401, -75.83)
+  V1      along 0.2412  chord vs normal +7.68 deg  arc 0.2434 | odometry at car.json 0.2441 (printed 0.2471) ratio 0.9971 | turn gyro +3.07 tags +3.20 | L 4644 R 4923
+  V2      along 0.2292  chord vs normal +10.78 deg  arc 0.2333 | odometry at car.json 0.2349 (printed 0.2379) ratio 0.9931 | turn gyro +3.14 tags +2.86 | L 4528 R 4680
+TOTAL arc 0.4767 m over 2 moves, turn 6.21 deg (gyro) 6.06 (tags first->last), counts L 9172 R 9603
+wheel distances L 0.4695 R 0.4840 -> scales L 19536  R 19843 counts/m  (car.json L 19385 R 19804)
+per-move arc/odometry ratios ['0.9971', '0.9931']  mean 0.9951  sd 0.0028  se 0.0020
+left wheel as the reference (L = 19385): right = 19694 counts/m
+### floor2-A2.log
+G0        T02,T17,T18,T03          axle (2.0324, 2.3025) th   -89.58  rms 0.0082  spread 2.03  resect (2.005, 2.293, -88.89)
+G1.1      T17,T18,T03              axle (1.9933, 2.0400) th   -86.29  rms 0.0018  spread 0.05  resect (1.994, 2.040, -86.31)
+G1.2      T17,T18,T03              axle (2.0404, 1.7980) th   -83.09  rms 0.0024  spread 0.06  resect (2.041, 1.798, -83.11)
+G1.3      T17,T18,T03              axle (2.0847, 1.5554) th   -80.99  rms 0.0017  spread 0.06  resect (2.085, 1.555, -80.99)
+G1.4      T18,T03                  axle (2.1312, 1.3101) th   -78.20  rms 0.0000  spread 0.02  resect (2.130, 1.310, -78.16)
+  G1.1    along 0.2612  chord vs normal -0.04 deg  arc 0.2612 | odometry at car.json 0.2447 (printed 0.2477) ratio 1.0676 | turn gyro +2.48 tags +3.29 | L 4731 R 4858
+  G1.2    along 0.2433  chord vs normal +2.95 deg  arc 0.2437 | odometry at car.json 0.2411 (printed 0.2441) ratio 1.0106 | turn gyro +3.50 tags +3.20 | L 4689 R 4760
+  G1.3    along 0.2438  chord vs normal +5.79 deg  arc 0.2450 | odometry at car.json 0.2419 (printed 0.2449) ratio 1.0129 | turn gyro +2.18 tags +2.10 | L 4648 R 4833
+  G1.4    along 0.2466  chord vs normal +8.17 deg  arc 0.2491 | odometry at car.json 0.2429 (printed 0.2459) ratio 1.0258 | turn gyro +2.59 tags +2.78 | L 4708 R 4810
+TOTAL arc 0.9990 m over 4 moves, turn 10.75 deg (gyro) 11.38 (tags first->last), counts L 18776 R 19261
+wheel distances L 0.9865 R 1.0116 -> scales L 19033  R 19041 counts/m  (car.json L 19385 R 19804)
+per-move arc/odometry ratios ['1.0676', '1.0106', '1.0129', '1.0258']  mean 1.0292  sd 0.0264  se 0.0132
+left wheel as the reference (L = 19385): right = 19384 counts/m
+T03 range 2.2286 -> 1.2460 (bias-corrected change 0.9989 m), bearing +8.80 -> -0.99

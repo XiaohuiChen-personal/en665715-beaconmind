@@ -1,0 +1,6 @@
+MEAS V0 {"t_unix": 1795924937.01, "frames": 10, "tags": {"1": {"n": 10, "range_m": 1.739, "bearing_deg": 13.99}, "9": {"n": 10, "range_m": 1.7872, "bearing_deg": -0.51}, "23": {"n": 10, "range_m": 1.7759, "bearing_deg": -10.7}}}
+MOVE FORWARD_25 -> done None fwd=+0.2471 dyaw=+3.07 L=4644 R=4923 dur=2.57 peak=0.128
+MEAS V1 {"t_unix": 1795924944.2, "frames": 10, "tags": {"1": {"n": 10, "range_m": 1.5058, "bearing_deg": 12.72}, "9": {"n": 10, "range_m": 1.5461, "bearing_deg": -4.08}, "23": {"n": 10, "range_m": 1.5436, "bearing_deg": -15.86}}}
+MOVE FORWARD_25 -> done None fwd=+0.2379 dyaw=+3.14 L=4528 R=4680 dur=2.58 peak=0.126
+MEAS V2 {"t_unix": 1795924951.58, "frames": 10, "tags": {"1": {"n": 10, "range_m": 1.2781, "bearing_deg": 11.3}, "9": {"n": 10, "range_m": 1.3148, "bearing_deg": -8.51}}}
+VERIFY DONE

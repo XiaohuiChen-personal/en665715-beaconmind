@@ -1,0 +1,2 @@
+MEAS F0 {"t_unix": 1795924651.6, "frames": 10, "tags": {"1": {"n": 10, "range_m": 2.6879, "bearing_deg": 18.61}, "3": {"n": 10, "range_m": 2.9105, "bearing_deg": -17.11}, "8": {"n": 10, "range_m": 2.7752, "bearing_deg": -4.91}, "9": {"n": 10, "range_m": 2.7707, "bearing_deg": 9.31}, "23": {"n": 10, "range_m": 2.7401, "bearing_deg": 2.75}}}
+MOVE FORWARD_25 -> stalled firmware_cutoff fwd=+0.0000 dyaw=+0.00 L=0 R=0 dur=2.36 peak=0.000

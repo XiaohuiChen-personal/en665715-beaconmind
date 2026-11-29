@@ -1,0 +1,19 @@
+MEAS B0 {"t_unix": 1795925041.82, "frames": 10, "tags": {"1": {"n": 10, "range_m": 1.2761, "bearing_deg": 11.27}, "9": {"n": 10, "range_m": 1.3155, "bearing_deg": -8.53}}}
+MOVE FORWARD_10 -> done None fwd=+0.0930 dyaw=+3.23 L=1757 R=1845 dur=1.41 peak=0.113
+MOVE BACKWARD_10 --prev-forward 0.0930 -> done None fwd=-0.0869 dyaw=-2.05 L=-1572 R=-1791 dur=1.38 peak=0.108
+MEAS F2.1 {"t_unix": 1795925050.14, "frames": 10, "tags": {"1": {"n": 10, "range_m": 1.2619, "bearing_deg": 10.59}, "9": {"n": 10, "range_m": 1.295, "bearing_deg": -9.52}}}
+MOVE FORWARD_10 -> done None fwd=+0.0936 dyaw=+1.70 L=1776 R=1846 dur=1.41 peak=0.114
+MOVE BACKWARD_10 --prev-forward 0.0936 -> done None fwd=-0.0875 dyaw=-3.93 L=-1568 R=-1818 dur=1.43 peak=0.108
+MEAS F2.2 {"t_unix": 1795925058.54, "frames": 10, "tags": {"1": {"n": 10, "range_m": 1.2449, "bearing_deg": 13.14}, "9": {"n": 10, "range_m": 1.278, "bearing_deg": -7.22}}}
+MOVE FORWARD_10 -> done None fwd=+0.0942 dyaw=+1.81 L=1780 R=1866 dur=1.43 peak=0.111
+MOVE BACKWARD_10 --prev-forward 0.0942 -> done None fwd=-0.0872 dyaw=-2.52 L=-1624 R=-1751 dur=1.43 peak=0.114
+MEAS F2.3 {"t_unix": 1795925066.97, "frames": 10, "tags": {"1": {"n": 10, "range_m": 1.2256, "bearing_deg": 14.14}, "9": {"n": 10, "range_m": 1.2578, "bearing_deg": -6.54}}}
+MOVE TURN_LEFT_30 -> done None fwd=+0.0096 dyaw=+28.36 L=-509 R=879 dur=0.93 peak=0.017
+MOVE TURN_LEFT_30 -> done None fwd=+0.0095 dyaw=+29.94 L=-583 R=948 dur=0.97 peak=0.019
+MOVE TURN_LEFT_30 -> done None fwd=+0.0119 dyaw=+29.71 L=-562 R=1020 dur=1.03 peak=0.021
+MEAS F3.left90 {"t_unix": 1795925076.22, "frames": 10, "tags": {"3": {"n": 10, "range_m": 1.2894, "bearing_deg": 0.99}}}
+MOVE TURN_RIGHT_30 -> done None fwd=-0.0093 dyaw=-28.42 L=534 R=-893 dur=0.91 peak=0.019
+MOVE TURN_RIGHT_30 -> done None fwd=-0.0123 dyaw=-28.10 L=481 R=-955 dur=0.96 peak=0.025
+MOVE TURN_RIGHT_30 -> done None fwd=-0.0109 dyaw=-31.91 L=629 R=-1050 dur=1.08 peak=0.017
+MEAS F3.back {"t_unix": 1795925085.64, "frames": 10, "tags": {"1": {"n": 10, "range_m": 1.2225, "bearing_deg": 14.96}, "9": {"n": 10, "range_m": 1.2516, "bearing_deg": -5.81}}}
+PART B DONE (F5 STOP next)

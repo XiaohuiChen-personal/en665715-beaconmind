@@ -1,0 +1,4 @@
+S6-stopkey ref 1795923696.287 | last non-zero cmd -0.033 | first zero cmd -0.000 | duty 0 at +0.016 | wheels last moved +0.123 | counts moved after ref: L 128 R 193
+S7a-ctrlc ref 1795923749.945 | last non-zero cmd -0.043 | first zero cmd +0.020 | duty 0 at +0.051 | wheels last moved +0.135 | counts moved after ref: L 104 R 181
+S7b-kill ref 1795923777.841 | last non-zero cmd -0.044 | first zero cmd none | duty 0 at +0.483 | wheels last moved +0.589 | counts moved after ref: L 1229 R 1606
+F5-stopkey ref 1795925113.566 | last non-zero cmd -0.008 | first zero cmd +0.000 | duty 0 at +0.015 | wheels last moved +0.140 | counts moved after ref: L 56 R 140

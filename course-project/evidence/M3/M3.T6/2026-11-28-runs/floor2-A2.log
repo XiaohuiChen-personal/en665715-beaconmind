@@ -1,0 +1,11 @@
+MOVE TURN_RIGHT_30 -> done None fwd=-0.0116 dyaw=-30.11 L=610 R=-1057 dur=1.08 peak=0.019
+MEAS G0 {"t_unix": 1795925202.46, "frames": 10, "tags": {"3": {"n": 10, "range_m": 2.2992, "bearing_deg": -16.29}, "8": {"n": 10, "range_m": 2.1974, "bearing_deg": -0.71}, "9": {"n": 8, "range_m": 2.2876, "bearing_deg": 16.63}, "23": {"n": 10, "range_m": 2.2286, "bearing_deg": 8.8}}}
+MOVE FORWARD_25 -> done None fwd=+0.2477 dyaw=+2.48 L=4731 R=4858 dur=2.72 peak=0.126
+MEAS G1.1 {"t_unix": 1795925210.06, "frames": 10, "tags": {"8": {"n": 10, "range_m": 1.9537, "bearing_deg": -3.67}, "9": {"n": 10, "range_m": 2.0521, "bearing_deg": 15.77}, "23": {"n": 10, "range_m": 1.9742, "bearing_deg": 7.04}}}
+MOVE FORWARD_25 -> done None fwd=+0.2441 dyaw=+3.50 L=4689 R=4760 dur=2.73 peak=0.124
+MEAS G1.2 {"t_unix": 1795925217.38, "frames": 10, "tags": {"8": {"n": 10, "range_m": 1.7165, "bearing_deg": -8.41}, "9": {"n": 10, "range_m": 1.8131, "bearing_deg": 13.71}, "23": {"n": 10, "range_m": 1.7308, "bearing_deg": 3.83}}}
+MOVE FORWARD_25 -> done None fwd=+0.2449 dyaw=+2.18 L=4648 R=4833 dur=2.73 peak=0.127
+MEAS G1.3 {"t_unix": 1795925224.88, "frames": 10, "tags": {"8": {"n": 10, "range_m": 1.4794, "bearing_deg": -12.43}, "9": {"n": 10, "range_m": 1.5746, "bearing_deg": 13.19}, "23": {"n": 10, "range_m": 1.4892, "bearing_deg": 1.81}}}
+MOVE FORWARD_25 -> done None fwd=+0.2459 dyaw=+2.59 L=4708 R=4810 dur=2.81 peak=0.118
+MEAS G1.4 {"t_unix": 1795925232.36, "frames": 10, "tags": {"9": {"n": 10, "range_m": 1.3335, "bearing_deg": 12.5}, "23": {"n": 10, "range_m": 1.246, "bearing_deg": -0.99}}}
+A2 DONE

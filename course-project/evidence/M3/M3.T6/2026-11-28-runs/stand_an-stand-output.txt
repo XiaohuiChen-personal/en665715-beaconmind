@@ -1,0 +1,31 @@
+FORWARD_10   duty_on->L    3 ms  ->R   29 ms  dL= +1715 dR= +1959  assists 0..0  cut 0..0  maxduty L 0.586 R 0.586 20261129T033954
+FORWARD_25   duty_on->L   52 ms  ->R   44 ms  dL= +4393 dR= +5175  assists 0..0  cut 0..0  maxduty L 0.591 R 0.590 20261129T034007
+FORWARD_25   duty_on->L   38 ms  ->R   19 ms  dL= +4349 dR= +5312  assists 0..0  cut 0..0  maxduty L 0.590 R 0.590 20261129T034012
+FORWARD_25   duty_on->L   29 ms  ->R   29 ms  dL= +4218 dR= +5283  assists 0..0  cut 0..0  maxduty L 0.590 R 0.591 20261129T034017
+BACKWARD_10  duty_on->L   26 ms  ->R   26 ms  dL= -1614 dR= -2139  assists 0..0  cut 0..0  maxduty L 0.572 R 0.572 20261129T034028
+TURN_LEFT_30 duty_on->L   13 ms  ->R   13 ms  dL= -6492 dR= +8584  assists 0..0  cut 0..0  maxduty L 0.341 R 0.341 20261129T034032
+TURN_RIGHT_30 duty_on->L   30 ms  ->R   30 ms  dL= +6442 dR= -8998  assists 0..0  cut 0..0  maxduty L 0.341 R 0.341 20261129T034040
+FORWARD_25   duty_on->L   64 ms  ->R    0 ms  dL= +4166 dR= +5411  assists 0..0  cut 0..0  maxduty L 0.590 R 0.590 20261129T034108
+FORWARD_25   duty_on->L   25 ms  ->R   25 ms  dL= +1892 dR= +2470  assists 0..0  cut 0..0  maxduty L 0.590 R 0.590 20261129T034135
+   STOP at mono 293220.957: duty 0 at +0.016 s, wheels last moved at +0.123 s
+FORWARD_25   duty_on->L   16 ms  ->R    0 ms  dL= +2044 dR= +2622  assists 0..0  cut 0..0  maxduty L 0.590 R 0.590 20261129T034229
+   STOP at mono 293274.615: duty 0 at +0.051 s, wheels last moved at +0.135 s
+FORWARD_25   duty_on->L   28 ms  ->R    6 ms  dL=  +780 dR= +1053  assists 0..0  cut 0..0  maxduty L 0.590 R 0.590 20261129T034256
+FORWARD_10   duty_on->L   54 ms  ->R   17 ms  dL= +1532 dR= +2152  assists 0..0  cut 0..0  maxduty L 0.582 R 0.582 20261129T034323
+BACKWARD_10  duty_on->L   26 ms  ->R   26 ms  dL= -1423 dR= -2008  assists 0..0  cut 0..0  maxduty L 0.562 R 0.562 20261129T034325
+FORWARD_10   duty_on->L   17 ms  ->R   17 ms  dL= +1499 dR= +2166  assists 0..0  cut 0..0  maxduty L 0.584 R 0.584 20261129T034327
+BACKWARD_10  duty_on->L    0 ms  ->R    0 ms  dL= -1367 dR= -2058  assists 0..0  cut 0..0  maxduty L 0.556 R 0.556 20261129T034329
+FORWARD_10   duty_on->L   42 ms  ->R   42 ms  dL= +1533 dR= +2235  assists 0..0  cut 0..0  maxduty L 0.583 R 0.583 20261129T034331
+BACKWARD_10  duty_on->L   18 ms  ->R    0 ms  dL= -1456 dR= -2087  assists 0..0  cut 0..0  maxduty L 0.569 R 0.569 20261129T034333
+FORWARD_10   duty_on->L    0 ms  ->R    0 ms  dL= +1456 dR= +2024  assists 0..0  cut 0..0  maxduty L 0.584 R 0.584 20261129T034335
+BACKWARD_10  duty_on->L   31 ms  ->R   31 ms  dL= -1348 dR= -1951  assists 0..0  cut 0..0  maxduty L 0.545 R 0.545 20261129T034337
+FORWARD_10   duty_on->L   13 ms  ->R   13 ms  dL= +1558 dR= +2207  assists 0..0  cut 0..0  maxduty L 0.578 R 0.578 20261129T034339
+BACKWARD_10  duty_on->L   19 ms  ->R   19 ms  dL= -1474 dR= -2078  assists 0..0  cut 0..0  maxduty L 0.570 R 0.570 20261129T034341
+TURN_LEFT_30 duty_on->L   55 ms  ->R   55 ms  dL= -6523 dR= +9336  assists 0..0  cut 0..0  maxduty L 0.341 R 0.341 20261129T034343
+TURN_RIGHT_30 duty_on->L   31 ms  ->R    0 ms  dL= +6289 dR= -9488  assists 0..0  cut 0..0  maxduty L 0.341 R 0.341 20261129T034349
+TURN_LEFT_30 duty_on->L    0 ms  ->R    0 ms  dL= -6220 dR= +9383  assists 0..0  cut 0..0  maxduty L 0.341 R 0.341 20261129T034355
+TURN_RIGHT_30 duty_on->L   35 ms  ->R    0 ms  dL= +6247 dR= -9569  assists 0..0  cut 0..0  maxduty L 0.341 R 0.341 20261129T034401
+TURN_LEFT_30 duty_on->L    0 ms  ->R   20 ms  dL= -6271 dR= +9496  assists 0..0  cut 0..0  maxduty L 0.341 R 0.341 20261129T034407
+TURN_RIGHT_30 duty_on->L    9 ms  ->R    9 ms  dL= +6244 dR= -9704  assists 0..0  cut 0..0  maxduty L 0.341 R 0.341 20261129T034413
+TURN_LEFT_30 duty_on->L   32 ms  ->R   32 ms  dL= -6327 dR= +9627  assists 0..0  cut 0..0  maxduty L 0.341 R 0.341 20261129T034419
+TURN_RIGHT_30 duty_on->L   33 ms  ->R   29 ms  dL= +6368 dR= -9744  assists 0..0  cut 0..0  maxduty L 0.341 R 0.341 20261129T034425
