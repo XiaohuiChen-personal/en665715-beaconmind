@@ -1,6 +1,6 @@
 # Course Project Context
 
-Last updated: 2026-11-27
+Last updated: 2026-11-28
 
 **Project name: BeaconMind** (chosen 2026-09-28). "Beacon" for the AprilTags on the walls, "Mind" for
 the language model that owns the pose belief, the beacon map and the SLAM decisions. Use this name in
@@ -9,6 +9,47 @@ technical terms in the design documents. ("TagSLAM" was avoided: it is an existi
 
 This is the canonical handoff document for the EN.665.715 course project. Read it before
 doing any course-project work and update it at the end of every course-project session.
+
+## 2026-11-28 — new right motor: stand test and floor check pass, new right-wheel scale, closed-loop Opus batch (newest paragraph first)
+
+**Closed-loop Opus batch: plan and gates (Xiaohui, about 22:20 CST: full Opus rehearsal, then the real batch
+tonight).** Three episodes of Claude Opus 5.5 on the car, starts S1, S2, S4 in that order (Claude's choice under the
+delegation: S1 first for the filmed demo take, 0.4 m from where the car stands; each start has two or more real B2
+episodes to compare with; S4 is the few-tags case). Arguments: `--scenario-ids S1,S2,S4 --initial-pose 2.13,1.31,-78
+--episodes 3 --policy claude-opus-5-5 --cap-usd 35 --max-range 3.0 --detector-noise configs/detector_noise.json --dv
+configs/dv-real.json --slip-sigma 0.3`, max steps 150. **No batch had ever run with a model policy before tonight**:
+a two-step smoke test in simulation (`data/batches/opus-smoke-20261128`, US$0.10) showed the key reaching the
+container, the spend ledger and the cap working. R1 rehearsal = the exact arguments with `--dry-run --out
+data/batches/opus-real-01-dry` (tmux `bm-opus-dry`, log `/tmp/bm-opus-real-01-dry.log` on the Spark), started 22:19
+CST, about 8 s and US$0.03 a step. Spend approved by Xiaohui: the rehearsal and the live episodes, about US$20 to 70
+in all. The real batch starts only if the rehearsal completes, with Xiaohui at the car filming the session clock and
+then episode 1.
+
+**Pass marker re-recorded (22:16 CST)** on the Spark at `a4a8505`: stand `20261128-213153-stand-test-new-right-motor`,
+floor `20261128-214749-floor-check-new-right-motor`, world `real-room.json`.
+
+**Floor check DONE, no tape (Xiaohui: "I do not want to do measurements again. I just want to put the car on the floor
+and you handle the rest").** Record: `evidence/M3/M3.T6/floor-check-2026-11-28.md` (runs in `2026-11-28-runs/`). Every
+distance from the wall-tag ranges (bias-corrected, least squares), headings from the gyro and the bearings. F1, F3,
+F5 pass; F2's return creep marginal as on 2026-11-25. **F4: right wheel 19,804 → 19,425 counts/m** (`cc6acd5`; left
+19,385 kept): pooled over three southward straights (2.47 m), with the unchanged left wheel as the reference. The
+first value, 19,328 from one straight (`fd327ee`), was replaced because the two wheels' slip changes by about 2 % from
+straight to straight on this carpet. `test_car_odometry.py` pins the loaded pair and was updated with it. Straights
+now turn 2.78° left per `FORWARD_25` (3.41° with the old motor). The first floor move stalled with 0 counts on both
+wheels because the motor battery had not been switched on (Xiaohui); the firmware cut-off counter stays at 1 until the
+next Pico restart (3 in a row lock the wheels). The northward slip is still about 0.82: the floor, not the motor.
+
+**Stand test PASSED with the new right motor** (`evidence/M3/M3.T6/stand-test-2026-11-28.md`): S1 to S7 within the
+limits on `buildK2s_b5ab4159` (STOP: duty 0 at 0.016 s, wheels still at 0.123 s; Ctrl+C 0.135 s; container killed:
+the firmware's 0.5 s timeout stopped it 0.53 to 0.63 s after the last command), and **the right wheel started from
+rest on 29 of 29 moves** (the old motor failed 3 of 6, then 4 of 7), 0 assists, 0 cut-offs. So the firmware was not
+the cause of the old motor's failure, as the evidence had suggested; no rollback to K2a is needed.
+
+**The Pico was off the network at the start:** the Spark's radio was in use by other work (not this project) until
+21:13, the access point came back at 21:14:02, the camera rejoined, the Pico did not (the known stuck state after a
+failed join). A USB replug at the power bank (motor battery off) brought it back at 21:31:34. **Lesson: when the
+radio has been in other use, power-cycle the Pico after the access point is back.** Claude started the micro-ROS
+agent, the camera relay and the STOP key (tmux `bm-stop`); `set-map 0.25 0.33` after the Pico restart.
 
 ## 2026-11-24 and 2026-11-25 — real-car day: tags mounted, pilot, nine real B2 episodes, real-log replays, firmware and motor (newest paragraph first; each paragraph names its own date and time)
 
