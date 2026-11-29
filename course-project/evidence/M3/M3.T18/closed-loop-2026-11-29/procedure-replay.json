@@ -1,0 +1,392 @@
+{
+ "schema": "bm.real_replay_result/2",
+ "index": {
+  "schema": "bm.real_obslog_index/1",
+  "batch": "opus-real-01",
+  "batch_config": "ce1e244b17f2",
+  "real_car": true,
+  "status": "complete",
+  "halt": null,
+  "world_file": "configs/arenas/real-room.json",
+  "world_sha12": "35572d7656f3",
+  "dv_file": "configs/dv-real.json sha12 ea2cd23f9186 (differs from the frozen file in reject_range_above_m, sigma_bearing_deg, sigma_range_a_m, sigma_range_b_per_m)",
+  "max_range_m": 3.0,
+  "created": "2026-11-29T01:16:59-0600",
+  "episodes": [
+   {
+    "seed": 1,
+    "batch": "opus-real-01",
+    "episode": "ep01-a1",
+    "scenario": "S1",
+    "steps": 55,
+    "ended_by": "DONE",
+    "truth_sigma_xy_m_last": 0.05,
+    "truth_is_a_fix_last": true,
+    "sha12": "4e87ca39aa2c",
+    "note": null,
+    "end_pose_source": "manifest end_pose_map"
+   },
+   {
+    "seed": 3,
+    "batch": "opus-real-01",
+    "episode": "ep03-a1",
+    "scenario": "S4",
+    "steps": 43,
+    "ended_by": "DONE",
+    "truth_sigma_xy_m_last": 0.0501,
+    "truth_is_a_fix_last": false,
+    "sha12": "df2a74db464d",
+    "note": null,
+    "end_pose_source": "manifest end_pose_map"
+   }
+  ],
+  "excluded": [
+   {
+    "episode": "ep02-a1",
+    "status": "done",
+    "reason": "did not end normally: {'code': 'guard_blocked', 'detail': 'ep02-a1: end pose (scan 1): TURN_LEFT_30 refused (batch guard: turn: the sweep circle is 0.19 m from the edge of the driving area, need 0.19 m)', 'time_utc': '2026-11-29T06:36:03Z', 'safety': True}",
+    "batch": "opus-real-01"
+   }
+  ],
+  "steps": 98
+ },
+ "runs": {
+  "procedure": "course-project/data/real-replay/opus-real-01/runs/procedure"
+ },
+ "run_parts": {
+  "procedure": [
+   {
+    "config": "37bc54d5892a",
+    "git_commit": null,
+    "runner_sha12": "c2ea1ba4d685",
+    "real_replay_sha12": "949f51252802",
+    "folder": "course-project/data/real-replay/opus-real-01/runs/procedure",
+    "seeds": [
+     1,
+     3
+    ]
+   }
+  ]
+ },
+ "truth_settings": {
+  "primary": "end circle (manifest end_fix.pose, episodes that ended by DONE)",
+  "batches_root": "course-project/data/m3t18/batches",
+  "recomputed": true,
+  "recompute_tool": "tools/recompute_truth.py",
+  "slip_sigma": 0.3,
+  "slip_north": 0.0,
+  "recompute_command": "python3 course-project/tools/recompute_truth.py BATCH_DIR --slip-sigma 0.3 --slip-north 0"
+ },
+ "truths": {
+  "1": {
+   "end_circle": {
+    "pose": {
+     "x_m": -0.5435477780807308,
+     "y_m": -0.6338299019764961,
+     "theta_deg": -15.183959729266633
+    },
+    "rms_m": 0.0314043554075559,
+    "n_tags": 8,
+    "sigma_xy_m": 0.027919605215758345,
+    "sigma_theta_deg": 0.8667152179823148,
+    "logged_truth_off_m": 0.08488108709865158,
+    "logged_truth_off_deg": -6.016629843693067
+   },
+   "end_circle_why": null,
+   "recomputed": {
+    "pose": {
+     "x_m": -0.4639175460708504,
+     "y_m": -0.6044279395971393,
+     "theta_deg": -21.201123955908713
+    },
+    "sigma_xy_m": 0.05,
+    "replay_halts": []
+   },
+   "recomputed_why": null,
+   "logged_tracker": {
+    "slip_sigma_per_m": 0.3,
+    "slip_north_per_m": 0.0
+   }
+  },
+  "3": {
+   "end_circle": {
+    "pose": {
+     "x_m": 0.1480546172711862,
+     "y_m": 0.5268294242557567,
+     "theta_deg": 63.57279709207967
+    },
+    "rms_m": 0.040590798394606255,
+    "n_tags": 7,
+    "sigma_xy_m": 0.04272888031615295,
+    "sigma_theta_deg": 1.0737787585096645,
+    "logged_truth_off_m": 0.07677455576899131,
+    "logged_truth_off_deg": -8.419063095252568
+   },
+   "end_circle_why": null,
+   "recomputed": {
+    "pose": {
+     "x_m": 0.17676311306751283,
+     "y_m": 0.5980477141836238,
+     "theta_deg": 55.15280518271709
+    },
+    "sigma_xy_m": 0.0501284346596368,
+    "replay_halts": []
+   },
+   "recomputed_why": null,
+   "logged_tracker": {
+    "slip_sigma_per_m": 0.3,
+    "slip_north_per_m": 0.0
+   }
+  }
+ },
+ "summary": {
+  "B0": {
+   "n": 2,
+   "n_incomplete": 0,
+   "n_flagged": 0,
+   "end_circle": {
+    "n": 2,
+    "median_m": 0.26438090286074595,
+    "q1_m": 0.2114009287606928,
+    "q3_m": 0.3173608769607991,
+    "min_m": 0.15842095466063963,
+    "max_m": 0.3703408510608523,
+    "mean_m": 0.26438090286074595,
+    "median_deg": 11.4944186814065
+   },
+   "last_step": {
+    "n": 2,
+    "median_m": 0.1980657734096406,
+    "q1_m": 0.1383903763445752,
+    "q3_m": 0.257741170474706,
+    "min_m": 0.07871497927950981,
+    "max_m": 0.31741656753977143,
+    "mean_m": 0.19806577340964063,
+    "median_deg": 4.276572211933683,
+    "median_truth_sigma_m": 0.05005
+   },
+   "recomputed": {
+    "n": 2,
+    "median_m": 0.1980769585189746,
+    "q1_m": 0.1383940899052585,
+    "q3_m": 0.25775982713269074,
+    "min_m": 0.07871122129154237,
+    "max_m": 0.3174426957464069,
+    "mean_m": 0.1980769585189746,
+    "median_deg": null
+   },
+   "median_vs_sim_truth_m": null
+  },
+  "B2": {
+   "n": 2,
+   "n_incomplete": 0,
+   "n_flagged": 0,
+   "end_circle": {
+    "n": 2,
+    "median_m": 0.16079268135824393,
+    "q1_m": 0.12599847594503416,
+    "q3_m": 0.19558688677145364,
+    "min_m": 0.09120427053182444,
+    "max_m": 0.2303810921846634,
+    "mean_m": 0.16079268135824393,
+    "median_deg": 8.64441868140652
+   },
+   "last_step": {
+    "n": 2,
+    "median_m": 0.10572474156209419,
+    "q1_m": 0.07862077575695642,
+    "q3_m": 0.13282870736723199,
+    "min_m": 0.05151680995181863,
+    "max_m": 0.15993267317236975,
+    "mean_m": 0.10572474156209419,
+    "median_deg": 2.0271617848934085,
+    "median_truth_sigma_m": 0.05005
+   },
+   "recomputed": {
+    "n": 2,
+    "median_m": 0.10573039786722377,
+    "q1_m": 0.07862435371309398,
+    "q3_m": 0.13283644202135356,
+    "min_m": 0.051518309558964186,
+    "max_m": 0.15994248617548334,
+    "mean_m": 0.10573039786722377,
+    "median_deg": null
+   },
+   "median_vs_sim_truth_m": null
+  },
+  "procedure": {
+   "n": 2,
+   "n_incomplete": 0,
+   "n_flagged": 0,
+   "end_circle": {
+    "n": 2,
+    "median_m": 0.25292560551124377,
+    "q1_m": 0.1720649380215341,
+    "q3_m": 0.3337862730009534,
+    "min_m": 0.09120427053182444,
+    "max_m": 0.4146469404906631,
+    "mean_m": 0.25292560551124377,
+    "median_deg": 8.64441868140652
+   },
+   "last_step": {
+    "n": 2,
+    "median_m": 0.19968285257998775,
+    "q1_m": 0.12559983126590318,
+    "q3_m": 0.2737658738940723,
+    "min_m": 0.05151680995181863,
+    "max_m": 0.34784889520815687,
+    "mean_m": 0.19968285257998775,
+    "median_deg": 2.0271617848934085,
+    "median_truth_sigma_m": 0.05005
+   },
+   "recomputed": {
+    "n": 2,
+    "median_m": 0.19969007487828586,
+    "q1_m": 0.125604192218625,
+    "q3_m": 0.2737759575379467,
+    "min_m": 0.051518309558964186,
+    "max_m": 0.3478618401976075,
+    "mean_m": 0.19969007487828586,
+    "median_deg": null
+   },
+   "median_vs_sim_truth_m": null
+  }
+ },
+ "run_stats": {
+  "procedure": {
+   "steps": 98,
+   "expected_steps": 98,
+   "valid": 98,
+   "fallbacks": 0,
+   "repaired": 0,
+   "errors": 0,
+   "move_calls": 0,
+   "cost_usd": 0.0,
+   "mean_s": 0.0009591836734693877,
+   "p95_s": 0.002
+  }
+ },
+ "errors": {
+  "B0": {
+   "1": {
+    "episode": "ep01-a1",
+    "batch": "opus-real-01",
+    "scenario": "S1",
+    "steps": 55,
+    "complete": true,
+    "final_m": 0.07871497927950981,
+    "final_deg": 5.0994104270402545,
+    "truth_sigma_xy_m": 0.05,
+    "truth_is_a_fix": true,
+    "estimate": {
+     "x_m": -0.3861026956122195,
+     "y_m": -0.6162729978623849,
+     "theta_deg": -26.29999999999997
+    },
+    "vs_end_circle_m": 0.15842095466063963,
+    "vs_end_circle_deg": 11.116040270733322,
+    "vs_recomputed_m": 0.07871122129154237
+   },
+   "3": {
+    "episode": "ep03-a1",
+    "batch": "opus-real-01",
+    "scenario": "S4",
+    "steps": 43,
+    "complete": true,
+    "final_m": 0.31741656753977143,
+    "final_deg": 3.4537339968271112,
+    "truth_sigma_xy_m": 0.0501,
+    "truth_is_a_fix": false,
+    "estimate": {
+     "x_m": 0.48073219467199163,
+     "y_m": 0.6895499683158339,
+     "theta_deg": 51.69999999999999
+    },
+    "vs_end_circle_m": 0.3703408510608523,
+    "vs_end_circle_deg": 11.87279709207968,
+    "vs_recomputed_m": 0.3174426957464069
+   }
+  },
+  "B2": {
+   "1": {
+    "episode": "ep01-a1",
+    "batch": "opus-real-01",
+    "scenario": "S1",
+    "steps": 55,
+    "complete": true,
+    "final_m": 0.05151680995181863,
+    "final_deg": 0.6005895729597057,
+    "truth_sigma_xy_m": 0.05,
+    "truth_is_a_fix": true,
+    "estimate": {
+     "x_m": -0.49,
+     "y_m": -0.56,
+     "theta_deg": -20.6
+    },
+    "vs_end_circle_m": 0.09120427053182444,
+    "vs_end_circle_deg": 5.416040270733362,
+    "vs_recomputed_m": 0.051518309558964186
+   },
+   "3": {
+    "episode": "ep03-a1",
+    "batch": "opus-real-01",
+    "scenario": "S4",
+    "steps": 43,
+    "complete": true,
+    "final_m": 0.15993267317236975,
+    "final_deg": 3.4537339968271112,
+    "truth_sigma_xy_m": 0.0501,
+    "truth_is_a_fix": false,
+    "estimate": {
+     "x_m": 0.3,
+     "y_m": 0.7,
+     "theta_deg": 51.7
+    },
+    "vs_end_circle_m": 0.2303810921846634,
+    "vs_end_circle_deg": 11.87279709207968,
+    "vs_recomputed_m": 0.15994248617548334
+   }
+  },
+  "procedure": {
+   "1": {
+    "episode": "ep01-a1",
+    "batch": "opus-real-01",
+    "scenario": "S1",
+    "steps": 55,
+    "complete": true,
+    "final_m": 0.05151680995181863,
+    "final_deg": 0.6005895729597057,
+    "truth_sigma_xy_m": 0.05,
+    "truth_is_a_fix": true,
+    "estimate": {
+     "x_m": -0.49,
+     "y_m": -0.56,
+     "theta_deg": -20.6
+    },
+    "vs_end_circle_m": 0.09120427053182444,
+    "vs_end_circle_deg": 5.416040270733362,
+    "vs_recomputed_m": 0.051518309558964186
+   },
+   "3": {
+    "episode": "ep03-a1",
+    "batch": "opus-real-01",
+    "scenario": "S4",
+    "steps": 43,
+    "complete": true,
+    "final_m": 0.34784889520815687,
+    "final_deg": 3.4537339968271112,
+    "truth_sigma_xy_m": 0.0501,
+    "truth_is_a_fix": false,
+    "estimate": {
+     "x_m": 0.46,
+     "y_m": 0.8,
+     "theta_deg": 51.7
+    },
+    "vs_end_circle_m": 0.4146469404906631,
+    "vs_end_circle_deg": 11.87279709207968,
+    "vs_recomputed_m": 0.3478618401976075
+   }
+  }
+ },
+ "created": "2026-11-29T01:17:00-0600"
+}

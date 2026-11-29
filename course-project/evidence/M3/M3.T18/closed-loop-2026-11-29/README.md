@@ -1,0 +1,235 @@
+# Closed-loop Claude Opus 5.5 episodes on the real car, 2026-11-29 (M3.T18; work list 3.5; report rows 6 and 7)
+
+Three exploration episodes on the car in which Claude Opus 5.5 chose every move. The validator and the batch
+runner's guard checked each move. Batch `opus-real-01`, config `ce1e244b17f2`, code `a4a8505`, 2026-11-28 23:58 to
+2026-11-29 01:04 CST. The run itself is in `course-project/CONTEXT.md`, entry 2026-11-28; the runner is described in
+[`../../M3.T12/batch-runner/README.md`](../../M3.T12/batch-runner/README.md).
+
+**This is descriptive only.** n = 3, nothing was pre-registered, and no test, interval or verdict is drawn. Every
+number below is computed by [`closed_loop_car.py`](closed_loop_car.py), which writes [`result.json`](result.json)
+and [`result.md`](result.md) and prints `result.md`. The one exception is the procedure replay, which is
+[`procedure-replay.md`](procedure-replay.md)/[`.json`](procedure-replay.json), written by `tools/real_replay.py analyze`.
+
+## The numbers
+
+| | ep01 | ep02 | ep03 |
+| --- | --- | --- | --- |
+| Start | S1 | S2 | S4 |
+| How it ended | **DONE** (step 55) | **`no_progress`** after two ASKs (step 46) | **DONE** (step 43) |
+| Steps / moves executed | 55 / 54 | 46 / 43 | 43 / 42 |
+| Refused `move` calls / emergency stops / fallbacks | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| ASK decisions | 0 | 2 (steps 44, 45) | 0 |
+| Steps on which the safety flags allowed no move | 0 | 3 (steps 43–45) | 0 |
+| **Final position error, end circle** (primary) | **9.1 cm** | **none**: no end circle (below) | **23.0 cm** |
+| Final position / heading error, tracked truth (secondary) | 5.2 cm / 0.6° | 8.0 cm / 1.2° | 16.0 cm / 3.5° |
+| B0 (dead reckoning on the same odometry): end circle / tracked | 15.8 / 7.9 cm | — / 24.5 cm | 37.0 / 31.7 cm |
+| End circle: tags, rms, stated sigma | 8, 3.1 cm, 2.8 cm | — | 7, 4.1 cm, 4.3 cm |
+| Tracked truth at the last step: sigma, steps since a fix; minus the end circle | 5.0 cm, 0 (a tag fix); 8.5 cm | 9.0 cm, 3; — | 5.0 cm, 2; 7.7 cm |
+| Decision latency per step: median (min–max) | 16.8 s (7.2–25.8) | 16.9 s (8.3–23.6) | 10.3 s (7.2–17.8) |
+| Step cycle, one sensing to the next: median (min–max) | 19.7 s (9.7–30.1) | 19.5 s (10.7–28.1) | 12.9 s (9.7–20.3) |
+| Cost | US$3.83 | US$3.03 | US$1.86 |
+| Final map: entries / confirmed / within 0.30 m of a surveyed tag of the same ID / phantoms (of 20 tags) | 10 / 10 / 10 / 0 | 10 / 7 / 10 / 0 | 2 / 2 / 2 / 0 |
+| Map RMSE over the correct entries | 8.3 cm | 11.1 cm | 19.0 cm |
+| Pose sources of the 55 / 46 / 43 reports | beacon fix 4, position fix 7, odometry 43, prior kept 1 | beacon fix 3, position fix 4, odometry 39 | position fix 1, odometry 41, prior kept 1 |
+| Detections seen / beyond the prompt's 2.0 m limit (all rejected by Opus) | 60 / 11 | 56 / 18 | 32 / 25 |
+
+**All three episodes:**
+- 2 of 3 ended with DONE;
+- 144 steps and 139 moves; no refused `move` call, no emergency stop, no fallback, no invalid report;
+- 2 ASKs;
+- US$8.72, equal to the batch's spend ledger. The 426 "moves sent" in the batch summary include the transits and
+  the full circles, which the batch runner drives without the model;
+- decision latency median 15.1 s (7.2–25.8; p95 22.3); step cycle median 17.9 s (9.7–30.1; p95 25.0).
+
+The truths, as in the B2 analysis:
+- **The end circle** is the primary truth. It is the full circle the batch turns where the episode ended (the
+  manifest's `end_fix.pose`, in the episode's map frame). It is used only when the episode ended by DONE, so that no
+  move ran after the last report.
+- **The tracked truth** at the last step is secondary and depends on the tracker. Recomputed offline by
+  `tools/recompute_truth.py` at the batch's slip sigma (0.3 per m), it equals the logged truth within 0.05 mm in
+  every episode, as it should.
+- **Headings.** The end circle's heading is not a reference: it comes from views placed by turns that slip. The
+  tracked heading sits 6.0° and 8.4° clockwise of it here (3–7° in the nine B2 circles). So headings are given only
+  against the tracked truth.
+
+## Same definitions as the real B2 analysis, and what does not carry over
+
+The same code paths as [`../../M3.T19/real-2026-11-25/`](../../M3.T19/real-2026-11-25/README.md):
+- `real_replay.episode_to_obslog` for the conversion;
+- `real_replay.independent_truths` (`end_circle_truth`, `recompute_with_tool`) for the truths;
+- `real_replay.final_errors` for the errors. Its "B2" column is the live driver's own estimate, so here it is Opus's
+  last `estimate_pose`. B0 is dead reckoning on the episode's own odometry.
+- The batch's own end-of-episode figure (`final_pose_error`: 0.05, 0.08 and 0.16 m) is checked to equal the error
+  against the tracked truth.
+
+The counts (moves, refused `move` calls, emergency stops, fallbacks), the map scores, the tool-call agreement and
+the procedure's decision agreement come from `metrics.closed_loop.summarize`. This is the simulated closed loop's
+summary (`evidence/M2/M2.T7/closed-loop/`), run under `configs/dv-real.json` as the batch ran.
+
+What does not carry over:
+- **No paired coded procedure on the car.** In the B2 set the arms replayed the same logs. Here Opus drove its own
+  paths, so there is no B2 estimate on the same steps.
+  - The free stand-in is the coded procedure **replayed** on Opus's observations and moves, with the real runs'
+    design values (3.0 m range limit): `tools/real_replay.py run --provider procedure`, then `analyze`
+    ([`procedure-replay.md`](procedure-replay.md)).
+  - It ended 9.1 cm (ep01) and **41.5 cm** (ep03) from the end circle, against Opus's 9.1 and 23.0 cm.
+  - ep02 is not converted by `convert_batch`, because it did not end normally.
+  - The analysis tool's "B2" column there is again the live driver, Opus.
+- **No association scores.** On the car the detections carry no true tag, so `summarize`'s association precision
+  and recall and "tags ever detected" are not defined. They are left out for the car's episodes.
+- **The map is scored in the episode's map frame.** That frame is anchored on the start circle, whose own error
+  enters the map RMSE. The scoring is C10.3: an entry counts if a surveyed tag of the same ID is within 0.30 m.
+- **Latency.** In the replays the per-step time was measured under shared load (three episodes at once). Here it is
+  one episode at a time, the time a step's model turns and tool calls took (`seconds`). The step cycle adds the
+  move, the settling and the sensing.
+
+## R1: each car episode against its rehearsal
+
+The rehearsals ran in the batch runner's simulated car with the same starts, agent, prompt, tools and arguments
+(rule R1):
+- `opus-real-01-dry` (config `a732d07f6ad2`) rehearsed all three starts;
+- `opus-real-01-dry-ep3` (`8beea7e19fae`) rehearsed S4 again from the pose where the car was put down before
+  episode 3.
+
+| Car episode | Rehearsal | Ended (car / rehearsal) | Steps | Final error vs end circle, cm | vs tracked truth, cm | Rehearsal vs the simulator's own pose, cm | B0 vs end circle, cm | Cost US$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ep01 S1 | dry ep01 | DONE / DONE | 55 / 54 | 9.1 / 2.7 | 5.2 / 2.5 | 2.8 | 15.8 / 0.8 | 3.83 / 3.71 |
+| ep02 S2 | dry ep02 | `no_progress` / DONE | 46 / 120 | — / 1.8 | 8.0 / 1.3 | 1.6 | — / 2.4 | 3.03 / 9.00 |
+| ep03 S4 | dry-ep3 ep01 (same start pose) | DONE / DONE | 43 / 42 | 23.0 / — (its end circle was blended with the tracked pose, so it is not a truth) | 16.0 / 1.8 | 2.0 | 37.0 / — | 1.86 / 1.71 |
+| ep03 S4 | dry ep03 | DONE / DONE | 43 / 43 | 23.0 / 2.0 | 16.0 / 1.9 | 1.9 | 37.0 / 1.6 | 1.86 / 1.80 |
+
+**Outcome and steps.**
+- S1 and S4 matched their rehearsals in outcome and to within one step.
+- S2 did not. On the car the episode ended at step 46, 0.37 m from the 295 cm wall (the tracked pose), with no move
+  allowed. The rehearsal ran 120 steps to DONE and ended 0.61 m from that wall.
+
+**Final error.**
+- On the car it was larger: 9.1 against 2.7 cm (S1) and 23.0 against 2.0 cm (S4) from the end circles.
+- In every rehearsal, dead reckoning ended within 2.3 cm of the simulator's own pose (tags over odometry 1.00 over each
+  episode). On the car it was 15.8 and 37.0 cm from the end circles, and tags over odometry was 1.14 (ep01) and 0.66
+  (ep03) over the episode.
+- The rehearsal's simulated car has no scale error and no carpet slip (batch README, "Dry run"). So it checks the
+  logic, the guard and the bookkeeping, not the accuracy the car reaches. This is the same gap as the B2 room
+  rehearsal's (report V-G).
+
+**The range limit.** It was the same on both sides: Opus rejected every detection beyond 2.0 m in the rehearsals
+too, 88 of 243 in all.
+
+## Context: the real B2 episodes from the same starts (2026-11-25; not paired)
+
+These ran on other paths, with the old right motor and the earlier firmware
+([`../../M3.T19/real-2026-11-25/result.json`](../../M3.T19/real-2026-11-25/result.json)). Live B2 against its end
+circle:
+
+| Start | B2 episodes |
+| --- | --- |
+| S1 | 83 steps, 3.6 cm; 56 steps, 1.3 cm; 56 steps, 8.6 cm |
+| S2 | 62 steps, 13.5 cm; 81 steps, no circle |
+| S4 | 132 steps, 23.2 cm; 80 steps, 7.2 cm |
+
+## What happened in each episode
+
+**ep01 (S1, filmed for the demo).**
+- The start pose was reached within 0.06 m and 11° (14-tag start circle).
+- Opus ran three scans (five forward moves between them), mapped 10 tags, all confirmed and all within 0.30 m of
+  their surveyed place, and declared DONE after two scans in a row added no beacon.
+- Its last report was a two-beacon position fix, and the tracked truth at that step was itself a tag fix. The two
+  invalid tool calls were `fix_pose` calls with no matched confirmed beacon, which the tool refuses.
+
+**ep02 (S2).**
+- After a leg on the 180° map heading, Opus began scan 3 with one left turn.
+- At steps 43–45 the batch's safety flags allowed no move at all: no forward or backward move, no turn, no scan. The
+  tracked pose was 0.37 m from the 295 cm wall, near the entrance corner.
+- Opus ended the leg without moving (step 43), then decided ASK twice. Its note at step 45 reads: "I picked the
+  30 deg sector again, but I cannot turn or back up, so I ended the leg without moving and am asking (stuck 3)".
+  This is the prompt's rule for a refused turn: back up if allowed, else end the leg with NONE and add one to
+  `stuck`, and ASK once `stuck` is already 1 or more (rule 7, "Refused turn", the same in both prompt variants).
+- Nobody answers an ASK in an unattended batch. After 3 steps without a move the harness ended the episode
+  (`no_progress`, harness/closed_loop.py).
+- Then the batch's end circle was refused by its own guard ("TURN_LEFT_30 refused: the sweep circle is 0.19 m from
+  the edge of the driving area, need 0.19 m") and the batch halted (`guard_blocked`, a safety halt). There was no
+  contact and no stall.
+- So **ep02 has no end-circle truth**. Its only truth is the tracked pose: sigma 9.0 cm, 3 steps after the last fix.
+- The coded procedure does not have that rule. On the two ASK steps, the frozen procedure's decision step
+  (`kinsim_lite.decide_step`), run on the same input, gives TURN_LEFT_30, a move the flags did not allow: its turn
+  toward a leg's heading does not check `turn_allowed`, since turns were always allowed in the simulator. At step 43
+  it reaches a branch it does not implement. These two are the only ones of the three episodes' 143 compared
+  decisions where the procedure would decide otherwise (`procedure_agreement`; step 43 is not compared).
+
+**ep03 (S4), a resume.**
+- After the halt Xiaohui chose to continue. He lifted the car to the floor-check spot, and one camera look located
+  it (session `20261129-003827-locate-before-ep3`: 4 tags, 2.25, 2.73, −88.5°).
+- S4 was rehearsed from that pose (`opus-real-01-dry-ep3`, DONE after 42 steps). The halt and the latch were
+  cleared under his name (`HALT.LATCH.cleared.jsonl`, 06:46:32 UTC).
+- The batch resumed with `--initial-pose 2.25,2.73,-88.5` (recorder `20261129-004646-batch-opus-real-01`). The
+  batch's own first circle (18 tags) put the car 0.07 m from the camera look, and the transit and the 10-tag start
+  circle reached S4 within 0.11 m and 6°.
+- In this corner, with the fewest tags, 25 of its 32 detections were beyond 2.0 m. Opus rejected all of them, so 11
+  of the 18 steps with detections had none it would use.
+- It made one position fix in 43 steps (41 odometry-only reports), mapped 2 tags, and declared DONE after two scans
+  with nothing new.
+- Its 23.0 cm is the largest error of the three. The coded procedure, replayed on the same observations with the
+  3.0 m limit, ended 41.5 cm from the circle. So on this one episode, using the far detections as the procedure does
+  would not have ended nearer the circle.
+
+## Deviations (stated in the report)
+
+1. **New right motor, scale by tags and gyro.** The right motor was replaced after the nine B2 episodes, so the Opus
+   episodes ran on a new right motor. Its encoder scale is 19,804 → 19,425 counts per m. It was measured from the
+   wall-tag ranges and the gyro, with the unchanged left wheel's tape value as the reference, not with tape
+   ([`../../M3.T6/floor-check-2026-11-28.md`](../../M3.T6/floor-check-2026-11-28.md), F4). The stand test with the new
+   motor passed ([`../../M3.T6/stand-test-2026-11-28.md`](../../M3.T6/stand-test-2026-11-28.md)).
+2. **Firmware.** All three Opus episodes ran on Pico firmware `buildK2s_b5ab4159` (static address; flashed on
+   2026-11-25 at 12:52, after the B2 episodes, which ran on `buildK2a_d485d7ab`).
+   - On 2026-11-28 it stayed up past 60 minutes (floor-check record).
+   - The recorder's session README prints `buildK2a_d485d7ab` in its firmware field. That field is
+     `record_session.sh`'s default (`BM_PICO_BUILD`), not read from the chip; the stand test of 2026-11-28 records
+     K2s, and the chip was not re-read.
+3. **The study prompt, not the room prompt.**
+   - The batches (real, both rehearsals and the smoke test) ran `prompts/robot_system_prompt_v3.3.txt`, whose rule 3
+     rejects detections beyond 2.0 m. `tools/car_batch.py` defaults `--prompt` to it, and the arguments gave none.
+   - The design values were the real runs' (`configs/dv-real.json`, 3.0 m) and `--max-range` was 3.0, so detections
+     from 2.0 to 3.0 m reached Opus.
+   - The simulated closed loop (report V-G) and the real-log replays used the room variant (3.0 m).
+   - The prompt is not written in the manifest, but it is part of the config hash. `prompt_of()` in the script
+     rebuilds `BatchRunner.config` from each manifest's parameters with each prompt's sha12. The study prompt
+     (`d0b75b25a86e`) reproduces all four configs (`ce1e244b17f2`, `a732d07f6ad2`, `8beea7e19fae`, `157eeeb8602f`);
+     the room prompt (`807e29927b2b`) reproduces none.
+   - Opus's notes say the same (ep03 step 38: "I rejected all four tags because each was 2.70-2.83 m away, past the
+     2.0 m limit").
+   - On the car it rejected all 54 of the 148 detections beyond 2.0 m, and in the rehearsals all 88 of 243.
+     Because the rehearsals had the same prompt, R1 holds.
+4. **ep02 has no end circle** (above).
+5. **ep03 was resumed after a guard halt, with the car moved by Xiaohui** (above). Its start pose came from the
+   batch's own circles, as for every episode. The first circle of the resumed run started from the camera look, not
+   from a taped pose.
+
+## What is not established, and what not to conclude
+
+- **n = 3, one model, one room, one night.** No comparison here is a test, and nothing orders Opus against the coded
+  procedure on the car. There is no paired procedure episode, and the replayed procedure saw Opus's moves.
+- **Not that the 2.0 m limit caused ep03's error.** Replayed with 3.0 m, the procedure ended farther off on that
+  episode. A run with the room prompt was not made.
+- **The end circle is not independent ground truth.** It shares the camera, the tags and the world file with Opus's
+  estimates, its ranges read 1.2–1.7 % short, and nothing checks it (as in the B2 analysis).
+- **ep02 says nothing about accuracy at the end** beyond the tracked truth. Its result is the ending: asked twice,
+  ended by the harness.
+
+## Files
+
+- `closed_loop_car.py`: the analysis (Python 3.10+, the repository's `beaconmind` package).
+  `python3 course-project/evidence/M3/M3.T18/closed-loop-2026-11-29/closed_loop_car.py --data <data root>`.
+  - The data root holds `batches/opus-real-01`, `batches/opus-real-01-dry` and `batches/opus-real-01-dry-ep3`. On
+    the Spark it is `course-project/data`, git-ignored.
+  - On the Mac it ran on `course-project/data/m3t18`: copies of those folders taken by `tar` over ssh, without the
+    phone video and the bags. All 73 JSON and JSONL files of the four Opus batch folders have the same sha256 as on
+    the Spark (checked 2026-11-29). `result.json` keeps each manifest's and seed log's sha12 under `inputs`.
+- `result.json`, `result.md`: its output.
+- `procedure-replay.json`, `procedure-replay.md`, `procedure-run.json`: the coded procedure replayed on ep01 and ep03.
+  - Commands: `real_replay.py convert --batch <data root>/batches/opus-real-01 --out
+    course-project/data/real-replay/opus-real-01/obslogs`, then `run --provider procedure ... --cap-usd 0.01`, then
+    `analyze ... --batches <data root>/batches`.
+  - The run rows stay in `course-project/data/real-replay/opus-real-01/` on the Mac (git-ignored).
+
+AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-29: wrote the analysis, ran it and the procedure replay on
+copies of the batch folders, and wrote this record.
