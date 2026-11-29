@@ -180,7 +180,7 @@ Layout: One Column
 > Found in the batches' records; none was a hypothesis.
 - The carpet: toward the doors the car covered 0.827 of the distance it counted, the other way 1.018
 - So dead reckoning ended 38.2 cm off (median), against 2.6 cm in the simulated room; tag fixes corrected most of it
-- A prompt rule the simulator never set off (zero a slipping move) fired 4 times in the replayed car logs
+- A prompt rule the simulator never set off (zero a slipping move) fired 4 times in the replayed car logs and 1 in closed loop
 - Closed loop, first batch: S2's rehearsal finished; on the car S2 ended near a wall where no move was allowed, and the agent asked for help
 ### Notes
 (55 s) What did the car show that the simulator did not? First the floor. Going toward the doors, the car covered
