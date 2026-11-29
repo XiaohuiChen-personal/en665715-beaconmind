@@ -3,9 +3,8 @@
 %
 % Class Project Report -- EN.665.715 Embodied Agentic AI for Robotic Control
 % Built from the instructor's "Class Project Template" (conference_101719.tex, IEEEtran).
-% STATUS (2026-11-29): the main simulated study and the real-log replay of every arm are reported; the closed-loop
-% Opus episodes on the car (two batches: opus-real-02 primary, opus-real-01 supplementary) are marked with \pending{...}
-% and listed in PENDING.md.
+% STATUS (2026-11-29): the main simulated study, the real-log replay of every arm and the closed-loop Opus episodes
+% on the car (opus-real-02 primary, opus-real-01 supplementary) are reported; no \pending{...} is left (PENDING.md).
 % Study numbers are \bmnum{<key>} from generated/numbers.tex, and the study tables and the room figure are
 % generated/*.tex; course-project/tools/report_assets.py writes them from the evidence files. Pilot numbers
 % come from pilot_macros.tex and tab_judge.tex (tools/pilot_analyze.py). Do not type a result by hand.
@@ -16,7 +15,7 @@
 % the sim-to-real subsection, the limits and the conclusion's real-car sentences) from the evidence named in them.
 % AI-assisted (Claude Opus 5.5 via Claude Code, 2026-11-29): RQ3, deviations 7, 8, 13 and 14, the coded procedure's
 % missing refused-turn clause, the motor and Pico findings and the limits, from evidence/M3/M3.T18/closed-loop-2026-11-29/
-% and evidence/M3/M3.T6/; V-G's closed loop on the car and the conclusion's are pending.
+% and evidence/M3/M3.T6/; deviations 15 and 16, V-G's closed loop on the car, the abstract's and the conclusion's.
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{algorithmic}
@@ -75,6 +74,10 @@ drove \bmnum{real.n} episodes in a carpeted room; replayed on their logs and sco
 of \bmnum{real.n-circle} of them, the median final-position error was \bmnum{real.b0.median}\,cm for dead reckoning,
 \bmnum{real.b2.median}\,cm for the coded procedure, \bmnum{real.opus.median}\,cm for Opus~5.5,
 \bmnum{real.qwen.median}\,cm for Qwen3.8 and \bmnum{real.gemma.median}\,cm for Gemma~4. The car's odometry drifted far more than the simulator's.
+When Opus~5.5 itself drove the car, \bmnum{closedloop.prompt30.done} of \bmnum{closedloop.prompt30.n}
+exploration episodes ended with DONE, \bmnum{closedloop.prompt30.s1.end-error-cm} and
+\bmnum{closedloop.prompt30.s2.end-error-cm}\,cm from the resection at their end, and the third was still exploring at the
+episode time limit.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -526,7 +529,8 @@ procedure as run on 2026-11-25, and on 2026-11-29 with Opus~5.5 choosing the mov
 \item Rehearse in simulation: the coded procedure in a simulator of the room (\bmnum{reh.n} episodes per
 configuration, \path{evidence/M3/M3.T12/rehearsal-b2.md}), and before every batch a dry run of the batch runner
 with the exact real arguments on a simulated car. The comparison with simulation is the aggregate one of
-Section~\ref{sec:real}, not one per batch, except for the first closed-loop batch, compared episode by episode.
+Section~\ref{sec:real}, not one per batch, except for the first closed-loop batch, compared episode by episode
+(the second was not rehearsed; Section~\ref{sec:realdev}, item~15).
 \item Check the car: a wheels-up stand test with the STOP check and a floor check of the encoder scale against the
 wall tags, recorded in a pass marker that the batch runner requires. Power the Pico first and the motor battery
 last; the motor driver's standby pull-down resistor was waived by the author.
@@ -613,7 +617,7 @@ synthetic notes and on Opus's notes, not on the local models'.
 \subsection{Deviations on the Real Car}\label{sec:realdev}
 The pre-registration left the real car out of its tests: the real logs were to be replayed through the same arms
 and reported descriptively as the sim-to-real gap, with tape as ground truth (\texttt{prereg.md}, Section~6); the
-plan (\S3.6) set the rest. What was done differs in fourteen ways, each recorded with its reason:
+plan (\S3.6) set the rest. What was done differs in sixteen ways, each recorded with its reason:
 \begin{enumerate}
 \item \emph{Ground truth by tag resection, not tape.} Unattended batches left nobody to tape the car's pose, so
 the author approved a full-turn resection against the surveyed tags at each episode's start and end. The tape
@@ -673,12 +677,21 @@ closed-loop episodes ran on another right motor than the B2 set. Its encoder sca
 \bmnum{motor.right.new} counts per meter) was measured from the wall tags' ranges and the gyro, with the unchanged
 left wheel's tape value as the reference, not with tape, by the author's choice
 (\path{evidence/M3/M3.T6/floor-check-2026-11-28.md}).
-\item \emph{The study prompt in the closed-loop car batches.} They ran the batch tool's default, the study prompt
-v3.3, whose rule~3 rejects detections beyond 2.0\,m, not its room variant, while their design values and detector
-range were the real runs' \bmnum{cl.range-m}\,m; Opus rejected every detection in between (\bmnum{closedloop.prompt20.band2-3-rejected}
-of \bmnum{closedloop.prompt20.detections} on the car), in the rehearsals too. The simulated closed loop and the real-log
-replay used the room variant. The manifest records the prompt only in its configuration hash, which the study
-prompt reproduces (\path{evidence/M3/M3.T18/closed-loop-2026-11-29/}).
+\item \emph{The study prompt in the first closed-loop batch.} It ran the batch tool's default, the study prompt
+v3.3, whose rule~3 rejects detections beyond 2.0\,m, not its room variant, while its design values and detector
+range were the real runs' \bmnum{cl.range-m}\,m; Opus rejected every detection in between
+(\bmnum{closedloop.prompt20.band2-3-rejected} of \bmnum{closedloop.prompt20.detections} on the car), in the rehearsals
+too. The author had the three episodes run again with the room variant, the prompt of the simulated closed loop and
+the real-log replay; that second batch is the primary set and the first a supplementary one. A manifest records the
+prompt only in its configuration hash, which the study prompt reproduces for the first batch and the room variant
+for the second (\path{evidence/M3/M3.T18/closed-loop-2026-11-29/}).
+\item \emph{No rehearsal for the second closed-loop batch.} Rule~R1 rehearses every real session; the author had the
+second batch run without one, to save cost and time, so its episodes have no simulated counterpart.
+\item \emph{An episode ended by the time limit.} The second batch's S4 episode reached the batch's 60-minute limit on
+an episode's wall-clock time (scans and transit included; set before the batches) after
+\bmnum{closedloop.prompt30.s4.steps} steps, still exploring. The limit halts the batch as a safety halt does, but
+neither the car nor the agent had failed. The episode has no end circle, so its error is against the tracked truth
+only.
 \end{enumerate}
 
 \section{Results and Evaluation}\label{sec:results}
@@ -990,10 +1003,49 @@ reckoning was at least as accurate: ATE
 \bmnum{cl.fable.b0-ate} and \bmnum{cl.b2.b0-ate}\,cm on the same paths. The 95th-percentile step time was
 \bmnum{cl.opus.p95}\,s (Opus) and \bmnum{cl.fable.p95}\,s (Fable), and the episodes cost
 US\$\bmnum{cl.opus.cost} and US\$\bmnum{cl.fable.cost}.
-\textbf{Closed loop on the car.} \pending{the closed-loop Opus~5.5 episodes on the car: the rerun with the room
-prompt (opus-real-02, primary, no rehearsal) and the first batch with the study prompt (opus-real-01, supplementary,
-with its rehearsal): missions completed, steps, moves refused, emergency stops, final-position error against the end
-circle, step latency and cost}
+\textbf{Closed loop on the car (RQ3, descriptive; not pre-registered).} On 2026-11-29 Opus~5.5 chose every move of
+exploration episodes on the car from S1, S2 and S4, with the validator and the batch runner's guard checking each move
+(\path{evidence/M3/M3.T18/closed-loop-2026-11-29/}). The primary set is the second batch, run with the room prompt of
+the replays; the first, run with the study prompt, is supplementary (deviations~13--16).
+\emph{Primary set} ($n=\bmnum{closedloop.prompt30.n}$): S1 and S2 ended with DONE after
+\bmnum{closedloop.prompt30.s1.steps} and \bmnum{closedloop.prompt30.s2.steps} steps; S4 was still exploring when the
+60-minute episode limit stopped it after \bmnum{closedloop.prompt30.s4.steps} steps. In \bmnum{closedloop.prompt30.steps} steps
+and \bmnum{closedloop.prompt30.moves} moves no move call was refused, no emergency stop was called, every report the
+model was asked for was valid and it asked the operator nothing; the one move not run was a turn the halt
+overtook. Opus's last estimate was \bmnum{closedloop.prompt30.s1.end-error-cm} and
+\bmnum{closedloop.prompt30.s2.end-error-cm}\,cm from the end circle (S1, S2), where dead reckoning on the same odometry
+was \bmnum{closedloop.prompt30.s1.b0-end-error-cm} and \bmnum{closedloop.prompt30.s2.b0-end-error-cm}\,cm off, and
+\bmnum{closedloop.prompt30.s1.tracked-error-cm}, \bmnum{closedloop.prompt30.s2.tracked-error-cm} and
+\bmnum{closedloop.prompt30.s4.tracked-error-cm}\,cm from the tracked truth, S4's only truth. Its maps held
+\bmnum{closedloop.prompt30.s1.tags}, \bmnum{closedloop.prompt30.s2.tags} and \bmnum{closedloop.prompt30.s4.tags} tags
+within 0.30\,m of a surveyed tag of their ID, with \bmnum{closedloop.prompt30.s4.phantoms} phantom entries on S4. Opus
+made the coded procedure's decision at \bmnum{closedloop.prompt30.decision-agree} of
+\bmnum{closedloop.prompt30.decision-compared} steps, its estimation calls matched the procedure's with F1
+\bmnum{closedloop.prompt30.f1.min}--\bmnum{closedloop.prompt30.f1.max}, and the procedure, replayed on the same
+observations, ended \bmnum{closedloop.prompt30.s1.proc-end-error-cm} and \bmnum{closedloop.prompt30.s2.proc-end-error-cm}\,cm
+from the circles. A step's model turns took a median \bmnum{closedloop.prompt30.lat.median}\,s
+(\bmnum{closedloop.prompt30.lat.min}--\bmnum{closedloop.prompt30.lat.max}\,s), a step with its move
+\bmnum{closedloop.prompt30.cycle.median}\,s, and the set cost US\$\bmnum{closedloop.prompt30.cost-usd}.
+\emph{Supplementary set} (study prompt, $n=\bmnum{closedloop.prompt20.n}$): S1 and S4 ended with DONE after
+\bmnum{closedloop.prompt20.s1.steps} and \bmnum{closedloop.prompt20.s4.steps} steps, \bmnum{closedloop.prompt20.s1.end-error-cm}
+and \bmnum{closedloop.prompt20.s4.end-error-cm}\,cm from the end circle (dead reckoning
+\bmnum{closedloop.prompt20.s1.b0-end-error-cm} and \bmnum{closedloop.prompt20.s4.b0-end-error-cm}\,cm). On S2, after
+\bmnum{closedloop.prompt20.s2.steps} steps, the car stood \bmnum{closedloop.prompt20.s2.wall-m}\,m from a wall where the
+guard's flags allowed no move; Opus followed the prompt's rule for a refused turn, which the coded procedure lacks,
+and asked the operator twice, and with nobody to answer the harness ended the episode; the guard then refused the
+end circle's first turn and halted the batch, so S2 has no end-circle truth. With the far tags rejected, Opus fixed
+its pose on \bmnum{closedloop.prompt20.s4.fixes} of S4's \bmnum{closedloop.prompt20.s4.steps} steps, yet the procedure
+replayed there with the \bmnum{cl.range-m}\,m limit ended \bmnum{closedloop.prompt20.s4.proc-end-error-cm}\,cm off. No move
+call was refused and no emergency stop called; the set cost US\$\bmnum{closedloop.prompt20.cost-usd}. Its S4 was a resume
+after the guard's halt: the author lifted the car to a new spot, one camera look located it, and the batch's own
+circles started the episode. \emph{R1, supplementary set only:} its rehearsals in the batch runner's simulated car
+(same starts, prompt, tools and arguments) all ended with DONE, after \bmnum{closedloop.prompt20.rehearsal.s1.steps},
+\bmnum{closedloop.prompt20.rehearsal.s2.steps} and \bmnum{closedloop.prompt20.rehearsal.s4.steps} steps
+(\bmnum{closedloop.prompt20.rehearsal.s4-resumed.steps} from the resumed pose) and within
+\bmnum{closedloop.prompt20.rehearsal.sim-max-cm}\,cm of the simulated pose. On the car S1 and S4 took as many steps, to
+within one, S2 ended early at a wall, and the final errors were several times larger; the simulated car has no scale
+error or slip, and dead reckoning ended within \bmnum{closedloop.prompt20.rehearsal.b0-max-cm}\,cm in every
+rehearsal.
 
 \subsection{Sim-to-Real: What the Car Showed}\label{sec:sim2real}
 These findings come from the batches' records (\path{evidence/M3/M3.T12/batch-runner/}); none was a hypothesis.
@@ -1023,7 +1075,7 @@ the cause (the three stalls and the rising stall-assist kicks came before it, an
 file), but that was not tested: rolling the firmware back and swapping the motor plugs were declined. The author
 reports the same failure on earlier motors (\texttt{b2-real-05/stalls.md}; \path{course-project/CONTEXT.md}, entry
 ``2026-11-24 and 2026-11-25''). Two of the stalls lay on the tape line and one away from it. The replacement motor
-started from rest on every move of its stand test and stalled on no move of the first closed-loop batch
+started from rest on every move of its stand test and stalled on no move of the two closed-loop batches
 (\path{evidence/M3/M3.T6/stand-test-2026-11-28.md}).
 
 \textbf{Pico dropouts (a trigger identified for three; the fault not explained).} Three times the Pico left the
@@ -1032,7 +1084,7 @@ accepted (at 04:31, 08:05 and 11:43 local time); it did not come back until powe
 dropout. Not explained: why it ignored most lease renewals, why it did not return after its own soft reboot, and two
 other losses (one before about 03:26 and one between 10:39 and 10:43). A longer lease set on the access point made
 the Pico fail to join and was removed; the static address of deviation~7 avoids the lease, and with it the Pico
-stayed up \bmnum{pico.k2s.uptime-min} minutes in a test on 2026-11-28 and the first closed-loop batch had no link halt.
+stayed up \bmnum{pico.k2s.uptime-min} minutes in a test on 2026-11-28 and neither closed-loop batch had a link halt.
 
 \textbf{A prompt rule met on the car (established).} The room prompt tells the model to zero a move whose odometry the
 car flags as slipping; the coded procedure has no such rule, and the simulator never set the flag. On the real logs it
@@ -1097,7 +1149,13 @@ the simulated study, ended a median \bmnum{real.gemma.median}\,cm from the truth
 \bmnum{rstat.gemma-b0.above} of the \bmnum{rstat.n} episodes, after claiming tag fixes it did not compute. The largest
 gap from the simulator was in the odometry: dead reckoning ended far farther off than in simulation, and on this
 carpet the car covered less than it counted in one direction of travel, which no simulator here modeled.
-\pending{what the closed-loop Opus episodes on the car showed}
+When Opus~5.5 drove the car itself, with the replays' room prompt, it completed \bmnum{closedloop.prompt30.done} of
+\bmnum{closedloop.prompt30.n} exploration episodes with no refused move or emergency stop, ending
+\bmnum{closedloop.prompt30.s1.end-error-cm} and \bmnum{closedloop.prompt30.s2.end-error-cm}\,cm from the end circle where
+dead reckoning was \bmnum{closedloop.prompt30.s1.b0-end-error-cm} and \bmnum{closedloop.prompt30.s2.b0-end-error-cm}\,cm
+off, and the third was still exploring at the episode time limit; it made the coded procedure's decision at every
+step. With the study prompt's shorter range limit, in a first batch, one episode ended when it asked for help beside
+a wall, as its prompt prescribes. Three episodes per set cannot rank the model against the procedure.
 
 \textbf{Lessons and future work.} Three lessons carry beyond this project. A prompt that spells out a procedure
 gets that procedure from a capable model, so the coded procedure is the baseline to beat, not dead reckoning alone.

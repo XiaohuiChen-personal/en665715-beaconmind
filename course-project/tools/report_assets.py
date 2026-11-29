@@ -952,7 +952,8 @@ def build_numbers(src):
         put(p + "n", T["episodes"], sn + "totals episodes")
         put(p + "done", T["done"], sn + "totals done (ended by DONE)")
         for k, f in (("steps", "steps"), ("moves", "moves"), ("refused", "refused_move_calls"),
-                     ("estops", "emergency_stops"), ("asks", "asks"), ("fallbacks", "fallbacks")):
+                     ("estops", "emergency_stops"), ("asks", "asks"), ("fallbacks", "fallbacks"),
+                     ("executor-refused", "executor_refused")):
             put(p + k, T[f], sn + "totals " + f)
         put(p + "cost-usd", "%.2f" % T["cost_usd"], sn + "totals cost_usd (= the batch's spend ledger)")
         for k, f in (("lat", "decision_latency_s"), ("cycle", "step_cycle_s")):
@@ -965,6 +966,13 @@ def build_numbers(src):
         put(p + "band2-3", rl["beyond_prompt_limit"], sn + "totals range_limit beyond_prompt_limit (2.0 to 3.0 m)")
         put(p + "band2-3-rejected", rl["beyond_and_rejected"], sn + "totals range_limit beyond_and_rejected")
         put(p + "band2-3-used", rl["beyond_and_used"], sn + "totals range_limit beyond_and_used (matched or new)")
+        pa = [e["summary"]["procedure_agreement"] for e in S["episodes"]]
+        put(p + "decision-agree", sum(round(x["decision"] * x["steps_compared"]) for x in pa),
+            sn + "episodes summary procedure_agreement: steps whose decision is the coded procedure's on the same input")
+        put(p + "decision-compared", sum(x["steps_compared"] for x in pa), sn + "episodes summary procedure_agreement steps_compared")
+        f1 = [e["tools"]["f1"] for e in S["episodes"]]
+        put(p + "f1.min", "%.2f" % min(f1), sn + "episodes tools f1 (estimation tools against the procedure's calls), lowest")
+        put(p + "f1.max", "%.2f" % max(f1), sn + "episodes tools f1, highest")
         proc = src["car_cl_proc"].get(sname)
         pnote2 = "evidence/M3/M3.T18/closed-loop-2026-11-29/procedure-replay-%s.json" % sname
         starts = [e["scenario"] for e in S["episodes"]]
@@ -974,8 +982,12 @@ def build_numbers(src):
             q, en = p + e["scenario"].lower() + ".", sn + "episodes " + e["episode"] + " "
             f, b0 = e["final_error"], e["b0_final_error"]
             asked = e["ended_by"] == "error" and e["detail"].startswith("no_progress") and "last decision ASK" in e["detail"]
-            put(q + "outcome", "DONE" if e["ended_by"] == "DONE" else "asked for help" if asked else e["ended_by"],
-                en + "ended_by, detail")
+            capped = e["ended_by"] == "latch" and e["halt_after"] == "episode_wall_clock"
+            if not (e["ended_by"] == "DONE" or asked or capped):
+                raise SystemExit("report_assets: %s %s ended by %s; give it an outcome text" % (sname, e["episode"], e["ended_by"]))
+            put(q + "outcome", "DONE" if e["ended_by"] == "DONE" else "asked for help" if asked else
+                "halted at the %d-minute episode cap" % round(b["episode_wall_s"] / 60), en + "ended_by, detail, halt")
+            put(q + "executor-refused", e["executor_refused"], en + "executor_refused (a move refused when a halt arrived)")
             put(q + "steps", e["summary"]["steps"], en + "summary steps")
             put(q + "moves", e["summary"]["moves_executed"], en + "summary moves_executed")
             put(q + "refused", e["summary"]["refused_move_calls"], en + "summary refused_move_calls")
@@ -1038,6 +1050,28 @@ def build_numbers(src):
         put(p + "rehearsal.detections", rr_["detections"], sn + "rehearsal_totals range_limit detections")
         put(p + "rehearsal.band2-3", rr_["beyond_prompt_limit"], sn + "rehearsal_totals range_limit beyond_prompt_limit")
         put(p + "rehearsal.band2-3-rejected", rr_["beyond_and_rejected"], sn + "rehearsal_totals range_limit beyond_and_rejected")
+    # what V-G and VI say of the two sets (rewrite the text if a guard fires)
+    for sname, S in C["sets"].items():
+        T = S["totals"]
+        # (a row the latch ended before the request counts as a step error and an invalid report in summarize, but no
+        # model was asked: halted_without_request)
+        if T["refused_move_calls"] or T["emergency_stops"] or T["fallbacks"] \
+                or any(e["summary"]["step_errors"] != e["summary"]["halted_without_request"] for e in S["episodes"]) \
+                or any(round(e["summary"]["valid_rate"] * e["summary"]["steps"]) + e["summary"]["halted_without_request"]
+                       != e["summary"]["steps"] for e in S["episodes"]):
+            raise SystemExit("report_assets: set %s refused a move call, stopped, fell back or had an invalid report" % sname)
+    S30 = C["sets"]["prompt30"]
+    if [(e["scenario"], e["ended_by"]) for e in S30["episodes"]] != [("S1", "DONE"), ("S2", "DONE"), ("S4", "latch")] \
+            or S30["totals"]["asks"] or S30["totals"]["executor_refused"] != 1 or S30["rehearsal_episodes"] \
+            or out["closedloop.prompt30.decision-agree"][0] != out["closedloop.prompt30.decision-compared"][0]:
+        raise SystemExit("report_assets: the prompt30 set is not S1, S2 DONE and S4 at the cap, with the procedure's "
+                         "decisions, no ASK and no rehearsal; rewrite V-G")
+    S20 = C["sets"]["prompt20"]
+    if [(e["scenario"], e["ended_by"]) for e in S20["episodes"]] != [("S1", "DONE"), ("S2", "error"), ("S4", "DONE")] \
+            or S20["episodes"][1]["final_error"]["vs_end_circle_m"] is not None:
+        raise SystemExit("report_assets: the prompt20 set is not S1 DONE, S2 no_progress without a circle, S4 DONE")
+    if S20["episodes"][2]["final_error"]["vs_end_circle_m"] >= C_proc_s4(src):
+        raise SystemExit("report_assets: the replayed procedure no longer ends farther from prompt20 S4's circle; rewrite")
     # what deviation 14 says of the prompt20 set: every detection from 2.0 to 3.0 m rejected, on the car and in rehearsal
     S20 = C["sets"]["prompt20"]
     if S20["totals"]["range_limit"]["beyond_and_used"] or S20["rehearsal_totals"]["range_limit"]["beyond_and_used"]:
@@ -1060,6 +1094,13 @@ def build_numbers(src):
     up = int(grab(src["floor2"], r"`uptime_ms` ([\d,]+)", "the Pico's uptime").replace(",", ""))
     put("pico.k2s.uptime-min", "%d" % (up // 60000), f2note + " uptime_ms on buildK2s_b5ab4159, whole minutes")
     return out
+
+
+def C_proc_s4(src):
+    """The coded procedure's end-circle error on prompt20's S4 episode, replayed on Opus's observations (m)."""
+    S = src["car_cl"]["sets"]["prompt20"]
+    seed = str(next(e["seed"] for e in S["episodes"] if e["scenario"] == "S4"))
+    return src["car_cl_proc"]["prompt20"]["errors"]["procedure"][seed]["vs_end_circle_m"]
 
 
 # ---------------------------------------------------------------- tables

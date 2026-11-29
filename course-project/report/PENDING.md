@@ -1,36 +1,34 @@
 # Placeholders in the report (2026-11-18; updated 2026-11-29)
 
 Every `\pending{...}` in `Chen-Project-Report.tex` prints in red as **[PENDING: ...]**. List them with
-`python3 course-project/tools/report_assets.py --pending` (2 today, one per row below). To fill one: add the numbers to
-`tools/report_assets.py` from the evidence file (so they stay generated), replace the `\pending{}` with prose that
-uses `\bmnum{...}`, rebuild, and delete the row here. Xiaohui found no page limit on Canvas (2026-11-24). The report
-is 17 pages with the two placeholders; the draft fill for opus-real-01 alone made it 18. Keep it tight anyway: every
-page is read by a grader.
+`python3 course-project/tools/report_assets.py --pending` (**0 today**: the table below has no row). To fill one: add the
+numbers to `tools/report_assets.py` from the evidence file (so they stay generated), replace the `\pending{}` with prose
+that uses `\bmnum{...}`, rebuild, and delete the row here. Xiaohui found no page limit on Canvas (2026-11-24). The
+report is 18 pages since the closed loop on the car was filled (17 before). Keep it tight anyway: every page is read by
+a grader.
 
 | # | Where | What goes there | Evidence that will supply it | Work-list item |
 | --- | --- | --- | --- | --- |
-| 6 | V-G, "Closed loop on the car" | The closed-loop Opus 5.5 episodes on the car: missions completed, steps, moves refused, emergency stops, ASKs, final-position error against the end circle (S2 of opus-real-01 has none), step latency, cost. **Primary set prompt30** = `opus-real-02`, the rerun with the room prompt, running since 01:26 CST 2026-11-29, with **no R1 rehearsal**: the author's decision, to be stated as a deviation from R1. **Supplementary set prompt20** = `opus-real-01`, which ran the study prompt (deviation 14), with its rehearsal comparison and the dropped-detection count. | `evidence/M3/M3.T18/closed-loop-2026-11-29/result.json` (one set per batch) and `procedure-replay-<set>.json`; keys `closedloop.<set>.*` | 3.5 |
-| 7 | VI, end | What the closed-loop car episodes showed; also the abstract's last sentence and contribution 4's count | row 6 | — |
 
-**The closed-loop fill is on hold (the lead, 2026-11-29).**
-- The first fill (`a529248`) described opus-real-01 alone. It went back behind the two markers the same night, once
-  the rerun was decided.
-- Its draft for the prompt20 set (abstract sentence, V-G paragraph, conclusion) is in git at `a529248`, with the
-  keys since renamed from `closed-loop.ep1.*` to `closedloop.prompt20.s1.*` (ep2 → s2, ep3 → s4).
-- To fill:
-  1. Copy opus-real-02 to the data root.
-  2. Run `closed_loop_car.py` (both sets; it writes a side-by-side table).
-  3. Run the procedure replay for prompt30 (README "Files").
-  4. Rebuild the assets and write rows 6 and 7 for prompt30 first, prompt20 as the supplementary set.
-  5. Update deviation 14 (the rerun), IV-D ("except for the first closed-loop batch") and the sim-to-real motor and
-     Pico sentences ("the first closed-loop batch"), and add the R1 deviation for opus-real-02.
-
-Kept from the first fill, because it holds for either set:
-- deviations 7 (the firmware's 61-minute run), 8, 13 (the new right motor, its scale by wall tags and gyro, not tape)
-  and 14 (opus-real-01 ran the study prompt, found from the batch's config hash);
-- Section III's and Table III's two clauses the coded procedure lacks (rule 2's slip zeroing, rule 7's refused turn);
-- RQ3's tense and IV-D's procedure;
-- the sim-to-real motor and Pico paragraphs, limitations (1) and (3), the disclosure and the conclusion's "Next".
+**Filled on 2026-11-29 and removed from the table: rows 6 (V-G, "Closed loop on the car") and 7 (VI, end).**
+- Source: `evidence/M3/M3.T18/closed-loop-2026-11-29/result.json` and `procedure-replay-<set>.json`, keys
+  `closedloop.<set>.*`.
+- Two sets:
+  - **prompt30** (`opus-real-02`, the room prompt, not rehearsed) is the primary set;
+  - **prompt20** (`opus-real-01`, the study prompt's 2.0 m rule by a launch error, with its rehearsals) is
+    supplementary.
+- With them, these changed:
+  - the abstract's last sentence;
+  - contribution 4;
+  - RQ3's tense and IV-D's procedure (only the first batch was rehearsed);
+  - the deviations: 7 (the firmware's 61-minute run, the closed loop on it), 8 (the motor replaced), 13 (the new right
+    motor, its scale from wall tags and gyro, not tape), 14 (the study prompt in the first batch and the rerun), 15 (no
+    rehearsal for the rerun) and 16 (the rerun's S4 ended by the 60-minute episode limit, so it has no end circle);
+  - Section III's and Table III's two clauses the coded procedure lacks (rule 2's slip zeroing, rule 7's refused turn);
+  - the sim-to-real motor and Pico paragraphs;
+  - limitations (1) and (3), the disclosure and the conclusion's "Next".
+- The first fill (`a529248`) described opus-real-01 alone. It was held behind the markers until the rerun was in
+  (`6c6d6a9`).
 
 The three items of the old "also to update when the car's closed loop has run" list are done:
 - Table II's footnote now says the closed-loop validator checked every move in simulation and on the car.
@@ -59,7 +57,7 @@ arm's result "in each simulated rehearsal" and the difference (the sim-to-real g
 - Do not fill it with anything else.
 
 **Decisions for Xiaohui (from the report review, 2026-11-25; not marked in the PDF):**
-- **Length (review finding 27).** The report is 17 pages (18 with the closed loop filled) against the first-draft guide of 6–8
+- **Length (review finding 27).** The report is 18 pages against the first-draft guide of 6–8
   (`evidence/M5/requirements.md`); no page limit was found on Canvas. Nothing was cut. The cheapest cuts, if wanted:
   - the note rubric's level anchors in IV-C (keep the criteria and weights, point to the rubric file);
   - the list of the pre-registration's 22 deviations in IV-E (replace it by a pointer to `prereg.md` §8);
@@ -81,4 +79,4 @@ Done on 2026-11-25 from the old "also to update" list:
 
 AI-assisted: Claude Fable 5.2 via Claude Code, 2026-11-18: wrote this list with the report rewrite.
 AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-25: updated it after filling the real-car parts and the first review;
-2026-11-27: after filling Gemma 4; 2026-11-29: rows 6 and 7 filled, then held for the rerun.
+2026-11-27: after filling Gemma 4; 2026-11-29: rows 6 and 7 filled with both closed-loop sets.
