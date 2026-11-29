@@ -7,7 +7,7 @@ reasoning: the logs do not hold it (evidence/M2/M2.T7/closed-loop/README.md); th
 one-sentence `note` field, which the model writes for the operator.
 
 AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote these panels; 2026-11-29: camera_view (a camera
-frame filling its box, for the side-by-side car part) and the narrow step panel.
+frame filling its box, for the side-by-side car part), its privacy masks, and the narrow step panel.
 """
 import math
 
@@ -384,10 +384,34 @@ def camera_tile(size, jpeg_path, detections=(), camera=None, caption=None):
     return img
 
 
-def camera_view(size, jpeg_path, detections=(), camera=None, label=None, sub=None):
+def privacy_blur(img, box, block=28, radius=14):
+    """Pixelate box = (x0, y0, x1, y1) of img in place (blocks of `block` px), then blur it: clothing becomes
+    unreadable, the rest of the frame is untouched."""
+    x0, y0, x1, y1 = (int(round(v)) for v in box)
+    x0, y0, x1, y1 = max(0, x0), max(0, y0), min(img.width, x1), min(img.height, y1)
+    if x1 <= x0 or y1 <= y0:
+        return img
+    from PIL import ImageFilter
+    region = img.crop((x0, y0, x1, y1))
+    w, h = region.size
+    small = region.resize((max(1, w // block), max(1, h // block)), Image.BILINEAR)
+    region = small.resize((w, h), Image.NEAREST).filter(ImageFilter.GaussianBlur(radius))
+    img.paste(region, (x0, y0))
+    return img
+
+
+def _overlaps(poly, box, margin=4):
+    xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+    return not (max(xs) < box[0] - margin or min(xs) > box[2] + margin or max(ys) < box[1] - margin
+                or min(ys) > box[3] + margin)
+
+
+def camera_view(size, jpeg_path, detections=(), camera=None, label=None, sub=None, masks=()):
     """A camera frame filling `size` (cropped to its aspect ratio, never stretched), each detection outlined (the tag
     square projected from its base_link position with camera_model, when `camera` is given; else a line at its bearing)
-    and labelled with its ID and range; `label` top left, `sub` bottom left, both on black."""
+    and labelled with its ID and range; `label` top left, `sub` bottom left, both on black. masks: boxes (x0, y0, x1, y1)
+    in the source frame's pixels blurred for privacy (privacy_blur) before anything is drawn; a mask that would cover
+    a detection the agent used is refused (ValueError)."""
     W, H = size
     img, dr = D.canvas(size, (16, 18, 22))
     src = None
@@ -401,6 +425,12 @@ def camera_view(size, jpeg_path, detections=(), camera=None, label=None, sub=Non
         msg = "no camera frame"
         dr.text(((W - D.text_w(dr, msg, f)) / 2, H / 2 - 14), msg, font=f, fill=(200, 200, 200))
     else:
+        for box in masks or ():
+            for d in detections:
+                poly = _tag_outline(camera, d) if camera is not None and d.get("base_xyz_m") else None
+                if poly and _overlaps(poly, box):
+                    raise ValueError("a privacy mask %r would cover tag ID %s, which the agent used" % (box, d.get("id")))
+            privacy_blur(src, box)
         sw, sh = src.size
         s = max(W / sw, H / sh)
         nw, nh = int(round(sw * s)), int(round(sh * s))

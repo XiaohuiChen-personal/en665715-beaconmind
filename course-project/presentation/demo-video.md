@@ -90,6 +90,11 @@ comparison card's final pose errors are the report's (`final_error`: evidence/M3
 used only when its hash of the episode's seed log matches): the real run against the end circle, the rehearsal
 against the simulator's true pose.
 
+Privacy (Xiaohui's decision, 2026-11-29): the camera frames in which he appears (the looks of steps 1, 2, 24, 25, 44
+and 45) are blurred while rendering, from `privacy_masks` in the config (one entry per frame, a box and the reason
+"privacy: person in frame"); the source frames are never changed, a mask over a tag the agent used is refused, and the
+frame's caption says "a person blurred for privacy".
+
 The phone clip (HEVC 3840 x 2160, rotation -90, 120 fps, 24 min) is first turned into a proxy on the Spark: decoded
 upright, 1080 x 1920, 25 fps, H.264, no sound, the same timeline (`ffmpeg -i IMG.MOV -map 0:v:0 -an -vf
 fps=25,scale=1080:1920 ...`, at `nice 19`). The clock readings are taken on the original 120 fps frames: for each

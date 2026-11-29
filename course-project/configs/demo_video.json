@@ -142,6 +142,309 @@
     0.771
    ],
    "$phone_crop": "a 1.75x crop (9:16, fills the panel): the car's dark pixels, found in a proxy frame every 2 s over the whole part (clip 123.5-1216 s), stay at least 0.093 of the frame width inside it (100 px of 1080); the frames where that detection failed (the phone's zoom and pan around 454-500 s and 812-872 s) were checked by eye; at 2x the margin falls to 61 px",
+   "privacy_masks": [
+    {
+     "file": "000182_1795932007750521647.jpg",
+     "box": [
+      0,
+      0,
+      130,
+      500
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000183_1795932007992221364.jpg",
+     "box": [
+      0,
+      0,
+      130,
+      500
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000184_1795932008163135364.jpg",
+     "box": [
+      0,
+      0,
+      130,
+      500
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000185_1795932008298521315.jpg",
+     "box": [
+      0,
+      0,
+      130,
+      500
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000186_1795932008475761196.jpg",
+     "box": [
+      0,
+      0,
+      130,
+      500
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000188_1795932018787401025.jpg",
+     "box": [
+      320,
+      0,
+      830,
+      495
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000189_1795932019015143103.jpg",
+     "box": [
+      320,
+      0,
+      830,
+      495
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000190_1795932019265192605.jpg",
+     "box": [
+      320,
+      0,
+      830,
+      495
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000191_1795932019506789407.jpg",
+     "box": [
+      320,
+      0,
+      830,
+      495
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000192_1795932019683537189.jpg",
+     "box": [
+      320,
+      0,
+      830,
+      495
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000320_1795932448464644660.jpg",
+     "box": [
+      0,
+      0,
+      230,
+      500
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000321_1795932448636965015.jpg",
+     "box": [
+      0,
+      0,
+      230,
+      500
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000322_1795932448883185967.jpg",
+     "box": [
+      0,
+      0,
+      230,
+      500
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000323_1795932449064955453.jpg",
+     "box": [
+      0,
+      0,
+      230,
+      500
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000324_1795932449315014873.jpg",
+     "box": [
+      0,
+      0,
+      230,
+      500
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000326_1795932465994607019.jpg",
+     "box": [
+      600,
+      0,
+      910,
+      480
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000327_1795932466278180043.jpg",
+     "box": [
+      600,
+      0,
+      910,
+      480
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000328_1795932466469263955.jpg",
+     "box": [
+      600,
+      0,
+      910,
+      480
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000329_1795932466708635440.jpg",
+     "box": [
+      600,
+      0,
+      910,
+      480
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000330_1795932466890641277.jpg",
+     "box": [
+      600,
+      0,
+      910,
+      480
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000440_1795932872488334020.jpg",
+     "box": [
+      40,
+      0,
+      410,
+      500
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000441_1795932872721543794.jpg",
+     "box": [
+      40,
+      0,
+      410,
+      500
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000442_1795932872979259385.jpg",
+     "box": [
+      40,
+      0,
+      410,
+      500
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000443_1795932873220736256.jpg",
+     "box": [
+      40,
+      0,
+      410,
+      500
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000444_1795932873454193838.jpg",
+     "box": [
+      40,
+      0,
+      410,
+      500
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000446_1795932890736137552.jpg",
+     "box": [
+      710,
+      0,
+      1010,
+      480
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000447_1795932891141499021.jpg",
+     "box": [
+      710,
+      0,
+      1010,
+      480
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000448_1795932891338162502.jpg",
+     "box": [
+      710,
+      0,
+      1010,
+      480
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000449_1795932891570124866.jpg",
+     "box": [
+      710,
+      0,
+      1010,
+      480
+     ],
+     "reason": "privacy: person in frame"
+    },
+    {
+     "file": "000450_1795932891820933793.jpg",
+     "box": [
+      710,
+      0,
+      1010,
+      480
+     ],
+     "reason": "privacy: person in frame"
+    }
+   ],
+   "$privacy_masks": "Xiaohui's decision (relayed by the lead, 2026-11-29): blur the camera frames where he appears (the looks of steps 1, 2, 24, 25, 44 and 45, all five frames each); boxes in the 1024 x 768 frame's pixels, drawn around the person with a margin, none over a tag the agent used (those steps reported no detection)",
    "label": "Claude Opus 5.5 drives the real car",
    "provenance": "REAL CAR · {{car.date}} · study prompt {{car.prompt-version}}, tags accepted to {{car.prompt-range-m}} m · phone and camera on the Spark's clock (clock filmed at the clip's start and end) · camera read only when the agent looks · wheels from the move logs"
   },

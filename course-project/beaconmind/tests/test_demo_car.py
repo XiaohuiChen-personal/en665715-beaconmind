@@ -120,3 +120,40 @@ def test_decode_command_crops_and_never_decodes_sound():
     assert "crop=iw*0.8:ih*1.0:iw*0.1:ih*0.0," in vf and vf.index("crop") < vf.index("scale")
     assert "-an" in dec
     assert "crop" not in F.decode_cmd("ffmpeg", "clip.mp4", 10.0, 2.0, 1.0, 25, (540, 960), 50)[8]
+
+
+def test_privacy_masks_blur_only_their_box_and_never_a_used_tag(tmp_path):
+    from PIL import Image, ImageDraw
+    from beaconmind.demo import panels as P
+    jpg = tmp_path / "f.jpg"
+    img = Image.new("RGB", (1024, 768), (200, 200, 200))
+    dr = ImageDraw.Draw(img)
+    for x in range(0, 1024, 8):                               # fine stripes: detail a blur must remove
+        dr.line([(x, 0), (x, 767)], fill=(0, 0, 0), width=3)
+    img.save(jpg, quality=95)
+    view = P.camera_view((1024, 768), str(jpg), masks=[(0, 0, 400, 768)])
+    left = [view.getpixel((x, 300))[0] for x in range(100, 300)]
+    right = [view.getpixel((x, 300))[0] for x in range(600, 800)]
+    assert max(left) - min(left) < 40 < max(right) - min(right)   # stripes gone inside the box, kept outside
+
+    class Cam:                                                 # projects every tag onto a fixed square
+        fx = 500.0
+
+    import beaconmind.demo.panels as panels
+    real = panels._tag_outline
+    panels._tag_outline = lambda camera, d: [(100, 100), (150, 100), (150, 150), (100, 150)]
+    try:
+        det = [{"id": 5, "range_m": 1.0, "base_xyz_m": [1.0, 0.0, 0.2]}]
+        with pytest.raises(ValueError):
+            P.camera_view((1024, 768), str(jpg), det, Cam(), masks=[(0, 0, 400, 768)])
+        P.camera_view((1024, 768), str(jpg), det, Cam(), masks=[(500, 0, 900, 768)])   # away from the tag: fine
+    finally:
+        panels._tag_outline = real
+
+
+def test_privacy_mask_entries_need_a_reason_and_a_known_frame():
+    ok = [{"file": "a.jpg", "box": [0, 0, 10, 10], "reason": "privacy: person in frame"}]
+    assert CP.privacy_masks(ok, ["a.jpg"]) == {"a.jpg": [[0.0, 0.0, 10.0, 10.0]]}
+    for bad in ([dict(ok[0], reason="")], [dict(ok[0], file="b.jpg")], [dict(ok[0], box=[5, 0, 1, 10])]):
+        with pytest.raises(ValueError):
+            CP.privacy_masks(bad, ["a.jpg"])

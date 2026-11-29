@@ -15,6 +15,8 @@ Inputs (configs/demo_video.json car.inputs, every path relative to course-projec
     clock_readings     ["<seconds into the clip>=<epoch the clock shows>", ...]: one fixes the offset, two or more
                        (one near the start, one near the end) also the rate (timeline.clock_sync)
     phone_crop         [x0, y0, x1, y1], fractions of the phone frame shown (default the whole frame)
+    privacy_masks      [{file, box: [x0, y0, x1, y1] in the camera frame's pixels, reason}]: regions blurred while
+                       rendering (a person in the room); the source frames are never changed
     world              the surveyed world file (the room drawn in the episode's map frame)
     detail_step        one step shown slowly (each tool call appears when the model made it), detail_speed,
                        detail_hold_s a pause on its report
@@ -37,7 +39,8 @@ films a fake session clock and carries its own epoch in a bit stripe; the render
 stripe is compared with the time each frame should show.
 
 AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote this part and its pipeline test; 2026-11-29: the
-side-by-side layout, batch episodes, wheel-motion windows, the captions, the slowed step and the phone crop.
+side-by-side layout, batch episodes, wheel-motion windows, the captions, the slowed step, the phone crop and the
+privacy masks of the camera frames.
 """
 import json
 import math
@@ -125,6 +128,23 @@ def detector_frames(backend_steps, session_dir):
     return sorted(out)
 
 
+def privacy_masks(entries, known_files=None):
+    """{jpeg file name: [box, ...]} from the config's privacy_masks: [{"file", "box": [x0, y0, x1, y1] in the frame's
+    pixels, "reason"}]. Every entry needs a reason; a file the part never shows is refused (a typo would leave the person
+    unblurred). The source frames are never changed: the blur is applied while rendering (panels.camera_view)."""
+    out = {}
+    for e in entries or []:
+        if not str(e.get("reason") or "").strip():
+            raise ValueError("privacy mask for %s has no reason" % e.get("file"))
+        box = [float(v) for v in e["box"]]
+        if len(box) != 4 or box[2] <= box[0] or box[3] <= box[1]:
+            raise ValueError("privacy mask for %s: bad box %r" % (e.get("file"), e["box"]))
+        if known_files is not None and e["file"] not in known_files:
+            raise ValueError("privacy mask for %s: no such detector frame in this episode" % e["file"])
+        out.setdefault(e["file"], []).append(box)
+    return out
+
+
 class CarPart:
     def __init__(self, root, cfg, inputs, nums, card_specs, fps=25):
         self.root, self.cfg, self.inp, self.nums, self.specs, self.fps = root, cfg, inputs, nums, card_specs, fps
@@ -153,6 +173,7 @@ class CarPart:
         self.det_frames = detector_frames(self.backend, session) or [(t, p, None, 0, 0) for t, p in self.frames]
         self.det_t = [f[0] for f in self.det_frames]
         self.dets = frame_detections(self.backend)
+        self.masks = privacy_masks(inputs.get("privacy_masks"), [os.path.basename(f[1]) for f in self.det_frames])
         self.sync = TL.clock_sync([TL.parse_reading(r) for r in inputs.get("clock_readings") or []]) \
             if inputs.get("clock_readings") else None
         self.phone = _rel(root, inputs.get("phone_video"))
@@ -231,6 +252,7 @@ class CarPart:
                                                               "residuals_s": self.sync.residuals()},
                 "phone_clip_s": None if self.sync is None else [self.sync.phone(self.t0), self.sync.phone(self.t1)],
                 "camera_frames": len(self.det_frames), "wheel_motion_s": sum(b - a for a, b in self.ep.move_windows),
+                "privacy_masked_frames": sorted(getattr(self, "masks", {})),
                 "test": self.test}
 
     # -------------------------------------------------------------- frames
@@ -288,8 +310,11 @@ class CarPart:
         _k, dets = self.dets.get(os.path.basename(path), (k, ()))
         sub = "step %s look, frame %d of %d · %.1f s ago" % (k, j + 1, n, max(0.0, t - ft)) if k is not None else \
             "%.1f s ago" % max(0.0, t - ft)
+        masks = self.masks.get(os.path.basename(path), [])
+        if masks:
+            sub += " · a person blurred for privacy"
         return P.camera_view(CAM[2:], path, dets, self.camera,
-                             label="car camera: the frames the agent's detector used", sub=sub)
+                             label="car camera: the frames the agent's detector used", sub=sub, masks=masks)
 
     def frame(self, t, piece, phone_img):
         ep = self.ep
