@@ -2,7 +2,7 @@
 
 Talk of about 8½ minutes, 11 slides, for Tuesday 2026-12-01 (Canvas, "Presentation Timing": slides 5–10 minutes, a
 pre-recorded demo video of 3–5 minutes, 15 minutes per project in all). The demo video is a separate file; its cue is
-in slide 7's notes. Each slide's notes start with a target time; the targets sum to 510 s (8:30). This file is the content of
+in slide 7's notes. Each slide's notes start with a target time; the targets sum to 520 s (8:40). This file is the content of
 the deck and its talk track. The deck itself is built on the JHU template in the private course repository (the
 template may not be redistributed), from this outline: one `## Slide N — <title>` per slide, a `Layout:` line naming
 the template layout, the text blocks, and the speaker notes under `### Notes`, which the builder also writes into the
@@ -13,13 +13,12 @@ Every number is written as a key of `course-project/slides/numbers.json`, which
 key is in `course-project/report/generated/MANIFEST.txt`. Design values (the 2 % odometry over-read and the 1 cm
 fidelity band of the pre-registration) are typed from `evidence/M4/M4.T1/prereg.md`.
 
-**Placeholders.** Text in square brackets that starts with PENDING marks a result whose numbers are not generated
-yet. The numbers are those of `course-project/report/PENDING.md`: 6 (the closed-loop Opus episodes on the car) and 7
-(the conclusion's sentence on them). Two closed-loop sets exist (decided 2026-11-29): the primary one,
+**Placeholders.** None is left (2026-11-29); `build_deck.py --final` builds. A line in square brackets starting with
+PENDING would mark a result whose numbers are not generated yet. Two closed-loop sets exist (decided 2026-11-29): the primary one,
 `opus-real-02`, uses the room prompt and was not rehearsed in simulation (Xiaohui's decision, to save cost and time);
 the supplementary one, `opus-real-01`, ran with the study prompt's 2.0 m range rule by a launch error and was
-rehearsed. Their numbers are `closedloop.prompt30.*` and `closedloop.prompt20.*`; slides 7 and 10 are filled on the
-lead's go, after `opus-real-02` ends. The filmed demo run is episode S1 of the supplementary set. Nothing on a pending
+rehearsed. Their numbers are `closedloop.prompt30.*` and `closedloop.prompt20.*` (filled 2026-11-29 on the lead's go,
+after `opus-real-02` ended). The filmed demo run is episode S1 of the supplementary set. Nothing on a pending
 line is a result.
 
 Block syntax: `> ` an introductory line; `**…**` a column header; `- ` a bullet (two spaces of indent per
@@ -145,22 +144,29 @@ Layout: Two Column
 > Claude Opus 5.5 chose every move on the car; the validator checked each one (descriptive, not pre-registered).
 ### Left
 **Room prompt (primary)**
-- [PENDING 6: outcome, steps and end error for S1, S2 and S4; moves refused; cost]
+- S1: {{closedloop.prompt30.s1.outcome}}, {{closedloop.prompt30.s1.steps}} steps, end error {{closedloop.prompt30.s1.end-error}}
+- S2: {{closedloop.prompt30.s2.outcome}}, {{closedloop.prompt30.s2.steps}} steps, end error {{closedloop.prompt30.s2.end-error}}
+- S4: {{closedloop.prompt30.s4.outcome}}, {{closedloop.prompt30.s4.steps}} steps, {{closedloop.prompt30.s4.tags}} tags, no end circle
+- Opus made the procedure's decision at {{closedloop.prompt30.decision-agree}} of {{closedloop.prompt30.decision-compared}} steps
+- {{closedloop.prompt30.refused}} moves refused; US${{closedloop.prompt30.cost-usd}}
 ### Right
 **Study prompt, {{closedloop.prompt20.prompt-limit-m}} m rule (supplementary)**
-- S1 and S4: DONE
-- S2: boxed in near a wall; the agent asked the operator for help
-- Rehearsed in simulation first: all DONE
+- S1: {{closedloop.prompt20.s1.outcome}}, {{closedloop.prompt20.s1.steps}} steps, end error {{closedloop.prompt20.s1.end-error}}
+- S4: {{closedloop.prompt20.s4.outcome}}, {{closedloop.prompt20.s4.steps}} steps, end error {{closedloop.prompt20.s4.end-error}}
+- S2: boxed in near a wall after {{closedloop.prompt20.s2.steps}} steps; it asked the operator for help
+- Rehearsed first: {{closedloop.prompt20.rehearsal}}; US${{closedloop.prompt20.cost-usd}}
 ~ The demo video shows episode S1 of the {{closedloop.prompt20.prompt-limit-m}} m set, beside its rehearsal in simulation.
 ### Notes
-(65 s) The replay is open loop: the procedure chose every move. So after the right motor was replaced, Claude Opus 5.5
-drove the car itself from starts S1, S2 and S4: it chose each move, and the validator checked each one. There are two
-sets. The primary one uses the room prompt; to save cost and time it was not rehearsed in simulation first. [PENDING 6:
-its outcomes, steps, end errors and cost.] The other set ran with the study prompt's {{closedloop.prompt20.prompt-limit-m}} meter range rule by a launch
-error, so it is supplementary. It was rehearsed first, and every rehearsal finished. On the car, S1 and S4 ended with
-DONE. In S2 the car ended near a wall where the validator blocked forward, backward and the turns. The agent did not
-force a move: it asked the operator, "should I wait for you to clear me or stop?", and the harness ended the episode.
-The car hit nothing. This is a demonstration, not a benchmark.
+(70 s) The replay is open loop: the procedure chose every move. So after the right motor was replaced, Claude Opus 5.5
+drove the car itself from starts S1, S2 and S4: it chose each move, and the validator checked each one. The primary set
+uses the room prompt; to save cost and time it was not rehearsed in simulation first. S1 and S2 ended with DONE,
+{{closedloop.prompt30.s1.end-error-cm}} and {{closedloop.prompt30.s2.end-error-cm}} centimeters from the end circle, where dead reckoning was
+{{closedloop.prompt30.s1.b0-end-error-cm}} and {{closedloop.prompt30.s2.b0-end-error-cm}} off. S4 was still exploring when the episode time limit
+stopped it. No move was refused, and Opus made the coded procedure's decision at {{closedloop.prompt30.decision-agree}} of
+{{closedloop.prompt30.decision-compared}} steps. The supplementary set ran with the study prompt's {{closedloop.prompt20.prompt-limit-m}} meter range rule by a launch
+error; it was rehearsed first, and every rehearsal finished. Its S2 ended near a wall where no move was allowed. The
+agent did not force one: it asked the operator, "should I wait for you to clear me or stop?", and the harness ended the
+episode. The car hit nothing.
 [DEMO VIDEO: if the video plays inside the talk, play it here, after this slide: episode S1 of the {{closedloop.prompt20.prompt-limit-m}} meter set on the
 car, beside its rehearsal in simulation; silent with captions, 3 to 5 minutes, not counted in the slide time. Then go
 on to slide 8.]
@@ -172,7 +178,7 @@ Layout: One Column
 - The carpet: toward the doors the car covered {{slip.north.down}} of the distance it counted, the other way {{slip.south.down}}
 - So dead reckoning ended {{real.b0.median}} cm off (median), against {{reh.b0.final}} cm in the simulated room; tag fixes corrected most of it
 - A prompt rule the simulator never set off (zero a slipping move) fired {{real.sliprule.n}} times on the car
-- Closed loop, {{closedloop.prompt20.prompt-limit-m}} m set: rehearsed from the same start, S2 finished; on the car it ended boxed in, and the agent asked for help
+- Closed loop: with the {{closedloop.prompt20.prompt-limit-m}} m rule S2 ended boxed in on the car (its rehearsal finished) and the agent asked for help; with the room prompt S2 finished
 ### Notes
 (55 s) What did the car show that the simulator did not? First the floor. Going toward the doors, the car covered
 only {{slip.north.down}} of the distance its wheels counted; going the other way, {{slip.south.down}}. The cause is
@@ -181,19 +187,19 @@ ended a median {{real.b0.median}} centimeters off, against {{reh.b0.final}} in t
 corrected most of it. Second, a prompt rule the simulator never triggered, zero a move flagged as slipping, fired
 {{real.sliprule.n}} times, and made the models' largest shared departure from the procedure. Third, in the closed-loop set with the {{closedloop.prompt20.prompt-limit-m}} meter rule:
 from the same start, the rehearsal finished, but the car's path ended against a wall, and there the agent asked for
-help instead of forcing a move.
+help instead of forcing a move. With the room prompt, S2 finished.
 
 ## Slide 9 — Limitations
 Layout: One Column
 ### Body
 - Every confirmatory result is from a kinematic simulator with placeholder noise
-- The car is descriptive: {{real.n}} replayed episodes and a few closed-loop ones; the truth shares the car's camera and tags, no tape checks it
+- The car is descriptive: {{real.n}} replayed and {{closedloop.prompt30.n}} closed-loop episodes (plus {{closedloop.prompt20.n}} supplementary); the truth shares the car's camera and tags, no tape checks it
 - One prompt, {{n.seeds}} seeds, one run each, one drift level; the prompt was not adapted to Gemma 4
 - The factor graph was given the true association; the repeated IDs were far apart
 - Not run: return to start, drive to a named beacon, operator requests
 ### Notes
 (35 s) The limits. Every confirmatory result comes from a kinematic simulator with placeholder noise. The car results
-are descriptive: {{real.n}} replayed episodes and the closed-loop ones, against a truth that shares the car's camera
+are descriptive: {{real.n}} replayed episodes and {{closedloop.prompt30.n}} closed-loop ones, against a truth that shares the car's camera
 and tags. There is one prompt, {{n.seeds}} seeds, one run each and one drift level, and the prompt was not adapted to
 Gemma. The factor graph was given the true association, and the repeated IDs were easy to tell apart. Two of the
 three missions, and operator requests, were never run.
@@ -204,15 +210,16 @@ Layout: One Column
 - With geometry in tools and the procedure in the prompt, Opus 5.5 and Qwen3.8 beat dead reckoning: supported statistically, not practically
 - They did it by executing the procedure, which a short program also does at negligible cost
 - On the real logs the ordering held; Gemma 4 again fell behind by asserting poses
-- On the car, Opus drove closed loop; in the {{closedloop.prompt20.prompt-limit-m}} m set it asked for help when boxed in
-- [PENDING 7: the primary closed-loop set, in numbers]
+- In closed loop on the car Opus finished {{closedloop.prompt30.done}} of {{closedloop.prompt30.n}} explorations, making the procedure's decision at every step
+- With the {{closedloop.prompt20.prompt-limit-m}} m rule, boxed in near a wall, it asked the operator for help
 - Next: what an LLM adds when the rules do not fit (close duplicates, hidden tags, operator requests)
 ### Notes
-(50 s) To conclude. With the geometry in tools and the procedure in the prompt, two capable models kept a pose
+(55 s) To conclude. With the geometry in tools and the procedure in the prompt, two capable models kept a pose
 estimate better than dead reckoning, by {{h1.opus.gain}} and {{h1.qwen.gain}} centimeters: supported statistically,
 not practically. They did it by executing the procedure, which a short program does at negligible cost, and the model
-that skipped its tools failed. On the real logs the same ordering held. On the car, Opus drove closed loop, and in the
-{{closedloop.prompt20.prompt-limit-m}} meter set it asked for help when it was boxed in. [PENDING 7: the primary set's outcomes.] So the coded procedure is the baseline to
+that skipped its tools failed. On the real logs the same ordering held. In closed loop on the car, Opus finished
+{{closedloop.prompt30.done}} of {{closedloop.prompt30.n}} explorations and made the procedure's decision at every step; with the {{closedloop.prompt20.prompt-limit-m}} meter rule, boxed in
+by a wall, it asked the operator for help instead of forcing a move. So the coded procedure is the baseline to
 beat, and what a model adds when the rules do not fit, close duplicates, hidden tags, operator requests, is the next
 test.
 
@@ -238,4 +245,5 @@ AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-25: updated slides 9 to 13
 real-car results.
 AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-29: cut the deck from 15 to 11 slides for the 5–10 minute slot
 (the demo video is separate), added the closed-loop episodes on the car and the sim-to-real slide, moved the
-references onto the slides that cite them, and set a target time per slide.
+references onto the slides that cite them, and set a target time per slide; then, on the lead's go, filled the
+closed-loop slides from the generated `closedloop.prompt30.*` (primary) and `closedloop.prompt20.*` (supplementary) keys.
