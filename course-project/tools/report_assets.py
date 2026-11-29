@@ -947,8 +947,15 @@ def build_numbers(src):
         if abs(T["cost_usd"] - b["spent_usd"]) > 0.005:
             raise SystemExit("report_assets: set %s's episode costs are not the batch's spend ledger" % sname)
         put(p + "batch", b["name"], sn + "batch name")
-        put(p + "prompt-limit-m", "%.1f" % (2.0 if S["prompt"].endswith("v3.3.txt") else 3.0),
-            sn + "prompt (rule 3's range limit: 2.0 m in the study prompt v3.3, 3.0 m in its room variant)")
+        put(p + "prompt-limit-m", "%.1f" % S["prompt_range_limit_m"], sn + "prompt_range_limit_m (rule 3, read from the prompt file)")
+        put(p + "episode-cap-min", "%d" % round(b["episode_wall_s"] / 60), sn + "batch episode_wall_s (the batch tool's default limit)")
+        cm_ = S["car_moves"]
+        if cm_ is None or cm_["logged"] != b["moves_sent"] or cm_["without_result"]:
+            raise SystemExit("report_assets: set %s's move logs are missing or do not match the batch's moves sent" % sname)
+        put(p + "moves-logged", cm_["logged"], sn + "car_moves logged (the recorder's move logs: every move the batch sent)")
+        put(p + "stalls", cm_["stall"], sn + "car_moves stall (moves the firmware flagged as stalled)")
+        put(p + "bumps", cm_["bump"], sn + "car_moves bump")
+        put(p + "slip-steps", sum(e["slip_suspected_steps"] for e in S["episodes"]), sn + "episodes slip_suspected_steps, summed")
         put(p + "n", T["episodes"], sn + "totals episodes")
         put(p + "done", T["done"], sn + "totals done (ended by DONE)")
         for k, f in (("steps", "steps"), ("moves", "moves"), ("refused", "refused_move_calls"),
@@ -989,6 +996,8 @@ def build_numbers(src):
                 "halted at the %d-minute episode cap" % round(b["episode_wall_s"] / 60), en + "ended_by, detail, halt")
             put(q + "executor-refused", e["executor_refused"], en + "executor_refused (a move refused when a halt arrived)")
             put(q + "steps", e["summary"]["steps"], en + "summary steps")
+            if e["slip_suspected_at"]:
+                put(q + "slip-step", e["slip_suspected_at"][0], en + "slip_suspected_at (the first such step)")
             put(q + "moves", e["summary"]["moves_executed"], en + "summary moves_executed")
             put(q + "refused", e["summary"]["refused_move_calls"], en + "summary refused_move_calls")
             put(q + "asks", e["asks"], en + "asks")
@@ -1050,6 +1059,15 @@ def build_numbers(src):
         put(p + "rehearsal.detections", rr_["detections"], sn + "rehearsal_totals range_limit detections")
         put(p + "rehearsal.band2-3", rr_["beyond_prompt_limit"], sn + "rehearsal_totals range_limit beyond_prompt_limit")
         put(p + "rehearsal.band2-3-rejected", rr_["beyond_and_rejected"], sn + "rehearsal_totals range_limit beyond_and_rejected")
+    # the Pico through both batches (backend/steps.jsonl car_state): no reboot, one micro-ROS session, uptime continuous
+    P20, P30 = C["sets"]["prompt20"]["pico"], C["sets"]["prompt30"]["pico"]
+    gap = (P30["uptime_ms_first"] - P20["uptime_ms_last"]) / 1000.0 - (P30["t_first"] - P20["t_last"])
+    if P20["boots"] != [0] or P30["boots"] != [0] or P20["sessions"] != [1] or P30["sessions"] != [1] \
+            or not (P20["uptime_monotonic"] and P30["uptime_monotonic"]) or abs(gap) > 5.0:
+        raise SystemExit("report_assets: the Pico rebooted or reconnected during or between the closed-loop batches")
+    put("pico.k2s.batch-uptime-h", "%.1f" % (P30["uptime_ms_last"] / 3.6e6),
+        knote + " sets prompt30 pico uptime_ms_last (hours; boots 0 and one micro-ROS session at every step of both sets)")
+    put("pico.k2s.batch-boots", P30["boots"][0], knote + " sets prompt20/prompt30 pico boots")
     # what V-G and VI say of the two sets (rewrite the text if a guard fires)
     for sname, S in C["sets"].items():
         T = S["totals"]
@@ -1070,6 +1088,14 @@ def build_numbers(src):
     if [(e["scenario"], e["ended_by"]) for e in S20["episodes"]] != [("S1", "DONE"), ("S2", "error"), ("S4", "DONE")] \
             or S20["episodes"][1]["final_error"]["vs_end_circle_m"] is not None:
         raise SystemExit("report_assets: the prompt20 set is not S1 DONE, S2 no_progress without a circle, S4 DONE")
+    dep = S20["episodes"][1]["procedure_departures"]
+    if not dep or "E2 abandon branch" not in dep[0]["procedure"] or \
+            any(d["agent"] != "ASK" or d["procedure"] != "TURN_LEFT_30" for d in dep[1:]):
+        raise SystemExit("report_assets: prompt20 S2 no longer meets the E2 abandon branch and then a turn; rewrite V-G")
+    if S20["totals"]["asks"] != len(dep) - 1 or out["closedloop.prompt20.slip-steps"][0] != "1" \
+            or out["closedloop.prompt30.slip-steps"][0] != "0" or out["closedloop.prompt20.stalls"][0] != "0" \
+            or out["closedloop.prompt30.stalls"][0] != "0" or out["closedloop.prompt30.executor-refused"][0] != "1":
+        raise SystemExit("report_assets: the closed loop's ASKs, slip flags, stalls or refused moves changed; rewrite")
     if S20["episodes"][2]["final_error"]["vs_end_circle_m"] >= C_proc_s4(src):
         raise SystemExit("report_assets: the replayed procedure no longer ends farther from prompt20 S4's circle; rewrite")
     # what deviation 14 says of the prompt20 set: every detection from 2.0 to 3.0 m rejected, on the car and in rehearsal
@@ -1091,6 +1117,13 @@ def build_numbers(src):
         raise SystemExit("report_assets: configs/car.json's right-wheel scale is not the floor check's")
     put("motor.right.old", old, f2note + " F4 (the old right motor, tape, 2026-11-25)")
     put("motor.right.new", new, f2note + " F4 (the new right motor, wall tags and gyro); = configs/car.json")
+    bt = grab(src["floor2"], r"\| pooled \| [\d,]+ / [\d,]+ \| [\d.]+° \| [\d.]+ m \| \*\*([\d,]+)\*\* \| [\d,]+ / ([\d,]+) \|",
+              "the pooled right-wheel scale and the tag-distance check")
+    if bt[0] != new:
+        raise SystemExit("report_assets: the floor check's pooled table is not its F4 value")
+    put("motor.right.by-tags", bt[1], f2note + " pooled table: the right wheel's scale by the tag distance (the check)")
+    put("motor.right.check", grab(src["floor2"], r"tags over odometry over the pooled straights\s+([\d.]+)", "the F4 ratio"),
+        f2note + " F4: tags over odometry over the pooled straights at the new scale")
     up = int(grab(src["floor2"], r"`uptime_ms` ([\d,]+)", "the Pico's uptime").replace(",", ""))
     put("pico.k2s.uptime-min", "%d" % (up // 60000), f2note + " uptime_ms on buildK2s_b5ab4159, whole minutes")
     return out

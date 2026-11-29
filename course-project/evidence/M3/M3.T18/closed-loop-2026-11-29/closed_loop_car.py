@@ -48,6 +48,7 @@ import json
 import math
 import os
 import pathlib
+import re
 import statistics
 import sys
 import time
@@ -67,10 +68,12 @@ STUDY_LIMIT_M, ROOM_LIMIT_M = 2.0, 3.0     # rule 3 of the study prompt v3.3 and
 # rehearsal episodes (batch, episode id) that rehearse it: same start, agent, prompt, tools and arguments (rule R1)
 SETS = {
     "prompt20": {"car": "opus-real-01", "prompt": "prompts/robot_system_prompt_v3.3.txt",
+                 "sessions": ["20261128-235828-batch-opus-real-01", "20261129-004646-batch-opus-real-01"],
                  "rehearsals": {"S1": [("opus-real-01-dry", "ep01-a1")], "S2": [("opus-real-01-dry", "ep02-a1")],
                                 "S4": [("opus-real-01-dry-ep3", "ep01-a1"), ("opus-real-01-dry", "ep03-a1")]},
                  "rehearsal_main": "opus-real-01-dry"},      # the rehearsal batch of all three starts
-    "prompt30": {"car": "opus-real-02", "prompt": "prompts/robot_system_prompt_v3.3-room.txt", "rehearsals": {}},
+    "prompt30": {"car": "opus-real-02", "prompt": "prompts/robot_system_prompt_v3.3-room.txt",
+                 "sessions": ["20261129-012602-batch-opus-real-02"], "rehearsals": {}},
 }
 SUMMARY_KEYS = ("steps", "ended_by", "detail", "moves_executed", "moves_by_type", "move_results", "move_calls",
                 "refused_move_calls", "refused_by_reason", "violations_by_code", "steps_without_move", "fallbacks",
@@ -143,6 +146,26 @@ def edge_distance(point, polygon):
     return {"m": round(best[0], 3), "edge": best[1]}
 
 
+def procedure_departures(rows):
+    """Steps (valid reports) where the frozen procedure, run on the agent's own input, decides otherwise or stops at a
+    branch it does not implement (metrics.closed_loop.procedure_decision returns None there; this names the branch)."""
+    from beaconmind.envs import kinsim_lite as ks
+    out = []
+    for r in rows:
+        if not r["checks"]["valid"]:
+            continue
+        obs, prev = r["observation"], r["prev_report"]
+        try:
+            est = ks.estimate_step(obs, prev)
+            mem = ks.initial_memory() if prev is None else prev["memory"]
+            want = ks.decide_step(est, mem, obs["safety"], obs["counters"]["steps_left"])[0]
+        except NotImplementedError as exc:
+            want = "not implemented: %s" % exc
+        if want != r["report"].get("decision"):
+            out.append({"step": r["step"], "agent": r["report"].get("decision"), "procedure": want})
+    return out
+
+
 def range_limit(rows):
     """Detections the agent saw, split at the study prompt's 2.0 m (the band up to the room prompt's 3.0 m), and what
     its report did with them (the association result: rejected, or used: matched or new)."""
@@ -186,6 +209,7 @@ def episode(data, batch, label, entry, world_doc, recompute, car):
     world_map = kr.room_scene(world_doc, start_pose=entry["start_pose_world"])["world"]
     with dv_real.use_dv(DV_REAL):
         s = mc.summarize(rows, world_map)
+        departures = procedure_departures(rows)
     m = s["map"]
     mp = {k: m[k] for k in ("n_entries", "confirmed", "tags_found", "phantoms", "map_rmse_m", "map_precision", "map_recall")}
     if not car:
@@ -220,8 +244,11 @@ def episode(data, batch, label, entry, world_doc, recompute, car):
            "summary": {k: s[k] for k in SUMMARY_KEYS}, "map": mp,
            "tools": {k: s["tools"][k] for k in ("f1", "precision", "recall", "calls", "calls_per_step", "by_tool")},
            "decisions": decisions, "asks": decisions.get("ASK", 0), "steps_with_no_move_allowed": no_move,
+           "procedure_departures": departures,
            "slip_suspected_steps": sum(1 for r in rows if ((r["observation"].get("odometry") or {}).get("quality"))
                                        == "slip_suspected"),
+           "slip_suspected_at": [r["step"] for r in rows
+                                 if ((r["observation"].get("odometry") or {}).get("quality")) == "slip_suspected"],
            "range_limit": range_limit(rows),
            "decision_latency_s": spread(secs), "step_cycle_s": spread(cycle) if cycle else None,
            "steps_span_min": round((t[-1] - t[0] + secs[-1]) / 60.0, 1),
@@ -426,6 +453,51 @@ def totals(data, eps):
                             for k in eps[0]["range_limit"]}}
 
 
+def prompt_range_limit(prompt_file):
+    """Rule 3's range limit, read from the prompt text ("range_m > X")."""
+    m = re.search(r"rejected if quality < [\d.]+, range_m > ([\d.]+)", (ROOT / prompt_file).read_text(encoding="utf-8"))
+    return float(m.group(1)) if m else None
+
+
+def car_moves(data, sessions):
+    """The recorder's move logs of a set's sessions (data/real/<session>/moves/*.jsonl): every move the batch sent,
+    transits and circles included, with the firmware's stall and bump flags. None when a session is not under --data."""
+    out = {"sessions": list(sessions), "logged": 0, "results": {}, "stall": 0, "bump": 0, "without_result": 0}
+    for s in sessions:
+        folder = os.path.join(data, "real", s, "moves")
+        if not os.path.isdir(folder):
+            return None
+        for f in sorted(os.listdir(folder)):
+            if not f.endswith(".jsonl"):
+                continue
+            res = [r["result"] for r in _jsonl(os.path.join(folder, f)) if r.get("ev") == "result"]
+            out["logged"] += 1
+            if not res:
+                out["without_result"] += 1
+            for r in res:
+                out["results"][r.get("result")] = out["results"].get(r.get("result"), 0) + 1
+                out["stall"] += bool(r.get("stall"))
+                out["bump"] += bool(r.get("bump"))
+    return out
+
+
+def pico_state(data, batch, eps):
+    """The car's own telemetry at every step of a set's episodes (backend/steps.jsonl car_state): uptime, boots and
+    micro-ROS sessions, so a reboot or a reconnection during the batch would show."""
+    up, boots, sess = [], set(), set()
+    for e in eps:
+        for r in _jsonl(os.path.join(data, "batches", batch, "episodes", e["episode"], "backend", "steps.jsonl")):
+            cs = r.get("car_state") or {}
+            if cs.get("uptime_ms") is not None:
+                up.append((r["t_unix"], cs["uptime_ms"]))
+            boots.add(cs.get("boots"))
+            sess.add(cs.get("sessions"))
+    up.sort()
+    return {"rows": len(up), "uptime_ms_first": up[0][1], "uptime_ms_last": up[-1][1], "t_first": up[0][0],
+            "t_last": up[-1][0], "uptime_monotonic": all(b[1] > a[1] for a, b in zip(up, up[1:])),
+            "boots": sorted(x for x in boots if x is not None), "sessions": sorted(x for x in sess if x is not None)}
+
+
 def run_set(data, name, recompute, inputs):
     cfg = SETS[name]
     man, rec, inputs[cfg["car"]] = batch_record(data, cfg["car"])
@@ -435,7 +507,9 @@ def run_set(data, name, recompute, inputs):
     world_doc = json.loads((ROOT / man["params"]["world_path"]).read_text(encoding="utf-8"))
     eps = [episode(data, cfg["car"], "car", entry, world_doc, recompute, True) for entry in man["episodes"]
            if entry.get("result") and entry.get("ended")]
-    out = {"prompt": cfg["prompt"], "batch": rec, "episodes": eps, "rehearsal_batches": {}, "rehearsal_episodes": [],
+    out = {"prompt": cfg["prompt"], "prompt_range_limit_m": prompt_range_limit(cfg["prompt"]), "batch": rec,
+           "episodes": eps, "car_moves": car_moves(data, cfg["sessions"]), "pico": pico_state(data, cfg["car"], eps),
+           "rehearsal_batches": {}, "rehearsal_episodes": [],
            "rehearsal_main": cfg.get("rehearsal_main"),
            "no_rehearsal": None if cfg["rehearsals"] else "not run, by the author's decision (a deviation from R1)"}
     wanted = {}

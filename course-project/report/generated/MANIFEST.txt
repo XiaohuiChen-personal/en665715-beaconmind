@@ -131,6 +131,7 @@ closedloop.prompt20.band2-3 | 54 | evidence/M3/M3.T18/closed-loop-2026-11-29/res
 closedloop.prompt20.band2-3-rejected | 54 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals range_limit beyond_and_rejected
 closedloop.prompt20.band2-3-used | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals range_limit beyond_and_used (matched or new)
 closedloop.prompt20.batch | opus-real-01 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 batch name
+closedloop.prompt20.bumps | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 car_moves bump
 closedloop.prompt20.cost-usd | 8.72 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals cost_usd (= the batch's spend ledger)
 closedloop.prompt20.cycle.max | 30.1 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals step_cycle_s max (s)
 closedloop.prompt20.cycle.median | 17.9 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals step_cycle_s median (s)
@@ -140,6 +141,7 @@ closedloop.prompt20.decision-agree | 141 | evidence/M3/M3.T18/closed-loop-2026-1
 closedloop.prompt20.decision-compared | 143 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes summary procedure_agreement steps_compared
 closedloop.prompt20.detections | 148 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals range_limit detections
 closedloop.prompt20.done | 2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals done (ended by DONE)
+closedloop.prompt20.episode-cap-min | 60 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 batch episode_wall_s (the batch tool's default limit)
 closedloop.prompt20.estops | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals emergency_stops
 closedloop.prompt20.executor-refused | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals executor_refused
 closedloop.prompt20.f1.max | 0.94 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes tools f1, highest
@@ -150,8 +152,9 @@ closedloop.prompt20.lat.median | 15.1 | evidence/M3/M3.T18/closed-loop-2026-11-2
 closedloop.prompt20.lat.min | 7.2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals decision_latency_s min (s)
 closedloop.prompt20.lat.p95 | 22.3 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals decision_latency_s p95 (s)
 closedloop.prompt20.moves | 139 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals moves
+closedloop.prompt20.moves-logged | 426 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 car_moves logged (the recorder's move logs: every move the batch sent)
 closedloop.prompt20.n | 3 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals episodes
-closedloop.prompt20.prompt-limit-m | 2.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 prompt (rule 3's range limit: 2.0 m in the study prompt v3.3, 3.0 m in its room variant)
+closedloop.prompt20.prompt-limit-m | 2.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 prompt_range_limit_m (rule 3, read from the prompt file)
 closedloop.prompt20.refused | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals refused_move_calls
 closedloop.prompt20.rehearsal | 4 of 4 DONE | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_totals done of episodes
 closedloop.prompt20.rehearsal.b0-max-cm | 2.3 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_episodes: the largest B0 error against the simulator's own pose
@@ -219,6 +222,7 @@ closedloop.prompt20.s2.only-band-steps | 6 | evidence/M3/M3.T18/closed-loop-2026
 closedloop.prompt20.s2.outcome | asked for help | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 ended_by, detail, halt
 closedloop.prompt20.s2.phantoms | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 map phantoms
 closedloop.prompt20.s2.refused | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 summary refused_move_calls
+closedloop.prompt20.s2.slip-step | 40 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 slip_suspected_at (the first such step)
 closedloop.prompt20.s2.steps | 46 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 summary steps
 closedloop.prompt20.s2.tags | 10 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 map tags_found (an entry within 0.30 m of a surveyed tag of its ID)
 closedloop.prompt20.s2.tracked-error-cm | 8.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 final_error vs_tracked_m (m to cm)
@@ -247,12 +251,15 @@ closedloop.prompt20.s4.refused | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/r
 closedloop.prompt20.s4.steps | 43 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 summary steps
 closedloop.prompt20.s4.tags | 2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 map tags_found (an entry within 0.30 m of a surveyed tag of its ID)
 closedloop.prompt20.s4.tracked-error-cm | 16.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 final_error vs_tracked_m (m to cm)
+closedloop.prompt20.slip-steps | 1 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes slip_suspected_steps, summed
+closedloop.prompt20.stalls | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 car_moves stall (moves the firmware flagged as stalled)
 closedloop.prompt20.steps | 144 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals steps
 closedloop.prompt30.asks | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 totals asks
 closedloop.prompt30.band2-3 | 125 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 totals range_limit beyond_prompt_limit (2.0 to 3.0 m)
 closedloop.prompt30.band2-3-rejected | 2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 totals range_limit beyond_and_rejected
 closedloop.prompt30.band2-3-used | 123 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 totals range_limit beyond_and_used (matched or new)
 closedloop.prompt30.batch | opus-real-02 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 batch name
+closedloop.prompt30.bumps | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 car_moves bump
 closedloop.prompt30.cost-usd | 21.87 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 totals cost_usd (= the batch's spend ledger)
 closedloop.prompt30.cycle.max | 38.4 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 totals step_cycle_s max (s)
 closedloop.prompt30.cycle.median | 24.4 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 totals step_cycle_s median (s)
@@ -262,6 +269,7 @@ closedloop.prompt30.decision-agree | 254 | evidence/M3/M3.T18/closed-loop-2026-1
 closedloop.prompt30.decision-compared | 254 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 episodes summary procedure_agreement steps_compared
 closedloop.prompt30.detections | 335 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 totals range_limit detections
 closedloop.prompt30.done | 2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 totals done (ended by DONE)
+closedloop.prompt30.episode-cap-min | 60 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 batch episode_wall_s (the batch tool's default limit)
 closedloop.prompt30.estops | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 totals emergency_stops
 closedloop.prompt30.executor-refused | 1 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 totals executor_refused
 closedloop.prompt30.f1.max | 1.00 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 episodes tools f1, highest
@@ -272,8 +280,9 @@ closedloop.prompt30.lat.median | 21.3 | evidence/M3/M3.T18/closed-loop-2026-11-2
 closedloop.prompt30.lat.min | 6.8 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 totals decision_latency_s min (s)
 closedloop.prompt30.lat.p95 | 28.2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 totals decision_latency_s p95 (s)
 closedloop.prompt30.moves | 251 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 totals moves
+closedloop.prompt30.moves-logged | 578 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 car_moves logged (the recorder's move logs: every move the batch sent)
 closedloop.prompt30.n | 3 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 totals episodes
-closedloop.prompt30.prompt-limit-m | 3.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 prompt (rule 3's range limit: 2.0 m in the study prompt v3.3, 3.0 m in its room variant)
+closedloop.prompt30.prompt-limit-m | 3.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 prompt_range_limit_m (rule 3, read from the prompt file)
 closedloop.prompt30.refused | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 totals refused_move_calls
 closedloop.prompt30.rehearsal | none | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 no_rehearsal: not run, by the author's decision (a deviation from R1)
 closedloop.prompt30.s1.asks | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 episodes ep01-a1 asks
@@ -344,6 +353,8 @@ closedloop.prompt30.s4.refused | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/r
 closedloop.prompt30.s4.steps | 132 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 episodes ep03-a1 summary steps
 closedloop.prompt30.s4.tags | 17 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 episodes ep03-a1 map tags_found (an entry within 0.30 m of a surveyed tag of its ID)
 closedloop.prompt30.s4.tracked-error-cm | 10.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 episodes ep03-a1 final_error vs_tracked_m (m to cm)
+closedloop.prompt30.slip-steps | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 episodes slip_suspected_steps, summed
+closedloop.prompt30.stalls | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 car_moves stall (moves the firmware flagged as stalled)
 closedloop.prompt30.steps | 255 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 totals steps
 cost.seed.gemma | 0.00 | study_summary.json descriptive cost_usd median
 cost.seed.opus | 4.76 | study_summary.json descriptive cost_usd median
@@ -611,6 +622,8 @@ map.rmse.b2 | 14.5 | study_summary.json descriptive map_rmse_m median
 map.rmse.gemma | 11.2 | study_summary.json descriptive map_rmse_m median
 map.rmse.opus | 14.7 | study_summary.json descriptive map_rmse_m median
 map.rmse.qwen | 14.7 | study_summary.json descriptive map_rmse_m median
+motor.right.by-tags | 19,309 | evidence/M3/M3.T6/floor-check-2026-11-28.md pooled table: the right wheel's scale by the tag distance (the check)
+motor.right.check | 1.006 | evidence/M3/M3.T6/floor-check-2026-11-28.md F4: tags over odometry over the pooled straights at the new scale
 motor.right.new | 19,425 | evidence/M3/M3.T6/floor-check-2026-11-28.md F4 (the new right motor, wall tags and gyro); = configs/car.json
 motor.right.old | 19,804 | evidence/M3/M3.T6/floor-check-2026-11-28.md F4 (the old right motor, tape, 2026-11-25)
 moves.gemma | 133 | study_summary.json per_seed move_calls, summed
@@ -631,6 +644,8 @@ phantoms.b2 | 43 | study_summary.json per_seed phantoms, summed
 phantoms.gemma | 195 | study_summary.json per_seed phantoms, summed
 phantoms.opus | 39 | study_summary.json per_seed phantoms, summed
 phantoms.qwen | 36 | study_summary.json per_seed phantoms, summed
+pico.k2s.batch-boots | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20/prompt30 pico boots
+pico.k2s.batch-uptime-h | 5.8 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt30 pico uptime_ms_last (hours; boots 0 and one micro-ROS session at every step of both sets)
 pico.k2s.uptime-min | 61 | evidence/M3/M3.T6/floor-check-2026-11-28.md uptime_ms on buildK2s_b5ab4159, whole minutes
 pilot.berr-max | 3.4 | evidence/M1/M1.T8/fit-output.txt largest median bearing error over the detected placements
 pilot.berr-min | \ensuremath{-}1.6 | evidence/M1/M1.T8/fit-output.txt smallest median bearing error over the detected placements

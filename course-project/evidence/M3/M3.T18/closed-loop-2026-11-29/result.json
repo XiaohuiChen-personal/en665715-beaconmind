@@ -3,6 +3,7 @@
  "sets": {
   "prompt20": {
    "prompt": "prompts/robot_system_prompt_v3.3.txt",
+   "prompt_range_limit_m": 2.0,
    "batch": {
     "name": "opus-real-01",
     "config": "ce1e244b17f2",
@@ -174,7 +175,9 @@
      },
      "asks": 0,
      "steps_with_no_move_allowed": 0,
+     "procedure_departures": [],
      "slip_suspected_steps": 0,
+     "slip_suspected_at": [],
      "range_limit": {
       "detections": 60,
       "beyond_prompt_limit": 11,
@@ -377,7 +380,27 @@
      },
      "asks": 2,
      "steps_with_no_move_allowed": 3,
+     "procedure_departures": [
+      {
+       "step": 43,
+       "agent": "NONE",
+       "procedure": "not implemented: E2 abandon branch (turns are always allowed in this simulation)"
+      },
+      {
+       "step": 44,
+       "agent": "ASK",
+       "procedure": "TURN_LEFT_30"
+      },
+      {
+       "step": 45,
+       "agent": "ASK",
+       "procedure": "TURN_LEFT_30"
+      }
+     ],
      "slip_suspected_steps": 1,
+     "slip_suspected_at": [
+      40
+     ],
      "range_limit": {
       "detections": 56,
       "beyond_prompt_limit": 18,
@@ -573,7 +596,9 @@
      },
      "asks": 0,
      "steps_with_no_move_allowed": 0,
+     "procedure_departures": [],
      "slip_suspected_steps": 0,
+     "slip_suspected_at": [],
      "range_limit": {
       "detections": 32,
       "beyond_prompt_limit": 25,
@@ -665,6 +690,33 @@
      "recompute_halts": []
     }
    ],
+   "car_moves": {
+    "sessions": [
+     "20261128-235828-batch-opus-real-01",
+     "20261129-004646-batch-opus-real-01"
+    ],
+    "logged": 426,
+    "results": {
+     "done": 426
+    },
+    "stall": 0,
+    "bump": 0,
+    "without_result": 0
+   },
+   "pico": {
+    "rows": 144,
+    "uptime_ms_first": 8909890,
+    "uptime_ms_last": 12728615,
+    "t_first": 1795931998.867,
+    "t_last": 1795935817.625,
+    "uptime_monotonic": true,
+    "boots": [
+     0
+    ],
+    "sessions": [
+     1
+    ]
+   },
    "rehearsal_batches": {
     "opus-real-01-dry": {
      "name": "opus-real-01-dry",
@@ -874,7 +926,9 @@
      },
      "asks": 0,
      "steps_with_no_move_allowed": 0,
+     "procedure_departures": [],
      "slip_suspected_steps": 0,
+     "slip_suspected_at": [],
      "range_limit": {
       "detections": 55,
       "beyond_prompt_limit": 10,
@@ -1079,7 +1133,15 @@
      },
      "asks": 0,
      "steps_with_no_move_allowed": 0,
+     "procedure_departures": [
+      {
+       "step": 80,
+       "agent": "TURN_LEFT_30",
+       "procedure": "FORWARD_25"
+      }
+     ],
      "slip_suspected_steps": 0,
+     "slip_suspected_at": [],
      "range_limit": {
       "detections": 137,
       "beyond_prompt_limit": 35,
@@ -1282,7 +1344,9 @@
      },
      "asks": 0,
      "steps_with_no_move_allowed": 0,
+     "procedure_departures": [],
      "slip_suspected_steps": 0,
+     "slip_suspected_at": [],
      "range_limit": {
       "detections": 27,
       "beyond_prompt_limit": 22,
@@ -1485,7 +1549,15 @@
      },
      "asks": 0,
      "steps_with_no_move_allowed": 0,
+     "procedure_departures": [
+      {
+       "step": 29,
+       "agent": "TURN_LEFT_30",
+       "procedure": "not implemented: E5 leg with no forward move and no E4"
+      }
+     ],
      "slip_suspected_steps": 0,
+     "slip_suspected_at": [],
      "range_limit": {
       "detections": 24,
       "beyond_prompt_limit": 21,
@@ -1626,6 +1698,7 @@
   },
   "prompt30": {
    "prompt": "prompts/robot_system_prompt_v3.3-room.txt",
+   "prompt_range_limit_m": 3.0,
    "batch": {
     "name": "opus-real-02",
     "config": "65098a5eafa3",
@@ -1789,7 +1862,9 @@
      },
      "asks": 0,
      "steps_with_no_move_allowed": 0,
+     "procedure_departures": [],
      "slip_suspected_steps": 0,
+     "slip_suspected_at": [],
      "range_limit": {
       "detections": 70,
       "beyond_prompt_limit": 17,
@@ -1991,7 +2066,9 @@
      },
      "asks": 0,
      "steps_with_no_move_allowed": 0,
+     "procedure_departures": [],
      "slip_suspected_steps": 0,
+     "slip_suspected_at": [],
      "range_limit": {
       "detections": 95,
       "beyond_prompt_limit": 28,
@@ -2199,7 +2276,9 @@
      },
      "asks": 0,
      "steps_with_no_move_allowed": 0,
+     "procedure_departures": [],
      "slip_suspected_steps": 0,
+     "slip_suspected_at": [],
      "range_limit": {
       "detections": 170,
       "beyond_prompt_limit": 80,
@@ -2280,6 +2359,32 @@
      "recompute_halts": []
     }
    ],
+   "car_moves": {
+    "sessions": [
+     "20261129-012602-batch-opus-real-02"
+    ],
+    "logged": 578,
+    "results": {
+     "done": 578
+    },
+    "stall": 0,
+    "bump": 0,
+    "without_result": 0
+   },
+   "pico": {
+    "rows": 255,
+    "uptime_ms_first": 14227219,
+    "uptime_ms_last": 20926114,
+    "t_first": 1795937316.222,
+    "t_last": 1795944015.112,
+    "uptime_monotonic": true,
+    "boots": [
+     0
+    ],
+    "sessions": [
+     1
+    ]
+   },
    "rehearsal_batches": {},
    "rehearsal_episodes": [],
    "rehearsal_main": null,
@@ -2408,5 +2513,5 @@
    }
   ]
  },
- "created": "2026-11-29T03:22:52-0600"
+ "created": "2026-11-29T04:03:29-0600"
 }

@@ -68,8 +68,9 @@ initial pose 2.24, 2.63, −91.5°).
 **With the room prompt, Opus reproduced the coded procedure.** It made the procedure's decision at every one of the
 254 steps compared, its estimation tool calls matched the procedure's with F1 0.99–1.00 (0.79–0.94 with the study
 prompt, whose 2.0 m rule rejects what the procedure accepts), and the procedure replayed on its observations ended
-within 0.2 cm of it on ep01 and ep02 (7.2 and 4.4 cm against 7.2 and 4.3). Its steps took longer than with the study prompt (median 21.3 against 15.1 s),
-with more detections to handle (335 against 148 over the set).
+within 0.2 cm of it on ep01 and ep02 (7.2 and 4.4 cm against 7.2 and 4.3). Its steps took longer than in the
+study-prompt set (median 21.3 against 15.1 s), and it had more detections (335 against 148 over the set); the sets are
+unpaired, so neither difference is attributed to the prompt.
 
 ## The sets side by side (by start)
 
@@ -122,8 +123,8 @@ The truths, as in the B2 analysis:
   `tools/recompute_truth.py` at the batch's slip sigma (0.3 per m), it equals the logged truth within 0.05 mm in
   every episode, as it should.
 - **Headings.** The end circle's heading is not a reference: it comes from views placed by turns that slip. The
-  tracked heading sits 6.0° and 8.4° clockwise of it here (3–7° in the nine B2 circles). So headings are given only
-  against the tracked truth.
+  tracked heading sits 6.0° and 8.4° clockwise of it in prompt20's circles and 5.1° and 5.4° in prompt30's (3–7° in the
+  nine B2 circles). So headings are given only against the tracked truth.
 
 ## Same definitions as the real B2 analysis, and what does not carry over
 
@@ -245,20 +246,24 @@ circle:
   3.0 m limit, ended 41.5 cm from the circle. So on this one episode, using the far detections as the procedure does
   would not have ended nearer the circle.
 
-## Deviations (stated in the report)
+## Deviations (the report's deviations 7 and 13 to 16, and V-G)
 
-1. **New right motor, scale by tags and gyro.** The right motor was replaced after the nine B2 episodes, so the Opus
+1. **New right motor, scale from the counts and the gyro** (report deviation 13). The right motor was replaced after the nine B2 episodes, so the Opus
    episodes ran on a new right motor. Its encoder scale is 19,804 → 19,425 counts per m. It was measured from the
    wall-tag ranges and the gyro, with the unchanged left wheel's tape value as the reference, not with tape
    ([`../../M3.T6/floor-check-2026-11-28.md`](../../M3.T6/floor-check-2026-11-28.md), F4). The stand test with the new
    motor passed ([`../../M3.T6/stand-test-2026-11-28.md`](../../M3.T6/stand-test-2026-11-28.md)).
-2. **Firmware.** All three Opus episodes ran on Pico firmware `buildK2s_b5ab4159` (static address; flashed on
-   2026-11-25 at 12:52, after the B2 episodes, which ran on `buildK2a_d485d7ab`).
-   - On 2026-11-28 it stayed up past 60 minutes (floor-check record).
-   - The recorder's session README prints `buildK2a_d485d7ab` in its firmware field. That field is
-     `record_session.sh`'s default (`BM_PICO_BUILD`), not read from the chip; the stand test of 2026-11-28 records
-     K2s, and the chip was not re-read.
-3. **The study prompt, not the room prompt, in opus-real-01 (prompt20).**
+2. **Firmware** (report deviation 7). Both Opus batches ran after the flash of 2026-11-25 at 12:52 (`buildK2s_b5ab4159`,
+   static address); the B2 episodes ran before it, on `buildK2a_d485d7ab`.
+   - **This is inferred, not read from the chip.** The chip publishes no build id and was not re-read, and no reflash
+     since is recorded (`CONTEXT.md`). The recorder's session README prints `buildK2a_d485d7ab` in its firmware field;
+     that field was `record_session.sh`'s stale default (`BM_PICO_BUILD`). The stand test of 2026-11-28 records K2s.
+   - **The car's own telemetry** (`backend/steps.jsonl`, `car_state`, at every step of both sets): `boots` 0 and one
+     micro-ROS session throughout. The uptime runs continuously from 2.5 h at opus-real-01's first step to 5.8 h
+     (20,926,114 ms) at opus-real-02's last, matching the wall clock across the gap between the batches. So the Pico
+     did not reboot from before the first batch to the end of the second. The 61-minute reading of 2026-11-28
+     (floor-check record, prose only) is an earlier check.
+3. **The study prompt, not the room prompt, in opus-real-01 (prompt20)** (report deviation 14).
    - The batches (real, both rehearsals and the smoke test) ran `prompts/robot_system_prompt_v3.3.txt`, whose rule 3
      rejects detections beyond 2.0 m. `tools/car_batch.py` defaults `--prompt` to it, and the arguments gave none.
    - The design values were the real runs' (`configs/dv-real.json`, 3.0 m) and `--max-range` was 3.0, so detections
@@ -274,22 +279,29 @@ circle:
      Because the rehearsals had the same prompt, R1 holds for that set.
    - Xiaohui chose to rerun the three episodes with the room prompt: opus-real-02, whose config hash reproduces with
      the room prompt (`807e29927b2b`). It is the primary set.
-4. **ep02 has no end circle** (above).
-5. **ep03 was resumed after a guard halt, with the car moved by Xiaohui** (above). Its start pose came from the
+4. **prompt20 ep02 has no end circle** (above; report V-G).
+5. **prompt20 ep03 was resumed after a guard halt, with the car moved by Xiaohui** (above; report V-G). opus-real-02
+   also started where Xiaohui had put the car, located by one camera look (report IV-D, item 3). Before it, a dry start
+   check (`opus-real-02-startcheck-b2`, simulated car, 0 moves) had refused the pose near where opus-real-01 left the
+   car (1.09, 4.38 m): `guard_blocked`, 0.25 m around the sweep circle where the first circle needs 0.65 m. Its start pose came from the
    batch's own circles, as for every episode. The first circle of the resumed run started from the camera look, not
    from a taped pose.
-6. **No R1 rehearsal for opus-real-02 (prompt30).** Xiaohui's decision, to save cost and time ("skip the rehearsal
+6. **No R1 rehearsal for opus-real-02 (prompt30)** (report deviation 15). Xiaohui's decision, to save cost and time ("skip the rehearsal
    ... to avoid extra cost and time"). Its episodes have no simulated counterpart; the prompt20 rehearsal ran the
    other prompt.
-7. **opus-real-02 ep03 ended by the 60-minute episode cap**, a run limit set before the batches, not a fault of the car
+7. **opus-real-02 ep03 ended by the 60-minute episode cap** (report deviation 16), a run limit set before the batches, not a fault of the car
    or the agent; no end circle (above).
 
 ## What is not established, and what not to conclude
 
 - **n = 3 per set, one model, one room, one night.** No comparison here is a test, and nothing orders Opus against the coded
   procedure on the car. There is no paired procedure episode, and the replayed procedure saw Opus's moves.
-- **Not that the 2.0 m limit caused ep03's error.** Replayed with 3.0 m, the procedure ended farther off on that
-  episode. A run with the room prompt was not made.
+- **Not that the 2.0 m limit caused prompt20 ep03's error.** Replayed with 3.0 m, the procedure ended farther off on
+  that episode. A room-prompt run from the same pose was not made: the rerun's S4 started elsewhere and was stopped by
+  the episode cap.
+- **Not that the prompt decided how S2 ended.** prompt20's S2 ended asking for help and prompt30's ended with DONE, but
+  each set drove its own path from the pose its transit reached, an hour apart (n = 1 each, unpaired). The refused-turn
+  rule is the same in both prompts.
 - **The end circle is not independent ground truth.** It shares the camera, the tags and the world file with Opus's
   estimates, its ranges read 1.2–1.7 % short, and nothing checks it (as in the B2 analysis).
 - **ep02 says nothing about accuracy at the end** beyond the tracked truth. Its result is the ending: asked twice,
@@ -298,13 +310,19 @@ circle:
 ## Files
 
 - `closed_loop_car.py`: the analysis (Python 3.10+, the repository's `beaconmind` package).
-  `python3 course-project/evidence/M3/M3.T18/closed-loop-2026-11-29/closed_loop_car.py --data <data root>`.
-  - The data root holds `batches/opus-real-01`, `batches/opus-real-01-dry` and `batches/opus-real-01-dry-ep3`. On
-    the Spark it is `course-project/data`, git-ignored.
-  - On the Mac it ran on `course-project/data/m3t18`: copies of those folders taken by `tar` over ssh, without the
-    phone video and the bags. All 73 JSON and JSONL files of the four Opus batch folders have the same sha256 as on
-    the Spark (checked 2026-11-29). `result.json` keeps each manifest's and seed log's sha12 under `inputs`.
-- `result.json`, `result.md`: its output.
+  `python3 course-project/evidence/M3/M3.T18/closed-loop-2026-11-29/closed_loop_car.py --data <data root> [--set ...]`.
+  - The data root holds `batches/opus-real-01`, `batches/opus-real-01-dry`, `batches/opus-real-01-dry-ep3` and
+    `batches/opus-real-02`. For the move logs it also holds the recorder sessions `real/20261128-235828-batch-opus-real-01`,
+    `real/20261129-004646-batch-opus-real-01` and `real/20261129-012602-batch-opus-real-02` (their `moves/` folders).
+    On the Spark it is `course-project/data`, git-ignored.
+  - On the Mac it ran on `course-project/data/m3t18`: copies taken by `tar` over ssh, without the phone video and the
+    bags. Checked by sha256 against the Spark on 2026-11-29: every `*.json*` file (JSON and JSONL, found by `find -name
+    '*.json*'`) of `opus-real-01`, `-01-dry`, `-01-dry-ep3` and `opus-smoke-20261128` (73 files), then of
+    `opus-real-02` (24 files). `result.json` keeps each manifest's and seed log's sha12 under `inputs`.
+- `result.json`, `result.md`: its output. Per set it also holds the move logs' results (`car_moves`: 426 and 578
+  moves, all `done`, none flagged stalled or bumped), the Pico's telemetry over the episodes (`pico`: `boots` 0, one
+  micro-ROS session, uptime continuous across both batches, 5.8 h at the end), each episode's steps where the frozen
+  procedure decides otherwise (`procedure_departures`) and its slip-flagged steps.
 - `procedure-replay-<set>.json`, `.md`, `procedure-run-<set>.json`: the coded procedure replayed on each set's
   DONE episodes (prompt20: ep01 and ep03).
   - Commands (here for prompt20, with `real-02` and `prompt30` for the other set):
