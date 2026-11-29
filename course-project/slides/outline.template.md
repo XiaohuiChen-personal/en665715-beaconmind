@@ -146,7 +146,7 @@ Layout: Two Column
 **Room prompt (primary)**
 - S1: {{closedloop.prompt30.s1.outcome}}, {{closedloop.prompt30.s1.steps}} steps, end error {{closedloop.prompt30.s1.end-error}}
 - S2: {{closedloop.prompt30.s2.outcome}}, {{closedloop.prompt30.s2.steps}} steps, end error {{closedloop.prompt30.s2.end-error}}
-- S4: {{closedloop.prompt30.s4.outcome}}, {{closedloop.prompt30.s4.steps}} steps, {{closedloop.prompt30.s4.tags}} tags, no end circle
+- S4: still exploring, {{closedloop.prompt30.s4.outcome}}, {{closedloop.prompt30.s4.steps}} steps
 - Opus made the procedure's decision at {{closedloop.prompt30.decision-agree}} of {{closedloop.prompt30.decision-compared}} steps
 - {{closedloop.prompt30.refused}} moves refused; US${{closedloop.prompt30.cost-usd}}
 ### Right
@@ -158,15 +158,15 @@ Layout: Two Column
 ~ The demo video shows episode S1 of the {{closedloop.prompt20.prompt-limit-m}} m set, beside its rehearsal in simulation.
 ### Notes
 (70 s) The replay is open loop: the procedure chose every move. So after the right motor was replaced, Claude Opus 5.5
-drove the car itself from starts S1, S2 and S4: it chose each move, and the validator checked each one. The primary set
+drove the car itself from starts S1, S2 and S4, each move checked by the validator. The primary set
 uses the room prompt; to save cost and time it was not rehearsed in simulation first. S1 and S2 ended with DONE,
 {{closedloop.prompt30.s1.end-error-cm}} and {{closedloop.prompt30.s2.end-error-cm}} centimeters from the end circle, where dead reckoning was
 {{closedloop.prompt30.s1.b0-end-error-cm}} and {{closedloop.prompt30.s2.b0-end-error-cm}} off. S4 was still exploring when the episode time limit
-stopped it. No move was refused, and Opus made the coded procedure's decision at {{closedloop.prompt30.decision-agree}} of
+stopped it, so it has no end circle; its map held {{closedloop.prompt30.s4.tags}} tags. No move was refused, and Opus made the coded procedure's decision at {{closedloop.prompt30.decision-agree}} of
 {{closedloop.prompt30.decision-compared}} steps. The supplementary set ran with the study prompt's {{closedloop.prompt20.prompt-limit-m}} meter range rule by a launch
 error; it was rehearsed first, and every rehearsal finished. Its S2 ended near a wall where no move was allowed. The
 agent did not force one: it asked the operator, "should I wait for you to clear me or stop?", and the harness ended the
-episode. The car hit nothing.
+episode.
 [DEMO VIDEO: if the video plays inside the talk, play it here, after this slide: episode S1 of the {{closedloop.prompt20.prompt-limit-m}} meter set on the
 car, beside its rehearsal in simulation; silent with captions, 3 to 5 minutes, not counted in the slide time. Then go
 on to slide 8.]

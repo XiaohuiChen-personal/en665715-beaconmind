@@ -147,7 +147,7 @@ Layout: Two Column
 **Room prompt (primary)**
 - S1: DONE, 59 steps, end error 7.2 cm
 - S2: DONE, 64 steps, end error 4.3 cm
-- S4: halted at the 60-minute episode cap, 132 steps, 17 tags, no end circle
+- S4: still exploring, halted at the 60-minute episode cap, 132 steps
 - Opus made the procedure's decision at 254 of 254 steps
 - 0 moves refused; US$21.87
 ### Right
@@ -159,15 +159,15 @@ Layout: Two Column
 ~ The demo video shows episode S1 of the 2.0 m set, beside its rehearsal in simulation.
 ### Notes
 (70 s) The replay is open loop: the procedure chose every move. So after the right motor was replaced, Claude Opus 5.5
-drove the car itself from starts S1, S2 and S4: it chose each move, and the validator checked each one. The primary set
+drove the car itself from starts S1, S2 and S4, each move checked by the validator. The primary set
 uses the room prompt; to save cost and time it was not rehearsed in simulation first. S1 and S2 ended with DONE,
 7.2 and 4.3 centimeters from the end circle, where dead reckoning was
 20.8 and 35.8 off. S4 was still exploring when the episode time limit
-stopped it. No move was refused, and Opus made the coded procedure's decision at 254 of
+stopped it, so it has no end circle; its map held 17 tags. No move was refused, and Opus made the coded procedure's decision at 254 of
 254 steps. The supplementary set ran with the study prompt's 2.0 meter range rule by a launch
 error; it was rehearsed first, and every rehearsal finished. Its S2 ended near a wall where no move was allowed. The
 agent did not force one: it asked the operator, "should I wait for you to clear me or stop?", and the harness ended the
-episode. The car hit nothing.
+episode.
 [DEMO VIDEO: if the video plays inside the talk, play it here, after this slide: episode S1 of the 2.0 meter set on the
 car, beside its rehearsal in simulation; silent with captions, 3 to 5 minutes, not counted in the slide time. Then go
 on to slide 8.]
