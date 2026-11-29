@@ -12,7 +12,18 @@ doing any course-project work and update it at the end of every course-project s
 
 ## 2026-11-28 — new right motor: stand test and floor check pass, new right-wheel scale, closed-loop Opus batch (newest paragraph first)
 
-**STATE AT ABOUT 03:45 CST 2026-11-29: report, slides and demo video drafted; an independent review of the report is
+**FINAL STATE, about 04:25 CST 2026-11-29: report, slides and demo video done and reviewed.** An independent reviewer
+recomputed every closed-loop number from fresh copies of the raw batch data and found 25 issues (1 error: the coded
+procedure lacks more than "two clauses"; 5 overclaims; 4 inconsistencies; 15 minor), all answered (`b26ecf2`, slides
+`f2a5100`/`9bd397f` and private `3142a5c`, video `72fcc29`/`7895ce3`); its verification pass found 24 of 25 resolved, 1
+partly (accepted) and 3 new minor items, fixed in `05539db`. Report 18 pages, `--pending` 0, `--check` up to date.
+Recorder sessions after 2026-11-25 12:52 label the Pico `buildK2a_d485d7ab` from a stale default; the default is now
+`buildK2s_b5ab4159` (`062d937`); the chip reports no build id. **Spark: every `bm-*` service stopped at Xiaohui's word
+(car off): micro-ROS agent, camera relay, STOP key, batch tmux; no container or tmux left. The project latch is still
+SET (`episode_wall_clock` of opus-real-02): the next car session clears it after looking at the car, and starts the
+agent, relay and STOP key first.**
+
+**Earlier state (about 03:45 CST): report, slides and demo video drafted; an independent review of the report was
 running.** Primary closed-loop set = **`opus-real-02`** (room prompt `robot_system_prompt_v3.3-room.txt`, sha12
 `807e29927b2b`, batch `65098a5eafa3`, 01:26–03:20 CST, unattended, US$21.87): S1 DONE 59 steps, end-circle error
 7.2 cm (dead reckoning 20.8); S2 DONE 64 steps, 4.3 cm (35.8); S4 stopped by the batch's 60-minute episode cap
