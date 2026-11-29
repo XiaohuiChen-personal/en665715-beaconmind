@@ -12,6 +12,26 @@ doing any course-project work and update it at the end of every course-project s
 
 ## 2026-11-28 — new right motor: stand test and floor check pass, new right-wheel scale, closed-loop Opus batch (newest paragraph first)
 
+**CLOSED-LOOP OPUS BATCH `opus-real-01` COMPLETE (2026-11-29 01:04 CST, exit 0; batch `ce1e244b17f2`, Spark at
+`a4a8505`).** Three Claude Opus 5.5 episodes on the real car, US$8.72, 426 moves sent: **ep01 S1 DONE after 55 steps,
+final pose error 0.05 m / 1°** (filmed; recorder session `20261128-235828-batch-opus-real-01`, phone clip
+`phone/IMG_8465.MOV` there, 17.9 GB, sha256 `034b2f79…18e47d`, Xiaohui's copy in `~/Downloads` on the Mac); **ep02 S2
+ended by `no_progress` after 46 steps** (0.08 m / 1°): Opus drove to about 0.37 m from the 295 cm wall near the entrance
+corner, where the validator blocked forward, backward and turns; it asked the operator twice ("should I wait for you to
+clear me or stop?") and the harness ended the episode after 3 steps without a move; the batch's end circle was then
+refused by its guard (`guard_blocked`, 0.19 m from the edge), so **ep02 has no end-circle truth**; no contact. Xiaohui
+chose to continue: car lifted to the floor-check spot, located by one camera look (session
+`20261129-003827-locate-before-ep3`: 4 tags, 2.25, 2.73, −88.5°), S4 rehearsed from that pose
+(`data/batches/opus-real-01-dry-ep3`, DONE 42 steps, US$1.71), halt and latch cleared under Xiaohui's name, batch
+resumed (`--initial-pose 2.25,2.73,-88.5`; recorder `20261129-004646-batch-opus-real-01`); **ep03 S4 DONE after 43 steps,
+0.16 m / 4°** (against the tracked truth; the end-circle comparison is still to compute). Rehearsals: `opus-real-01-dry`
+3 of 3 DONE (54, 120, 43 steps; 3, 1, 2 cm; US$14.51), smoke test US$0.10. Spend tonight about US$25 in all. **Next:**
+the end-circle errors, latency and refusals per episode into an evidence record (`evidence/M3/M3.T18/`), the report's
+rows 6 and 7, Table II's footnote, Fig. 1's validator, the motor deviation (B2 set on the old right motor, Opus
+episodes on the new one with the tag-measured scale), one review pass; the slides; the demo video (agent `video`
+started 00:58, briefed: 3:00–5:00 hard, phone video with the car camera beside it, short captions, silent, the
+rehearsal of S1 preferred as the simulator part).
+
 **Closed-loop Opus batch: plan and gates (Xiaohui, about 22:20 CST: full Opus rehearsal, then the real batch
 tonight).** Three episodes of Claude Opus 5.5 on the car, starts S1, S2, S4 in that order (Claude's choice under the
 delegation: S1 first for the filmed demo take, 0.4 m from where the car stands; each start has two or more real B2
