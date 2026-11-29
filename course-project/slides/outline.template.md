@@ -148,23 +148,25 @@ Layout: Two Column
 - S2: {{closedloop.prompt30.s2.outcome}}, {{closedloop.prompt30.s2.steps}} steps, end error {{closedloop.prompt30.s2.end-error}}
 - S4: still exploring, {{closedloop.prompt30.s4.outcome}}, {{closedloop.prompt30.s4.steps}} steps
 - Opus made the procedure's decision at {{closedloop.prompt30.decision-agree}} of {{closedloop.prompt30.decision-compared}} steps
-- {{closedloop.prompt30.refused}} moves refused; US${{closedloop.prompt30.cost-usd}}
+- {{closedloop.prompt30.refused}} move calls refused; US${{closedloop.prompt30.cost-usd}}
 ### Right
 **Study prompt, {{closedloop.prompt20.prompt-limit-m}} m rule (supplementary)**
 - S1: {{closedloop.prompt20.s1.outcome}}, {{closedloop.prompt20.s1.steps}} steps, end error {{closedloop.prompt20.s1.end-error}}
 - S4: {{closedloop.prompt20.s4.outcome}}, {{closedloop.prompt20.s4.steps}} steps, end error {{closedloop.prompt20.s4.end-error}}
-- S2: boxed in near a wall after {{closedloop.prompt20.s2.steps}} steps; it asked the operator for help
-- Rehearsed first: {{closedloop.prompt20.rehearsal}}; US${{closedloop.prompt20.cost-usd}}
+- S2: {{closedloop.prompt20.s2.outcome}}, {{closedloop.prompt20.s2.steps}} steps
+- Rehearsed first: {{closedloop.prompt20.rehearsal}}
+- US${{closedloop.prompt20.cost-usd}} on the car
 ~ The demo video shows episode S1 of the {{closedloop.prompt20.prompt-limit-m}} m set, beside its rehearsal in simulation.
 ### Notes
-(70 s) The replay is open loop: the procedure chose every move. So after the right motor was replaced, Claude Opus 5.5
-drove the car itself from starts S1, S2 and S4, each move checked by the validator. The primary set
+(70 s) In the replay the procedure chose every move. After the right motor was replaced, Opus drove the car itself
+from starts S1, S2 and S4. The primary set
 uses the room prompt; to save cost and time it was not rehearsed in simulation first. S1 and S2 ended with DONE,
 {{closedloop.prompt30.s1.end-error-cm}} and {{closedloop.prompt30.s2.end-error-cm}} centimeters from the end circle, where dead reckoning was
 {{closedloop.prompt30.s1.b0-end-error-cm}} and {{closedloop.prompt30.s2.b0-end-error-cm}} off. S4 was still exploring when the episode time limit
-stopped it, so it has no end circle; its map held {{closedloop.prompt30.s4.tags}} tags. No move was refused, and Opus made the coded procedure's decision at {{closedloop.prompt30.decision-agree}} of
+stopped it, so it has no end circle; its map held {{closedloop.prompt30.s4.tags}} tags. No move call was refused (the halt overtook {{closedloop.prompt30.executor-refused}} turn, which was not run), and Opus made the coded procedure's decision at {{closedloop.prompt30.decision-agree}} of
 {{closedloop.prompt30.decision-compared}} steps. The supplementary set ran with the study prompt's {{closedloop.prompt20.prompt-limit-m}} meter range rule by a launch
-error; it was rehearsed first, and every rehearsal finished. Its S2 ended near a wall where no move was allowed. The
+error; it was rehearsed first, for US${{closedloop.prompt20.rehearsal.cost-usd}}, and every rehearsal finished. Its S2 ended near a wall where no move was
+allowed. The
 agent did not force one: it asked the operator, "should I wait for you to clear me or stop?", and the harness ended the
 episode.
 [DEMO VIDEO: if the video plays inside the talk, play it here, after this slide: episode S1 of the {{closedloop.prompt20.prompt-limit-m}} meter set on the
@@ -177,17 +179,17 @@ Layout: One Column
 > Found in the batches' records; none was a hypothesis.
 - The carpet: toward the doors the car covered {{slip.north.down}} of the distance it counted, the other way {{slip.south.down}}
 - So dead reckoning ended {{real.b0.median}} cm off (median), against {{reh.b0.final}} cm in the simulated room; tag fixes corrected most of it
-- A prompt rule the simulator never set off (zero a slipping move) fired {{real.sliprule.n}} times on the car
-- Closed loop: with the {{closedloop.prompt20.prompt-limit-m}} m rule S2 ended boxed in on the car (its rehearsal finished) and the agent asked for help; with the room prompt S2 finished
+- A prompt rule the simulator never set off (zero a slipping move) fired {{real.sliprule.n}} times in the replayed car logs
+- Closed loop, first batch: S2's rehearsal finished; on the car S2 ended near a wall where no move was allowed, and the agent asked for help
 ### Notes
 (55 s) What did the car show that the simulator did not? First the floor. Going toward the doors, the car covered
 only {{slip.north.down}} of the distance its wheels counted; going the other way, {{slip.south.down}}. The cause is
 not established, and no simulator here modeled it. So dead reckoning
 ended a median {{real.b0.median}} centimeters off, against {{reh.b0.final}} in the simulated room, and the tag fixes
 corrected most of it. Second, a prompt rule the simulator never triggered, zero a move flagged as slipping, fired
-{{real.sliprule.n}} times, and made the models' largest shared departure from the procedure. Third, in the closed-loop set with the {{closedloop.prompt20.prompt-limit-m}} meter rule:
-from the same start, the rehearsal finished, but the car's path ended against a wall, and there the agent asked for
-help instead of forcing a move. With the room prompt, S2 finished.
+{{real.sliprule.n}} times in the replayed logs, and made the models' largest shared departure from the procedure. Third, in closed loop, in the first batch:
+S2's rehearsal finished, but on the car S2 ended near a wall where no move was allowed, and there the agent asked for
+help instead of forcing a move.
 
 ## Slide 9 — Limitations
 Layout: One Column
@@ -210,16 +212,15 @@ Layout: One Column
 - With geometry in tools and the procedure in the prompt, Opus 5.5 and Qwen3.8 beat dead reckoning: supported statistically, not practically
 - They did it by executing the procedure, which a short program also does at negligible cost
 - On the real logs the ordering held; Gemma 4 again fell behind by asserting poses
-- In closed loop on the car Opus finished {{closedloop.prompt30.done}} of {{closedloop.prompt30.n}} explorations, making the procedure's decision at every step
-- With the {{closedloop.prompt20.prompt-limit-m}} m rule, boxed in near a wall, it asked the operator for help
+- In closed loop on the car, with the room prompt, Opus finished {{closedloop.prompt30.done}} of {{closedloop.prompt30.n}} explorations and made the procedure's decision at {{closedloop.prompt30.decision-agree}} of {{closedloop.prompt30.decision-compared}} steps
+- In the first batch, near a wall where no move was allowed, it asked the operator for help
 - Next: what an LLM adds when the rules do not fit (close duplicates, hidden tags, operator requests)
 ### Notes
 (55 s) To conclude. With the geometry in tools and the procedure in the prompt, two capable models kept a pose
 estimate better than dead reckoning, by {{h1.opus.gain}} and {{h1.qwen.gain}} centimeters: supported statistically,
-not practically. They did it by executing the procedure, which a short program does at negligible cost, and the model
-that skipped its tools failed. On the real logs the same ordering held. In closed loop on the car, Opus finished
-{{closedloop.prompt30.done}} of {{closedloop.prompt30.n}} explorations and made the procedure's decision at every step; with the {{closedloop.prompt20.prompt-limit-m}} meter rule, boxed in
-by a wall, it asked the operator for help instead of forcing a move. So the coded procedure is the baseline to
+not practically. They did it by executing the procedure, which a short program does at negligible cost. On the real logs the same ordering held. In closed loop on the car, with the room prompt, Opus
+finished {{closedloop.prompt30.done}} of {{closedloop.prompt30.n}} explorations and made the procedure's decision at {{closedloop.prompt30.decision-agree}} of {{closedloop.prompt30.decision-compared}} steps; in the first
+batch, near a wall where no move was allowed, it asked the operator for help instead of forcing a move. So the coded procedure is the baseline to
 beat, and what a model adds when the rules do not fit, close duplicates, hidden tags, operator requests, is the next
 test.
 

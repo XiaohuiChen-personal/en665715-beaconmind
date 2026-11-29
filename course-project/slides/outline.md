@@ -149,23 +149,25 @@ Layout: Two Column
 - S2: DONE, 64 steps, end error 4.3 cm
 - S4: still exploring, halted at the 60-minute episode cap, 132 steps
 - Opus made the procedure's decision at 254 of 254 steps
-- 0 moves refused; US$21.87
+- 0 move calls refused; US$21.87
 ### Right
 **Study prompt, 2.0 m rule (supplementary)**
 - S1: DONE, 55 steps, end error 9.1 cm
 - S4: DONE, 43 steps, end error 23.0 cm
-- S2: boxed in near a wall after 46 steps; it asked the operator for help
-- Rehearsed first: 4 of 4 DONE; US$8.72
+- S2: asked for help, 46 steps
+- Rehearsed first: 4 of 4 DONE
+- US$8.72 on the car
 ~ The demo video shows episode S1 of the 2.0 m set, beside its rehearsal in simulation.
 ### Notes
-(70 s) The replay is open loop: the procedure chose every move. So after the right motor was replaced, Claude Opus 5.5
-drove the car itself from starts S1, S2 and S4, each move checked by the validator. The primary set
+(70 s) In the replay the procedure chose every move. After the right motor was replaced, Opus drove the car itself
+from starts S1, S2 and S4. The primary set
 uses the room prompt; to save cost and time it was not rehearsed in simulation first. S1 and S2 ended with DONE,
 7.2 and 4.3 centimeters from the end circle, where dead reckoning was
 20.8 and 35.8 off. S4 was still exploring when the episode time limit
-stopped it, so it has no end circle; its map held 17 tags. No move was refused, and Opus made the coded procedure's decision at 254 of
+stopped it, so it has no end circle; its map held 17 tags. No move call was refused (the halt overtook 1 turn, which was not run), and Opus made the coded procedure's decision at 254 of
 254 steps. The supplementary set ran with the study prompt's 2.0 meter range rule by a launch
-error; it was rehearsed first, and every rehearsal finished. Its S2 ended near a wall where no move was allowed. The
+error; it was rehearsed first, for US$16.22, and every rehearsal finished. Its S2 ended near a wall where no move was
+allowed. The
 agent did not force one: it asked the operator, "should I wait for you to clear me or stop?", and the harness ended the
 episode.
 [DEMO VIDEO: if the video plays inside the talk, play it here, after this slide: episode S1 of the 2.0 meter set on the
@@ -178,17 +180,17 @@ Layout: One Column
 > Found in the batches' records; none was a hypothesis.
 - The carpet: toward the doors the car covered 0.827 of the distance it counted, the other way 1.018
 - So dead reckoning ended 38.2 cm off (median), against 2.6 cm in the simulated room; tag fixes corrected most of it
-- A prompt rule the simulator never set off (zero a slipping move) fired 4 times on the car
-- Closed loop: with the 2.0 m rule S2 ended boxed in on the car (its rehearsal finished) and the agent asked for help; with the room prompt S2 finished
+- A prompt rule the simulator never set off (zero a slipping move) fired 4 times in the replayed car logs
+- Closed loop, first batch: S2's rehearsal finished; on the car S2 ended near a wall where no move was allowed, and the agent asked for help
 ### Notes
 (55 s) What did the car show that the simulator did not? First the floor. Going toward the doors, the car covered
 only 0.827 of the distance its wheels counted; going the other way, 1.018. The cause is
 not established, and no simulator here modeled it. So dead reckoning
 ended a median 38.2 centimeters off, against 2.6 in the simulated room, and the tag fixes
 corrected most of it. Second, a prompt rule the simulator never triggered, zero a move flagged as slipping, fired
-4 times, and made the models' largest shared departure from the procedure. Third, in the closed-loop set with the 2.0 meter rule:
-from the same start, the rehearsal finished, but the car's path ended against a wall, and there the agent asked for
-help instead of forcing a move. With the room prompt, S2 finished.
+4 times in the replayed logs, and made the models' largest shared departure from the procedure. Third, in closed loop, in the first batch:
+S2's rehearsal finished, but on the car S2 ended near a wall where no move was allowed, and there the agent asked for
+help instead of forcing a move.
 
 ## Slide 9 — Limitations
 Layout: One Column
@@ -211,16 +213,15 @@ Layout: One Column
 - With geometry in tools and the procedure in the prompt, Opus 5.5 and Qwen3.8 beat dead reckoning: supported statistically, not practically
 - They did it by executing the procedure, which a short program also does at negligible cost
 - On the real logs the ordering held; Gemma 4 again fell behind by asserting poses
-- In closed loop on the car Opus finished 2 of 3 explorations, making the procedure's decision at every step
-- With the 2.0 m rule, boxed in near a wall, it asked the operator for help
+- In closed loop on the car, with the room prompt, Opus finished 2 of 3 explorations and made the procedure's decision at 254 of 254 steps
+- In the first batch, near a wall where no move was allowed, it asked the operator for help
 - Next: what an LLM adds when the rules do not fit (close duplicates, hidden tags, operator requests)
 ### Notes
 (55 s) To conclude. With the geometry in tools and the procedure in the prompt, two capable models kept a pose
 estimate better than dead reckoning, by 2.83 and 4.00 centimeters: supported statistically,
-not practically. They did it by executing the procedure, which a short program does at negligible cost, and the model
-that skipped its tools failed. On the real logs the same ordering held. In closed loop on the car, Opus finished
-2 of 3 explorations and made the procedure's decision at every step; with the 2.0 meter rule, boxed in
-by a wall, it asked the operator for help instead of forcing a move. So the coded procedure is the baseline to
+not practically. They did it by executing the procedure, which a short program does at negligible cost. On the real logs the same ordering held. In closed loop on the car, with the room prompt, Opus
+finished 2 of 3 explorations and made the procedure's decision at 254 of 254 steps; in the first
+batch, near a wall where no move was allowed, it asked the operator for help instead of forcing a move. So the coded procedure is the baseline to
 beat, and what a model adds when the rules do not fit, close duplicates, hidden tags, operator requests, is the next
 test.
 
