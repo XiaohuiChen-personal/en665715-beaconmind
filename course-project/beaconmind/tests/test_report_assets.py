@@ -131,22 +131,25 @@ def test_readme_table_matches_the_evidence(numbers):
 
 
 def test_closed_loop_on_the_car_matches_its_record(src, numbers):
-    """The closed-loop.* keys are the M3.T18 record's: per episode, the totals and the R1 rehearsals.
+    """The closedloop.<set>.* keys are the M3.T18 record's: per episode (by start), the totals and the R1 rehearsals.
     AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-29."""
-    C = src["car_cl"]
-    car = [e for e in C["episodes"] if e["label"] == "car"]
-    assert numbers["closed-loop.n"] == "3" and numbers["closed-loop.done"] == "2"
-    assert int(numbers["closed-loop.steps"]) == sum(e["summary"]["steps"] for e in car)
-    assert numbers["closed-loop.refused"] == numbers["closed-loop.estops"] == "0"
-    assert numbers["closed-loop.cost"] == "%.2f" % C["batch"]["car"]["spent_usd"]
-    for i, e in enumerate(car, 1):
-        assert plain(numbers["closed-loop.ep%d.tracked-cm" % i]) == pytest.approx(e["final_error"]["vs_tracked_m"] * 100, abs=0.051)
-        if e["final_error"]["vs_end_circle_m"] is None:
-            assert "closed-loop.ep%d.end-cm" % i not in numbers
-        else:
-            assert plain(numbers["closed-loop.ep%d.end-cm" % i]) == pytest.approx(e["final_error"]["vs_end_circle_m"] * 100, abs=0.051)
-    # the end-circle errors are also what tools/real_replay.py analyze gives for the live driver
-    proc = src["car_cl_proc"]["errors"]["B2"]
-    assert plain(numbers["closed-loop.ep1.end-cm"]) == pytest.approx(proc[str(car[0]["seed"])]["vs_end_circle_m"] * 100, abs=0.051)
-    assert plain(numbers["closed-loop.ep3.end-cm"]) == pytest.approx(proc[str(car[2]["seed"])]["vs_end_circle_m"] * 100, abs=0.051)
+    for name, S in src["car_cl"]["sets"].items():
+        p = "closedloop.%s." % name
+        assert numbers[p + "n"] == str(len(S["episodes"]))
+        assert int(numbers[p + "steps"]) == sum(e["summary"]["steps"] for e in S["episodes"])
+        assert numbers[p + "cost-usd"] == "%.2f" % S["batch"]["spent_usd"]
+        for e in S["episodes"]:
+            q = p + e["scenario"].lower() + "."
+            assert plain(numbers[q + "tracked-error-cm"]) == pytest.approx(e["final_error"]["vs_tracked_m"] * 100, abs=0.051)
+            if e["final_error"]["vs_end_circle_m"] is None:
+                assert q + "end-error-cm" not in numbers and numbers[q + "end-error"].startswith("none")
+            else:
+                assert plain(numbers[q + "end-error-cm"]) == pytest.approx(e["final_error"]["vs_end_circle_m"] * 100, abs=0.051)
+            # the end-circle error is also what tools/real_replay.py analyze gives for the live driver
+            proc = src["car_cl_proc"].get(name, {}).get("errors", {}).get("B2", {})
+            if str(e["seed"]) in proc:
+                assert plain(numbers[q + "end-error-cm"]) == pytest.approx(proc[str(e["seed"])]["vs_end_circle_m"] * 100, abs=0.051)
+    S = src["car_cl"]["sets"]["prompt20"]
+    assert numbers["closedloop.prompt20.prompt-limit-m"] == "2.0" and numbers["closedloop.prompt20.rehearsal"] == "4 of 4 DONE"
+    assert numbers["closedloop.prompt20.band2-3-rejected"] == numbers["closedloop.prompt20.band2-3"]
     assert numbers["motor.right.new"] == "{:,}".format(int(src["car"]["values"]["enc_ticks_per_m_right"]["value"]))

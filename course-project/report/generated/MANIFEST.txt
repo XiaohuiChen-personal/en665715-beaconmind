@@ -120,90 +120,126 @@ cl.opus.steps | 56 | evidence/M2/M2.T7/closed-loop/runs-final/claude-opus-5-5/se
 cl.opus.tags-found | 14 | evidence/M2/M2.T7/closed-loop/runs-final/claude-opus-5-5/seed_3000.summary.json map tags_found
 cl.prompt | robot\_system\_prompt\_v3.3-room.txt | evidence/M2/M2.T7/closed-loop/runs-final/*/run.json prompt_file
 cl.range-m | 3.0 | evidence/M2/M2.T7/closed-loop/runs-final/*/run.json env max_range
-closed-loop.asks | 2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json totals car asks (ASK decisions)
-closed-loop.b2.s1.max | 8.6 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json b2_same_start S1: the largest B2 error (cm)
-closed-loop.b2.s1.min | 1.3 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json b2_same_start S1: the smallest B2 error (cm)
-closed-loop.b2.s4.max | 23.2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json b2_same_start S4: the largest B2 error (cm)
-closed-loop.b2.s4.min | 7.2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json b2_same_start S4: the smallest B2 error (cm)
-closed-loop.beyond | 54 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json totals car range_limit beyond_prompt_limit (> 2.0 m; every one rejected by the agent)
-closed-loop.cost | 8.72 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json totals car cost_usd (= the batch's spend ledger)
-closed-loop.cycle.max | 30.1 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json totals car step_cycle_s max (s)
-closed-loop.cycle.median | 17.9 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json totals car step_cycle_s median (s)
-closed-loop.cycle.min | 9.7 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json totals car step_cycle_s min (s)
-closed-loop.cycle.p95 | 25.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json totals car step_cycle_s p95 (s)
-closed-loop.detections | 148 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json totals car range_limit detections
-closed-loop.done | 2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json totals car done (ended by DONE)
-closed-loop.ep1.b0-end-cm | 15.8 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep01-a1 b0_final_error vs_end_circle_m (m to cm)
-closed-loop.ep1.b0-tracked-cm | 7.9 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep01-a1 b0_final_error vs_tracked_m (m to cm)
-closed-loop.ep1.beyond | 11 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep01-a1 range_limit beyond_prompt_limit
-closed-loop.ep1.circle-tags | 8 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep01-a1 end_circle n_tags
-closed-loop.ep1.confirmed | 10 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep01-a1 map confirmed
-closed-loop.ep1.cost | 3.83 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep01-a1 cost_usd
-closed-loop.ep1.detections | 60 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep01-a1 range_limit detections
-closed-loop.ep1.end-cm | 9.1 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep01-a1 final_error vs_end_circle_m (m to cm)
-closed-loop.ep1.lat-median | 16.8 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep01-a1 decision_latency_s median
-closed-loop.ep1.moves | 54 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep01-a1 summary moves_executed
-closed-loop.ep1.proc-end-cm | 9.1 | evidence/M3/M3.T18/closed-loop-2026-11-29/procedure-replay.json errors procedure 1 vs_end_circle_m (the coded procedure replayed on Opus's observations)
-closed-loop.ep1.start | S1 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep01-a1 scenario
-closed-loop.ep1.steps | 55 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep01-a1 summary steps
-closed-loop.ep1.tags | 10 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep01-a1 map tags_found (an entry within 0.30 m of a surveyed tag of its ID)
-closed-loop.ep1.tracked-cm | 5.2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep01-a1 final_error vs_tracked_m (m to cm)
-closed-loop.ep2.b0-tracked-cm | 24.5 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep02-a1 b0_final_error vs_tracked_m (m to cm)
-closed-loop.ep2.beyond | 18 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep02-a1 range_limit beyond_prompt_limit
-closed-loop.ep2.confirmed | 7 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep02-a1 map confirmed
-closed-loop.ep2.cost | 3.03 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep02-a1 cost_usd
-closed-loop.ep2.detections | 56 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep02-a1 range_limit detections
-closed-loop.ep2.lat-median | 16.9 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep02-a1 decision_latency_s median
-closed-loop.ep2.moves | 43 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep02-a1 summary moves_executed
-closed-loop.ep2.start | S2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep02-a1 scenario
-closed-loop.ep2.steps | 46 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep02-a1 summary steps
-closed-loop.ep2.tags | 10 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep02-a1 map tags_found (an entry within 0.30 m of a surveyed tag of its ID)
-closed-loop.ep2.tracked-cm | 8.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep02-a1 final_error vs_tracked_m (m to cm)
-closed-loop.ep2.wall-m | 0.37 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json ep02-a1 end_to_wall m (tracked pose)
-closed-loop.ep3.b0-end-cm | 37.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep03-a1 b0_final_error vs_end_circle_m (m to cm)
-closed-loop.ep3.b0-tracked-cm | 31.7 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep03-a1 b0_final_error vs_tracked_m (m to cm)
-closed-loop.ep3.beyond | 25 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep03-a1 range_limit beyond_prompt_limit
-closed-loop.ep3.circle-tags | 7 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep03-a1 end_circle n_tags
-closed-loop.ep3.confirmed | 2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep03-a1 map confirmed
-closed-loop.ep3.cost | 1.86 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep03-a1 cost_usd
-closed-loop.ep3.det-steps | 18 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json ep03-a1 range_limit steps_with_detections
-closed-loop.ep3.detections | 32 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep03-a1 range_limit detections
-closed-loop.ep3.end-cm | 23.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep03-a1 final_error vs_end_circle_m (m to cm)
-closed-loop.ep3.fixes | 1 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json ep03-a1 pose_sources position_fix + beacon_fix
-closed-loop.ep3.lat-median | 10.3 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep03-a1 decision_latency_s median
-closed-loop.ep3.moves | 42 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep03-a1 summary moves_executed
-closed-loop.ep3.only-beyond | 11 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json ep03-a1 range_limit steps_with_only_detections_beyond
-closed-loop.ep3.proc-end-cm | 41.5 | evidence/M3/M3.T18/closed-loop-2026-11-29/procedure-replay.json errors procedure 3 vs_end_circle_m (the coded procedure replayed on Opus's observations)
-closed-loop.ep3.start | S4 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep03-a1 scenario
-closed-loop.ep3.steps | 43 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep03-a1 summary steps
-closed-loop.ep3.tags | 2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep03-a1 map tags_found (an entry within 0.30 m of a surveyed tag of its ID)
-closed-loop.ep3.tracked-cm | 16.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes car ep03-a1 final_error vs_tracked_m (m to cm)
-closed-loop.estops | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json totals car emergency_stops
-closed-loop.lat.max | 25.8 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json totals car decision_latency_s max (s)
-closed-loop.lat.median | 15.1 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json totals car decision_latency_s median (s)
-closed-loop.lat.min | 7.2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json totals car decision_latency_s min (s)
-closed-loop.lat.p95 | 22.3 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json totals car decision_latency_s p95 (s)
-closed-loop.moves | 139 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json totals car moves (executed in the episodes)
-closed-loop.n | 3 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json totals car episodes
-closed-loop.r1.b0-max-cm | 2.3 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json rehearsals: the largest B0 error against the simulator's own pose
-closed-loop.r1.beyond | 88 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json rehearsals range_limit beyond_prompt_limit
-closed-loop.r1.cost | 14.51 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json batch rehearsal spent_usd
-closed-loop.r1.detections | 243 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json rehearsals range_limit detections
-closed-loop.r1.ep1.end-cm | 2.7 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes rehearsal ep01-a1 final_error vs_end_circle_m (the simulated end circle)
-closed-loop.r1.ep1.sim-cm | 2.8 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes rehearsal ep01-a1 final_error vs_sim_truth_m (the simulator's own pose)
-closed-loop.r1.ep1.steps | 54 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes rehearsal ep01-a1 summary steps
-closed-loop.r1.ep2.end-cm | 1.8 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes rehearsal ep02-a1 final_error vs_end_circle_m (the simulated end circle)
-closed-loop.r1.ep2.sim-cm | 1.6 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes rehearsal ep02-a1 final_error vs_sim_truth_m (the simulator's own pose)
-closed-loop.r1.ep2.steps | 120 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes rehearsal ep02-a1 summary steps
-closed-loop.r1.ep3.end-cm | 2.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes rehearsal ep03-a1 final_error vs_end_circle_m (the simulated end circle)
-closed-loop.r1.ep3.sim-cm | 1.9 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes rehearsal ep03-a1 final_error vs_sim_truth_m (the simulator's own pose)
-closed-loop.r1.ep3.steps | 43 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes rehearsal ep03-a1 summary steps
-closed-loop.r1.ep3b.cost | 1.71 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json batch rehearsal-ep3 spent_usd
-closed-loop.r1.ep3b.sim-cm | 2.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes rehearsal-ep3 ep01-a1 final_error vs_sim_truth_m
-closed-loop.r1.ep3b.steps | 42 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json episodes rehearsal-ep3 ep01-a1 summary steps
-closed-loop.r1.sim-max-cm | 2.8 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json rehearsals: the largest Opus error against the simulator's own pose
-closed-loop.refused | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json totals car refused_move_calls
-closed-loop.steps | 144 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json totals car steps
+closedloop.b2.s1.max | 8.6 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json b2_same_start S1: the largest B2 error (cm)
+closedloop.b2.s1.min | 1.3 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json b2_same_start S1: the smallest B2 error (cm)
+closedloop.b2.s2.max | 13.5 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json b2_same_start S2: the largest B2 error (cm)
+closedloop.b2.s2.min | 13.5 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json b2_same_start S2: the smallest B2 error (cm)
+closedloop.b2.s4.max | 23.2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json b2_same_start S4: the largest B2 error (cm)
+closedloop.b2.s4.min | 7.2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json b2_same_start S4: the smallest B2 error (cm)
+closedloop.prompt20.asks | 2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals asks
+closedloop.prompt20.band2-3 | 54 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals range_limit beyond_prompt_limit (2.0 to 3.0 m)
+closedloop.prompt20.band2-3-rejected | 54 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals range_limit beyond_and_rejected
+closedloop.prompt20.band2-3-used | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals range_limit beyond_and_used (matched or new)
+closedloop.prompt20.batch | opus-real-01 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 batch name
+closedloop.prompt20.cost-usd | 8.72 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals cost_usd (= the batch's spend ledger)
+closedloop.prompt20.cycle.max | 30.1 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals step_cycle_s max (s)
+closedloop.prompt20.cycle.median | 17.9 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals step_cycle_s median (s)
+closedloop.prompt20.cycle.min | 9.7 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals step_cycle_s min (s)
+closedloop.prompt20.cycle.p95 | 25.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals step_cycle_s p95 (s)
+closedloop.prompt20.detections | 148 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals range_limit detections
+closedloop.prompt20.done | 2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals done (ended by DONE)
+closedloop.prompt20.estops | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals emergency_stops
+closedloop.prompt20.fallbacks | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals fallbacks
+closedloop.prompt20.lat.max | 25.8 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals decision_latency_s max (s)
+closedloop.prompt20.lat.median | 15.1 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals decision_latency_s median (s)
+closedloop.prompt20.lat.min | 7.2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals decision_latency_s min (s)
+closedloop.prompt20.lat.p95 | 22.3 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals decision_latency_s p95 (s)
+closedloop.prompt20.moves | 139 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals moves
+closedloop.prompt20.n | 3 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals episodes
+closedloop.prompt20.prompt-limit-m | 2.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 prompt (rule 3's range limit: 2.0 m in the study prompt v3.3, 3.0 m in its room variant)
+closedloop.prompt20.refused | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals refused_move_calls
+closedloop.prompt20.rehearsal | 4 of 4 DONE | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_totals done of episodes
+closedloop.prompt20.rehearsal.b0-max-cm | 2.3 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_episodes: the largest B0 error against the simulator's own pose
+closedloop.prompt20.rehearsal.band2-3 | 88 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_totals range_limit beyond_prompt_limit
+closedloop.prompt20.rehearsal.band2-3-rejected | 88 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_totals range_limit beyond_and_rejected
+closedloop.prompt20.rehearsal.cost-usd | 16.22 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_batches spent_usd, summed
+closedloop.prompt20.rehearsal.detections | 243 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_totals range_limit detections
+closedloop.prompt20.rehearsal.done | 4 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_totals done
+closedloop.prompt20.rehearsal.n | 4 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_totals episodes
+closedloop.prompt20.rehearsal.s1.end-error-cm | 2.7 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_episodes opus-real-01-dry ep01-a1 final_error vs_end_circle_m
+closedloop.prompt20.rehearsal.s1.outcome | DONE | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_episodes opus-real-01-dry ep01-a1 ended_by
+closedloop.prompt20.rehearsal.s1.sim-error-cm | 2.8 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_episodes opus-real-01-dry ep01-a1 final_error vs_sim_truth_m
+closedloop.prompt20.rehearsal.s1.steps | 54 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_episodes opus-real-01-dry ep01-a1 summary steps
+closedloop.prompt20.rehearsal.s2.end-error-cm | 1.8 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_episodes opus-real-01-dry ep02-a1 final_error vs_end_circle_m
+closedloop.prompt20.rehearsal.s2.outcome | DONE | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_episodes opus-real-01-dry ep02-a1 ended_by
+closedloop.prompt20.rehearsal.s2.sim-error-cm | 1.6 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_episodes opus-real-01-dry ep02-a1 final_error vs_sim_truth_m
+closedloop.prompt20.rehearsal.s2.steps | 120 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_episodes opus-real-01-dry ep02-a1 summary steps
+closedloop.prompt20.rehearsal.s4-resumed.outcome | DONE | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_episodes opus-real-01-dry-ep3 ep01-a1 ended_by
+closedloop.prompt20.rehearsal.s4-resumed.sim-error-cm | 2.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_episodes opus-real-01-dry-ep3 ep01-a1 final_error vs_sim_truth_m
+closedloop.prompt20.rehearsal.s4-resumed.steps | 42 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_episodes opus-real-01-dry-ep3 ep01-a1 summary steps
+closedloop.prompt20.rehearsal.s4.end-error-cm | 2.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_episodes opus-real-01-dry ep03-a1 final_error vs_end_circle_m
+closedloop.prompt20.rehearsal.s4.outcome | DONE | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_episodes opus-real-01-dry ep03-a1 ended_by
+closedloop.prompt20.rehearsal.s4.sim-error-cm | 1.9 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_episodes opus-real-01-dry ep03-a1 final_error vs_sim_truth_m
+closedloop.prompt20.rehearsal.s4.steps | 43 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_episodes opus-real-01-dry ep03-a1 summary steps
+closedloop.prompt20.rehearsal.sim-max-cm | 2.8 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 rehearsal_episodes: the largest Opus error against the simulator's own pose
+closedloop.prompt20.s1.asks | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 asks
+closedloop.prompt20.s1.b0-end-error-cm | 15.8 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 b0_final_error vs_end_circle_m (m to cm)
+closedloop.prompt20.s1.b0-tracked-error-cm | 7.9 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 b0_final_error vs_tracked_m (m to cm)
+closedloop.prompt20.s1.band2-3 | 11 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 range_limit beyond_prompt_limit (2.0 to 3.0 m)
+closedloop.prompt20.s1.band2-3-rejected | 11 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 range_limit beyond_and_rejected
+closedloop.prompt20.s1.circle-tags | 8 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 end_circle n_tags
+closedloop.prompt20.s1.confirmed | 10 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 map confirmed
+closedloop.prompt20.s1.cost-usd | 3.83 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 cost_usd
+closedloop.prompt20.s1.det-steps | 34 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 range_limit steps_with_detections
+closedloop.prompt20.s1.detections | 60 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 range_limit detections
+closedloop.prompt20.s1.end-error | 9.1 cm | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 final_error vs_end_circle_m, as text
+closedloop.prompt20.s1.end-error-cm | 9.1 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 final_error vs_end_circle_m (m to cm)
+closedloop.prompt20.s1.fixes | 11 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 pose_sources position_fix + beacon_fix
+closedloop.prompt20.s1.lat-median | 16.8 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 decision_latency_s median (s)
+closedloop.prompt20.s1.moves | 54 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 summary moves_executed
+closedloop.prompt20.s1.only-band-steps | 3 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 range_limit steps_with_only_detections_beyond (every detection of the step beyond 2.0 m)
+closedloop.prompt20.s1.outcome | DONE | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 ended_by, detail
+closedloop.prompt20.s1.phantoms | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 map phantoms
+closedloop.prompt20.s1.proc-end-error-cm | 9.1 | evidence/M3/M3.T18/closed-loop-2026-11-29/procedure-replay-prompt20.json errors procedure 1 vs_end_circle_m (the coded procedure replayed on Opus's observations)
+closedloop.prompt20.s1.refused | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 summary refused_move_calls
+closedloop.prompt20.s1.steps | 55 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 summary steps
+closedloop.prompt20.s1.tags | 10 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 map tags_found (an entry within 0.30 m of a surveyed tag of its ID)
+closedloop.prompt20.s1.tracked-error-cm | 5.2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep01-a1 final_error vs_tracked_m (m to cm)
+closedloop.prompt20.s2.asks | 2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 asks
+closedloop.prompt20.s2.b0-tracked-error-cm | 24.5 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 b0_final_error vs_tracked_m (m to cm)
+closedloop.prompt20.s2.band2-3 | 18 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 range_limit beyond_prompt_limit (2.0 to 3.0 m)
+closedloop.prompt20.s2.band2-3-rejected | 18 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 range_limit beyond_and_rejected
+closedloop.prompt20.s2.confirmed | 7 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 map confirmed
+closedloop.prompt20.s2.cost-usd | 3.03 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 cost_usd
+closedloop.prompt20.s2.det-steps | 30 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 range_limit steps_with_detections
+closedloop.prompt20.s2.detections | 56 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 range_limit detections
+closedloop.prompt20.s2.end-error | none (no end circle) | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 end_circle_why: no end circle
+closedloop.prompt20.s2.fixes | 7 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 pose_sources position_fix + beacon_fix
+closedloop.prompt20.s2.lat-median | 16.9 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 decision_latency_s median (s)
+closedloop.prompt20.s2.moves | 43 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 summary moves_executed
+closedloop.prompt20.s2.no-move-steps | 3 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 steps_with_no_move_allowed
+closedloop.prompt20.s2.only-band-steps | 6 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 range_limit steps_with_only_detections_beyond (every detection of the step beyond 2.0 m)
+closedloop.prompt20.s2.outcome | asked for help | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 ended_by, detail
+closedloop.prompt20.s2.phantoms | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 map phantoms
+closedloop.prompt20.s2.refused | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 summary refused_move_calls
+closedloop.prompt20.s2.steps | 46 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 summary steps
+closedloop.prompt20.s2.tags | 10 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 map tags_found (an entry within 0.30 m of a surveyed tag of its ID)
+closedloop.prompt20.s2.tracked-error-cm | 8.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 final_error vs_tracked_m (m to cm)
+closedloop.prompt20.s2.wall-m | 0.37 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep02-a1 end_to_wall m (the tracked end pose to the nearest wall)
+closedloop.prompt20.s4.asks | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 asks
+closedloop.prompt20.s4.b0-end-error-cm | 37.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 b0_final_error vs_end_circle_m (m to cm)
+closedloop.prompt20.s4.b0-tracked-error-cm | 31.7 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 b0_final_error vs_tracked_m (m to cm)
+closedloop.prompt20.s4.band2-3 | 25 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 range_limit beyond_prompt_limit (2.0 to 3.0 m)
+closedloop.prompt20.s4.band2-3-rejected | 25 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 range_limit beyond_and_rejected
+closedloop.prompt20.s4.circle-tags | 7 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 end_circle n_tags
+closedloop.prompt20.s4.confirmed | 2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 map confirmed
+closedloop.prompt20.s4.cost-usd | 1.86 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 cost_usd
+closedloop.prompt20.s4.det-steps | 18 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 range_limit steps_with_detections
+closedloop.prompt20.s4.detections | 32 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 range_limit detections
+closedloop.prompt20.s4.end-error | 23.0 cm | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 final_error vs_end_circle_m, as text
+closedloop.prompt20.s4.end-error-cm | 23.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 final_error vs_end_circle_m (m to cm)
+closedloop.prompt20.s4.fixes | 1 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 pose_sources position_fix + beacon_fix
+closedloop.prompt20.s4.lat-median | 10.3 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 decision_latency_s median (s)
+closedloop.prompt20.s4.moves | 42 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 summary moves_executed
+closedloop.prompt20.s4.only-band-steps | 11 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 range_limit steps_with_only_detections_beyond (every detection of the step beyond 2.0 m)
+closedloop.prompt20.s4.outcome | DONE | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 ended_by, detail
+closedloop.prompt20.s4.phantoms | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 map phantoms
+closedloop.prompt20.s4.proc-end-error-cm | 41.5 | evidence/M3/M3.T18/closed-loop-2026-11-29/procedure-replay-prompt20.json errors procedure 3 vs_end_circle_m (the coded procedure replayed on Opus's observations)
+closedloop.prompt20.s4.refused | 0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 summary refused_move_calls
+closedloop.prompt20.s4.steps | 43 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 summary steps
+closedloop.prompt20.s4.tags | 2 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 map tags_found (an entry within 0.30 m of a surveyed tag of its ID)
+closedloop.prompt20.s4.tracked-error-cm | 16.0 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 episodes ep03-a1 final_error vs_tracked_m (m to cm)
+closedloop.prompt20.steps | 144 | evidence/M3/M3.T18/closed-loop-2026-11-29/result.json sets prompt20 totals steps
 cost.seed.gemma | 0.00 | study_summary.json descriptive cost_usd median
 cost.seed.opus | 4.76 | study_summary.json descriptive cost_usd median
 cost.seed.qwen | 0.00 | study_summary.json descriptive cost_usd median
