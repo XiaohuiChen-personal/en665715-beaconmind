@@ -1,11 +1,12 @@
 """Full-screen cards (1920 x 1080): title, part, explanation with a picture, results, disclosure.
 
 A card is {"style": "title"|"part"|"text", "kicker", "title", "subtitle", "lines": [...], "rows": [[label, value],
-...], "footer", "image": PIL image or None}. Text is wrapped to the card; a line that starts with "!" is drawn in the
+...], "table": [[head, ...], [label, value, ...], ...] (a grid with a header row; 2026-11-29), "footer", "image": PIL
+image or None}. Text is wrapped to the card; a line that starts with "!" is drawn in the
 warning colour (honesty notes); "{{key}}" fields must already be filled (numbers.Numbers.fill) and a card that still
 holds "{{" or "TBD" is refused.
 
-AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote these cards.
+AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote these cards; 2026-11-29: the table style.
 """
 from PIL import Image
 
@@ -22,6 +23,7 @@ def _check(card):
     texts = [card.get(k) or "" for k in ("kicker", "title", "subtitle", "footer")]
     texts += list(card.get("lines") or [])
     texts += [str(x) for row in card.get("rows") or [] for x in row]
+    texts += [str(x) for row in card.get("table") or [] for x in row]
     texts += [str(x) for item in card.get("callouts") or [] for x in item[:2]]
     for t in texts:
         if "{{" in t or "}}" in t or "TBD" in t:
@@ -110,6 +112,9 @@ def _text(card, size, dark=False):
                 dr.text((x + lw, y + j * D.line_h(fv, 1.15)), w, font=fv, fill=ink)
             y += h
         y += 24
+    table = card.get("table") or []
+    if table:
+        y = _table(dr, table, x, y, text_w, ink, muted, dark) + 24
     f = D.sans(card.get("font", 33))
     lh = D.line_h(f, 1.3)
     for line in card.get("lines") or []:
@@ -144,3 +149,29 @@ def _text(card, size, dark=False):
         for i, line in enumerate(reversed(lines)):
             dr.text((x, H - 70 - i * 34), line, font=f, fill=muted)
     return img
+
+
+def _table(dr, table, x, y, width, ink, muted, dark):
+    """A grid: the first row is the header (bold, muted), the first column the labels; returns the y below it."""
+    fl, fv, fh = D.sans(31), D.sans(33, "bold"), D.sans(27, "bold")
+    lw = max(D.text_w(dr, r[0], fl) for r in table) + 50
+    ncol = max(len(r) for r in table) - 1
+    cw = (width - lw) / float(ncol)
+    rh = D.line_h(fv, 1.5)
+    for i, row in enumerate(table):
+        if i == 0:
+            for j, head in enumerate(row[1:]):
+                dr.text((x + lw + j * cw, y), head.upper(), font=fh, fill=D.JHU_BLUE if not dark else muted)
+            y += D.line_h(fh, 1.5)
+            dr.line([(x - 16, y - 8), (x + width, y - 8)], fill=D.RULE, width=2)
+            continue
+        cells = [D.wrap(dr, v, fv, cw - 30) for v in row[1:]]
+        h = rh + max(0, max(len(c) for c in cells) - 1) * D.line_h(fv, 1.15)
+        if i % 2 == 1 and not dark:
+            dr.rectangle([x - 16, y - 6, x + width, y + h - 10], fill=(232, 236, 241))
+        dr.text((x, y + 2), row[0], font=fl, fill=muted)
+        for j, c in enumerate(cells):
+            for k, w in enumerate(c):
+                dr.text((x + lw + j * cw, y + k * D.line_h(fv, 1.15)), w, font=fv, fill=ink)
+        y += h
+    return y

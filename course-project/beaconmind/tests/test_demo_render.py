@@ -3,7 +3,8 @@
 Pillow tests are skipped without Pillow; the one encode test is skipped without an ffmpeg (beaconmind.demo.ffmpeg
 .find_ffmpeg). Tests that need the git-ignored simulated episode are skipped when its logs are absent.
 
-AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote these tests.
+AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote these tests; 2026-11-29: pointed them at the
+configured episodes (the rehearsal and the filmed real run) and added the car part's fit and clock checks.
 """
 import json
 import os
@@ -135,16 +136,32 @@ def test_narration_blocks_are_timed_and_budgeted():
     assert "`car.part`" in md and "| 0:00.0 | 0:02.0 | `title` | 2.0 | 2 / 4 |" in md
 
 
+def _cfg():
+    with open(os.path.join(ROOT, "configs", "demo_video.json")) as fh:
+        return json.load(fh)
+
+
 def _sim_numbers():
-    sim = os.path.join(ROOT, "data", "closed-loop", "20261118-room-final", "claude-opus-5-5")
+    sim = os.path.join(ROOT, _cfg()["sim"]["run_dir"])
     if not os.path.isdir(sim):
         pytest.skip("the simulated episode's logs are git-ignored and not here")
     from beaconmind.demo.video_cli import Build
     return Build(root=ROOT, car_inputs={})
 
 
+def _full_build():
+    """The video as configured, with the car part (skipped when its git-ignored inputs are not here)."""
+    inp = (_cfg().get("car") or {}).get("inputs") or {}
+    need = [inp.get(k) for k in ("run_dir", "recorder_session", "manifest")]
+    if not all(need) or not all(os.path.exists(os.path.join(ROOT, p)) for p in need):
+        pytest.skip("the car part's inputs are git-ignored and not here")
+    _sim_numbers()
+    from beaconmind.demo.video_cli import Build
+    return Build(root=ROOT)
+
+
 def test_every_card_and_narration_block_fills_from_the_logs():
-    b = _sim_numbers()
+    b = _full_build()
     with open(os.path.join(ROOT, "presentation", "demo-cards.json")) as fh:
         specs = json.load(fh)
     from beaconmind.demo.sim_part import card_from_spec
@@ -156,8 +173,27 @@ def test_every_card_and_narration_block_fills_from_the_logs():
     with open(os.path.join(ROOT, "presentation", "demo-voiceover.template.md")) as fh:
         for _cue, text in NR.parse_template(fh.read()):
             assert "{{" not in b.nums.fill(text)
-    # the numbers the result card shows are the report's (tools/report_assets.py)
-    assert b.nums["cl.opus.tags-found"] == "14" and b.nums["sim.cost"] == b.nums["cl.opus.cost"]
+    # the numbers the cards show are counted from the episodes' own rows and their batch manifests
+    assert b.nums["sim.steps"] == str(len(b.sim_episode.steps)) == str(b.sim_episode.batch["entry"]["result"]["steps"])
+    assert b.nums["car.steps"] == str(len(b.car.ep.steps)) == str(b.car.ep.batch["entry"]["result"]["steps"])
+    assert "seed_" in b.nums.source("car.tags-mapped") and "manifest" in b.nums.source("car.final-err-cm")
+
+
+def test_the_car_part_fits_its_target_with_motion_in_real_time():
+    b = _full_build()
+    from beaconmind.demo import timeline as TL
+    car = b.car
+    assert car.fits and car.move_speed == 1.0
+    p = b.plan()
+    seq = {s["id"]: s for s in p["sequence"]}
+    assert seq["car"]["dur_s"] <= b.cfg["car"]["target_s"] + 1e-9 and p["length_problem"] is None
+    frames = TL.move_frames(car.pieces, car.ep.move_windows, b.fps)
+    assert len(frames) == len(car.ep.move_windows) and min(frames) >= b.cfg["car"]["min_move_frames"]
+    # the phone clip covers the whole part, and the two clock shots agree on the rate to 1e-4
+    assert abs(car.sync.rate - 1.0) < 1e-4 and max(abs(r) for r in car.sync.residuals()) < 0.05
+    c0, c1 = car.sync.phone(car.t0), car.sync.phone(car.t1)
+    first_shot, last_shot = (min(p for p, _e in car.sync.readings), max(p for p, _e in car.sync.readings))
+    assert first_shot < c0 < c1 < last_shot                 # the clock shots themselves are never shown
 
 
 def test_the_plan_fits_the_simulation_target():
@@ -169,7 +205,7 @@ def test_the_plan_fits_the_simulation_target():
     assert (lo, hi) == (180.0, 300.0) and p["length_problem"] is None and lo <= p["total_s"] <= hi
     cues = p["cues"]
     assert cues["title"] == 0.0 and cues["sim.part"] == sim["start_s"]
-    assert cues["sim.episode"] < cues["sim.detail"] < cues["sim.detail.end"] < cues["sim.result"]
+    assert cues["sim.episode"] < cues["sim.detail"] < cues["sim.detail.end"] < cues["sim.done"] < cues["sim.end"]
     assert p["total_frames"] == sum(s["frames"] for s in p["sequence"])
 
 
@@ -177,7 +213,8 @@ def test_every_simulated_move_covers_at_least_seven_frames_and_plays_at_most_x2(
     b = _sim_numbers()
     from beaconmind.demo import timeline as TL
     frames = TL.move_frames(b.sim.pieces, b.sim_episode.move_windows, b.fps)
-    assert len(frames) == 55 and min(frames) >= 7
+    moves = [s for s in b.sim_episode.steps if s.move]
+    assert len(frames) == len(moves) == len(b.sim_episode.move_windows) and min(frames) >= 7
     assert all(p.speed <= 2.0 for p in b.sim.pieces if p.label == "move")
 
 

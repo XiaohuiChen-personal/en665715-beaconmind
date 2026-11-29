@@ -3,7 +3,7 @@
     python3 course-project/tools/demo_video.py all            # numbers, parts, cards, assembly, narration, stills
     python3 course-project/tools/demo_video.py plan           # the edit decision list only (no rendering)
     python3 course-project/tools/demo_video.py numbers        # every on-screen number with its source
-    python3 course-project/tools/demo_video.py sim | car | cards | assemble | narration | stills
+    python3 course-project/tools/demo_video.py sim | car | cards | assemble | narration | stills | contact
     python3 course-project/tools/demo_video.py car-test --session data/real/<id>   # the car layout on stand-in data
 
 Settings: configs/demo_video.json (durations, the run folders, the car's inputs once they exist). Card texts:
@@ -12,7 +12,8 @@ Outputs (git-ignored): <out_dir>/ = course-project/data/video/: parts/*.mp4, car
 numbers.txt, BeaconMind-demo-silent.mp4 (and BeaconMind-demo.mp4 with the narration when narration_audio is set),
 stills/.
 
-AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote this command.
+AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote this command; 2026-11-29: batch episodes (the
+rehearsal and the filmed real run), the car's numbers, the checks of both episodes, the contact sheet.
 """
 import argparse
 import csv
@@ -65,11 +66,28 @@ class Build:
         return p
 
     @property
+    def sim_is_batch(self):
+        return bool(self.cfg["sim"].get("manifest"))
+
+    @property
     def sim_episode(self):
         if not hasattr(self, "_ep"):
-            self._ep = E.load_episode(_rel(self.root, self.cfg["sim"]["run_dir"]),
-                                      draw_motion=self.cfg["sim"].get("motion", "commanded") != "glide")
+            draw = self.cfg["sim"].get("motion", "commanded") != "glide"
+            if self.sim_is_batch:                   # a car batch's dry run (batch.py)
+                from . import batch as B
+                self._ep = B.load_batch_episode(self.root, dict(self.cfg["sim"], time_base="steps"), draw_motion=draw)
+            else:
+                self._ep = E.load_episode(_rel(self.root, self.cfg["sim"]["run_dir"]), draw_motion=draw)
         return self._ep
+
+    def checks(self):
+        """[(part, what, from the logs, from the summary or manifest, agrees)] for every episode in the video."""
+        from . import batch as B
+        out = [("sim",) + r for r in (B.check_batch(self.sim_episode) if self.sim_is_batch
+                                      else E.check_against_summary(self.sim_episode))]
+        if self.have_car and getattr(self.car.ep, "batch", None):
+            out += [("car",) + r for r in B.check_batch(self.car.ep)]
+        return out
 
     def _base_nums(self):
         """The numbers that do not depend on the video's own fitting (report, logs, scripted trace)."""
@@ -79,7 +97,11 @@ class Build:
             try:
                 n = N.report_numbers(self.root)
                 N.rule_numbers(n)
-                N.episode_numbers(n, self.sim_episode, self.cfg["sim"].get("evidence_summary"))
+                if self.sim_is_batch:
+                    from . import batch as B
+                    B.batch_numbers(n, self.sim_episode, "sim")
+                else:
+                    N.episode_numbers(n, self.sim_episode, self.cfg["sim"].get("evidence_summary"))
                 if self.cfg["sim"].get("validator"):
                     N.scripted_numbers(n, self.cfg["sim"]["validator"]["trace"])
             finally:
@@ -96,6 +118,20 @@ class Build:
                   "part's target")
             if sim.move_speed is not None:
                 n.put("sim.move-speed", "%g" % sim.move_speed, "configs/demo_video.json sim.move_speed")
+            if self.have_car:
+                car = self.car
+                if getattr(car.ep, "batch", None):
+                    from . import batch as B
+                    B.batch_numbers(n, car.ep, "car")
+                n.put("car.think-speed", str(int(car.think_speed)), "fitted: the smallest whole waiting speed that "
+                      "fits the car part's target")
+                n.put("car.move-speed", "%g" % car.move_speed, "configs/demo_video.json car.move_speeds (the first "
+                      "that fits)")
+                n.put("car.think-badge", TL.speed_badge(car.think_speed),
+                      "fitted waiting speed, as the header shows it")
+                mb = TL.speed_badge(car.move_speed)
+                n.put("car.move-badge", "in real time" if mb == "real time" else "at " + mb,
+                      "car.move_speeds (the first that fits), as the header shows it")
             d = self.cfg["sim"].get("detail_step")
             if d is not None:
                 n.put("sim.detail-step", str(d), "configs/demo_video.json sim.detail_step")
@@ -123,7 +159,8 @@ class Build:
     def car(self):
         if self._car is None and self.have_car:
             from .car_part import CarPart
-            self._car = CarPart(self.root, self.cfg["car"], self.car_inputs, self.nums, self.cards, self.fps)
+            self._car = CarPart(self.root, self.cfg["car"], self.car_inputs, self._base_nums(), self.cards, self.fps)
+            self.nums                               # the car's own numbers (car.*) join the shared Numbers now
         return self._car
 
     # -------------------------------------------------------------- the edit decision list
@@ -136,7 +173,7 @@ class Build:
             car_cues, car_frames = self.car.plan()
             durations["car"] = car_frames / float(self.fps)
             part_cues["car"] = car_cues
-        items = [it for it in self.cfg["sequence"] if it["kind"] == "card" or it["id"] in durations]
+        items = [it for it in self.sequence() if it["kind"] == "card" or it["id"] in durations]
         seq = []
         t = 0
         for it in items:
@@ -165,6 +202,10 @@ class Build:
                                    for p in self.sim.pieces],
                         "source_total_s": self.sim_episode.total_s},
                 "car": self.car.describe() if self.have_car else None}
+
+    def sequence(self):
+        """The configured sequence without the items marked "if": "car" when the car part is left out."""
+        return [it for it in self.cfg["sequence"] if it.get("if") != "car" or self.have_car]
 
     def length_bounds(self):
         """(min, max) seconds of the whole video: the course requirement (Canvas, Presentation Timing), as reported
@@ -216,7 +257,7 @@ class Build:
 
     def render_cards(self):
         outs = {}
-        for it in self.cfg["sequence"]:
+        for it in self.sequence():
             if it["kind"] != "card":
                 continue
             img = self.card_image(it["id"])
@@ -275,20 +316,20 @@ class Build:
         with open(_rel(self.root, self.cfg["narration_template"]), encoding="utf-8") as fh:
             blocks = NR.parse_template(fh.read())
         rows, missing = NR.build(blocks, p["cues"], p["total_s"], self.nums, self.cfg.get("words_per_min", 130))
-        header = ("# Demo video: narration script\n\n"
+        header = ("# Demo video: speaker notes\n\n"
                   "Generated by `python3 course-project/tools/demo_video.py narration` from "
                   "`presentation/demo-voiceover.template.md` and the video's edit decision list; do not edit this "
                   "file, edit the template. Times are output times of `BeaconMind-demo-silent.mp4` (m:ss.s). "
                   "Every number in the text comes from the evidence and log files (`demo_video.py numbers`).\n\n"
-                  "How to record (Xiaohui): play the silent video in QuickTime Player and, in a second window, File > "
-                  "New Audio Recording; read each block from its start time. Save as `narration.m4a` in "
-                  "`course-project/data/video/`, set `narration_audio` in `configs/demo_video.json` to "
-                  "`data/video/narration.m4a` and run `demo_video.py assemble`. The video also works silent: the "
-                  "cards and the on-screen labels carry the story.")
+                  "The video is silent (2026-11-29): Xiaohui narrates live while it plays, and these timed blocks are "
+                  "notes to speak from, not a script to read; the captions and cards carry the story without them. "
+                  "The word budget is the block's length at the configured words a minute. To add a recorded "
+                  "voice-over after all: save it as `data/video/narration.m4a`, set `narration_audio` in "
+                  "`configs/demo_video.json` and run `demo_video.py assemble`.")
         footer = ("## Generative-AI disclosure\n\n"
-                  "AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: drafted the narration template and wrote "
-                  "the generator that times it against the video. Xiaohui Chen records the voice-over and may reword "
-                  "any block.")
+                  "AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24 and 2026-11-29: drafted the notes and "
+                  "wrote the generator that times them against the video. Xiaohui Chen narrates and may reword or "
+                  "drop any block.")
         md = NR.render_markdown(rows, missing, p["total_s"], header, footer, self.cfg.get("words_per_min", 130))
         out = _rel(self.root, self.cfg["narration_out"])
         with open(out, "w", encoding="utf-8") as fh:
@@ -327,10 +368,45 @@ class Build:
         return outs
 
 
+    def contact_sheet(self, video=None, every_s=8.0, cols=6, tile=(480, 270)):
+        """One JPEG of the video every every_s seconds (the frame at the middle of each interval), with its output
+        time and the part it belongs to: data/video/contact-sheet.jpg (for the review before anyone sees it)."""
+        import subprocess
+
+        from PIL import Image, ImageDraw
+
+        from . import draw as D
+        video = video or self.path("BeaconMind-demo-silent.mp4")
+        p = self.plan()
+        w, h = tile
+        # select the first frame at or after the middle of each interval (exact, unlike the fps filter's rounding)
+        sel = "select='isnan(prev_selected_t)*gte(t\\,%s)+gte(t-prev_selected_t\\,%s)'" % (
+            repr(every_s / 2.0), repr(every_s - 0.5 / self.fps))
+        cmd = [self.ffmpeg, "-hide_banner", "-loglevel", "error", "-i", video, "-vf",
+               "%s,scale=%d:%d" % (sel, w, h), "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+        raw = subprocess.run(cmd, stdout=subprocess.PIPE, check=True).stdout
+        n = len(raw) // (w * h * 3)
+        rows = (n + cols - 1) // cols
+        sheet = Image.new("RGB", (cols * w, rows * (h + 26)), (255, 255, 255))
+        dr = ImageDraw.Draw(sheet)
+        for k in range(n):
+            img = Image.frombytes("RGB", (w, h), raw[k * w * h * 3:(k + 1) * w * h * 3])
+            x, y = (k % cols) * w, (k // cols) * (h + 26)
+            sheet.paste(img, (x, y + 26))
+            t = k * every_s + every_s / 2
+            part = next((s["id"] for s in p["sequence"] if s["start_s"] <= t < s["start_s"] + s["dur_s"]), "")
+            dr.text((x + 6, y + 4), "%d:%04.1f  %s" % (int(t // 60), t % 60, part), font=D.sans(17, "bold"),
+                    fill=D.INK)
+        out = self.path("contact-sheet.jpg")
+        sheet.save(out, quality=88)
+        print("contact sheet: %s, %d frames, one every %g s" % (os.path.relpath(out, self.root), n, every_s))
+        return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="demo_video.py", description=__doc__.split("\n\n")[0])
     ap.add_argument("what", choices=["all", "plan", "numbers", "check", "sim", "car", "cards", "assemble",
-                                     "narration", "stills", "car-test"])
+                                     "narration", "stills", "contact", "car-test"])
     ap.add_argument("--config", default="configs/demo_video.json")
     ap.add_argument("--ffmpeg", default=None)
     ap.add_argument("--session", default=None, help="car-test: a recorder session folder")
@@ -343,8 +419,8 @@ def main(argv=None):
         print("written: %s" % os.path.relpath(b.write_numbers(), b.root))
     elif a.what == "check":
         bad = 0
-        for what, mine, theirs, ok in E.check_against_summary(b.sim_episode):
-            print("%-28s logs %-14s summary %-14s %s" % (what, mine, theirs, "OK" if ok else "DIFFERS"))
+        for part, what, mine, theirs, ok in b.checks():
+            print("%-4s %-28s logs %-14s summary %-14s %s" % (part, what, mine, theirs, "OK" if ok else "DIFFERS"))
             bad += not ok
         return 1 if bad else 0
     elif a.what == "plan":
@@ -371,13 +447,16 @@ def main(argv=None):
         b.narration()
     elif a.what == "stills":
         b.stills()
+    elif a.what == "contact":
+        b.contact_sheet()
     elif a.what == "car-test":
         from .car_part import pipeline_test
         pipeline_test(b, a.session, target_s=a.car_target_s)
     elif a.what == "all":
-        for what, mine, theirs, ok in E.check_against_summary(b.sim_episode):
+        for part, what, mine, theirs, ok in b.checks():
             if not ok:
-                raise SystemExit("demo_video: the logs disagree with the summary on %s (%s vs %s)" % (what, mine, theirs))
+                raise SystemExit("demo_video: the %s logs disagree with the summary on %s (%s vs %s)"
+                                 % (part, what, mine, theirs))
         b.write_numbers()
         b.render_sim()
         b.render_car()
@@ -385,6 +464,7 @@ def main(argv=None):
         b.assemble()
         b.narration()
         b.stills()
+        b.contact_sheet()
     return 0
 
 

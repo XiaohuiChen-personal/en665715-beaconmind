@@ -11,11 +11,14 @@ the model's thinking at the fitted factor, one step (detail_step) at detail_spee
 and on the last one. The header shows both speeds and which one is playing; the clock is the harness's own (it stands
 still while a drawn move plays) and ends at the summary's total.
 
-Screen layout (1920 x 1080): header (0, 0, 1920 x 84); the room from above (0, 84, 1130 x 860); legend (0, 944,
-1130 x 96); a close-up that follows the car (1130, 84, 390 x 292) and the simulated camera view (1530, 84, 390 x 292);
-the step panel (1130, 376, 790 x 664); provenance line (0, 1040, 1920 x 40).
+Screen layout (1920 x 1080): header (0, 0, 1920 x 84); the room from above (0, 84, 1130 x 780); the caption generated
+from the logs (captions.py, 0, 864, 1130 x 80); legend (0, 944, 1130 x 96); a close-up that follows the car (1130, 84,
+390 x 292) and the simulated camera view (1530, 84, 390 x 292); the step panel (1130, 376, 790 x 664); provenance
+line (0, 1040, 1920 x 40). The episode can be a closed-loop run folder or a car batch's dry run (batch.py); the room is
+then turned so that the room frame shows as the survey sketch draws it (view_rot_world_deg plus the start heading).
 
-AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24/25: wrote this part.
+AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24/25: wrote this part; 2026-11-29: captions, batch dry runs,
+optional legend card.
 """
 import json
 import math
@@ -23,6 +26,7 @@ import os
 
 from PIL import Image, ImageDraw
 
+from . import captions as CAP
 from . import cards as C
 from . import draw as D
 from . import episode as E
@@ -33,7 +37,8 @@ from .topdown import TopDown
 
 SIZE = (1920, 1080)
 HEADER = (0, 0, 1920, 84)
-TOP = (0, 84, 1130, 860)
+TOP = (0, 84, 1130, 780)
+CAPTION = (0, 864, 1130, 80)
 LEGEND = (0, 944, 1130, 96)
 CLOSE = (1130, 84, 390, 292)
 SIMCAM = (1530, 84, 390, 292)
@@ -71,6 +76,8 @@ def card_from_spec(spec, nums, have_car=False):
             out[k] = lines
         elif k == "rows":
             out[k] = [[nums.fill(a), nums.fill(b)] for a, b in v]
+        elif k == "table":
+            out[k] = [[nums.fill(c) for c in row] for row in v]
         elif isinstance(v, str):
             out[k] = nums.fill(v)
         else:
@@ -85,9 +92,11 @@ class SimPart:
         cam = load_camera_json(root)
         rng = float((ep.run.get("env") or {}).get("max_range") or 3.0)
         self.wheels = car_wheels(root)
+        rot = float(cfg.get("view_rot_deg", 180))
+        if cfg.get("view_rot_world_deg") is not None and ep.start_pose_world:
+            rot = float(cfg["view_rot_world_deg"]) + float(ep.start_pose_world["theta_deg"])
         self.cam_kw = dict(footprint=footprint, lens_x_m=float(cam["extrinsics"]["x_m"]),
-                           hfov_deg=float(cam["hfov_deg"]), range_m=rng, view_rot_deg=float(cfg.get("view_rot_deg", 180)),
-                           wheels=self.wheels)
+                           hfov_deg=float(cam["hfov_deg"]), range_m=rng, view_rot_deg=rot, wheels=self.wheels)
         self.td = TopDown(ep.scene, ep.tags, TOP[2:], **self.cam_kw)
         from beaconmind.camera_model import load_camera
         self.camera = load_camera(os.path.join(root, "configs", "camera.json"))
@@ -96,7 +105,7 @@ class SimPart:
         self.val_seconds = 0.0
         if self.val_cfg:
             self.val_seconds = float(cs["validator"]) + len(self._validator_phases()) * float(self.val_cfg["phase_s"])
-        self.fixed_s = float(cs["part"]) + float(cs["legend"]) + float(cs["result"]) + self.val_seconds
+        self.fixed_s = float(cs["part"]) + float(cs.get("legend") or 0) + float(cs["result"]) + self.val_seconds
         self.target_s = float(cfg["target_s"] if have_car else cfg.get("target_s_without_car", cfg["target_s"]))
         d = cfg.get("detail_step")
         st = ep.steps[d] if d is not None else None
@@ -165,19 +174,7 @@ class SimPart:
                              start={"x_m": 0.0, "y_m": 0.0})
         img.paste(top, TOP[:2])
         label = piece.label if piece.hold_s is None else "hold"
-        if label in ("detail", "hold"):
-            dr = ImageDraw.Draw(img)
-            if label == "detail":
-                msg = "One step slowed to %s: each tool call appears when the model made it" % TL.speed_badge(piece.speed)
-            elif t >= ep.total_s:
-                msg = "Paused on the last report: the model decided %s" % step.decision
-            else:
-                msg = "Paused on the step's report and the validator's verdict"
-            f = D.sans(24, "bold")
-            w = D.text_w(dr, msg, f)
-            x0, y0 = TOP[0] + (TOP[2] - w) // 2 - 12, 610
-            D.rounded(dr, [x0, y0, x0 + w + 24, y0 + 42], fill=D.BELIEF, radius=8)
-            dr.text((x0 + 12, y0 + 6), msg, font=f, fill=(255, 255, 255))
+        img.paste(self._caption(t, step, v, label), CAPTION[:2])
         if v.truth:
             img.paste(self._close_up(v, detected), CLOSE[:2])
             img.paste(simcam.render(SIMCAM[2:], self.camera, v.truth, ep.scene["tags"], ep.scene["walls_polygon"],
@@ -202,6 +199,27 @@ class SimPart:
         dr.line([(PANEL[0], PANEL[1]), (SIZE[0], PANEL[1])], fill=D.RULE, width=2)
         img.paste(self._legend(), LEGEND[:2])
         img.paste(self._prov(), PROV[:2])
+        return img
+
+    def _caption(self, t, step, v, label):
+        W, H = CAPTION[2:]
+        img, dr = D.canvas((W, H), D.BG)
+        moving = v.moving and step.move is not None and step.move_t0 <= t <= step.move_t1
+        text = CAP.caption(step, t, v.calls, v.report_shown, moving)
+        D.rounded(dr, [16, 6, W - 16, H - 6], fill=D.HEADER_BG, radius=12)
+        tag = "STEP %d" % step.k
+        if label == "detail":
+            tag += " · SLOWED"
+        elif label == "hold":
+            tag += " · PAUSED"
+        ft = D.sans(18, "bold")
+        dr.text((32, 12), tag, font=ft, fill=(160, 190, 235))
+        for size in (32, 28, 25):                  # the largest size that fits one line, else ellipsized
+            f = D.sans(size, "bold")
+            if D.text_w(dr, text, f) <= W - 64:
+                break
+        text = D.ellipsize(dr, text, f, W - 64)
+        dr.text((32, 34 + (32 - size) // 2), text, font=f, fill=(255, 255, 255))
         return img
 
     def _close_up(self, v, detected):
@@ -252,10 +270,12 @@ class SimPart:
     def layout(self):
         """[(cue, kind, payload, n_frames)] of the whole part, in order; kind card | legend | episode | validator."""
         fps, cs = self.fps, self.cfg["cards_s"]
-        out = [("sim.part", "card", "sim_part", _frames(cs["part"], fps)),
-               ("sim.legend", "legend", None, _frames(cs["legend"], fps)),
-               ("sim.episode", "episode", None, sum(TL.frame_counts(self.pieces, fps))),
-               ("sim.result", "card", "sim_result", _frames(cs["result"], fps))]
+        out = [("sim.part", "card", "sim_part", _frames(cs["part"], fps))]
+        if float(cs.get("legend") or 0) > 0:
+            out.append(("sim.legend", "legend", None, _frames(cs["legend"], fps)))
+        out.append(("sim.episode", "episode", None, sum(TL.frame_counts(self.pieces, fps))))
+        if float(cs.get("result") or 0) > 0:
+            out.append(("sim.result", "card", "sim_result", _frames(cs["result"], fps)))
         if self.val_cfg:
             out.append(("sim.validator", "card", "validator", _frames(cs["validator"], fps)))
             out.append(("sim.validator.clip", "validator", None,

@@ -1,5 +1,5 @@
 {
- "$comment": "AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24/25: settings of the demo video (plan M6.T11-T16 as re-scoped in plan/README.md section 3.6: rendered from the experiment harness's logs, no ROSA). LENGTH: course requirement (Canvas, Presentation Timing), as reported by Xiaohui on 2026-11-24: a pre-recorded demo of 3 to 5 minutes; length_s is a hard check on the assembled video (the assembly refuses anything outside it), aiming at about 4 minutes. With the car part: simulation about 2:00, car about 1:30, cards the rest; without it the simulation part takes target_s_without_car so the video stays inside the bound. Durations are parameters. Paths are relative to course-project/; outputs go to out_dir (git-ignored). MOTION: moves play in real time or at most x2 and each covers at least min_move_frames output frames (the lead's rule, 2026-11-25); only the waits are sped up. sim.motion 'glide' re-renders the commit-6a9c848 style (one time-lapse factor, each move a 0.3 s glide) as the fallback.",
+ "$comment": "AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24/25, reworked 2026-11-29: settings of the demo video (plan M6.T11-T16 as re-scoped in plan/README.md section 3.6: rendered from the experiment harness's logs, no ROSA). LENGTH: course requirement (Canvas, Presentation Timing), as reported by Xiaohui on 2026-11-24: a pre-recorded demo of 3 to 5 minutes; length_s is a hard check on the assembled video (the assembly refuses anything outside it), aiming at about 4 minutes. SILENT: no narration audio (Xiaohui narrates live, 2026-11-29); captions generated from the logs; the phone's sound is never decoded. PARTS: the simulation part is the R1 rehearsal of the filmed real episode (car batch opus-real-01-dry, episode ep01-a1: same room, start S1 and agent), the car part the filmed episode itself (opus-real-01 ep01-a1) with the phone video beside the car's camera. Durations are parameters. Paths are relative to course-project/; outputs go to out_dir (git-ignored). MOTION: moves play in real time or at most x2 and each covers at least min_move_frames output frames (the lead's rule, 2026-11-25); only the waits are sped up. sim.motion 'glide' re-renders the commit-6a9c848 style (one time-lapse factor, each move a 0.3 s glide) as the fallback.",
  "schema": "bm.demo_video/1",
  "fps": 25,
  "width": 1920,
@@ -19,7 +19,7 @@
   {
    "id": "idea",
    "kind": "card",
-   "seconds": 14
+   "seconds": 10
   },
   {
    "id": "sim",
@@ -31,34 +31,45 @@
    "optional": true
   },
   {
+   "id": "compare",
+   "kind": "card",
+   "seconds": 12,
+   "if": "car"
+  },
+  {
    "id": "closing",
    "kind": "card",
-   "seconds": 12
+   "seconds": 8
   },
   {
    "id": "disclosure",
    "kind": "card",
-   "seconds": 10
+   "seconds": 8
   }
  ],
  "sim": {
-  "run_dir": "data/closed-loop/20261118-room-final/claude-opus-5-5",
-  "evidence_summary": "evidence/M2/M2.T7/closed-loop/runs-final/claude-opus-5-5/seed_3000.summary.json",
-  "label": "Kinematic simulator (kinsim) · Claude Opus 5.5 drives",
-  "target_s": 130,
+  "run_dir": "data/batches/opus-real-01-dry/episodes/ep01-a1",
+  "manifest": "data/batches/opus-real-01-dry/manifest.json",
+  "episode": "ep01-a1",
+  "spend": "data/batches/opus-real-01-dry/spend.jsonl",
+  "world": "configs/arenas/real-room.json",
+  "truth": "sim",
+  "label": "Kinematic simulator: the rehearsal · Claude Opus 5.5 drives",
+  "target_s": 90,
+  "target_s_without_car": 165,
   "cards_s": {
-   "part": 8,
-   "legend": 14,
-   "result": 14,
-   "validator": 7
+   "part": 6,
+   "legend": 0,
+   "result": 0,
+   "validator": 6
   },
-  "detail_step": 23,
+  "detail_step": 24,
   "detail_speed": 2,
-  "detail_hold_s": 5,
-  "end_hold_s": 3,
-  "legend_step": 23,
-  "view_rot_deg": 180,
-  "provenance": "kinsim (kinematic simulator) · {{sim.tags}} nominal tag positions · one episode, noise seed {{sim.noise-seed}}, {{sim.date}} · moves drawn at the commanded {{sim.v-max}} m/s and {{sim.w-max}}°/s (the simulator moves instantly) · replayed from the logs",
+  "detail_hold_s": 3,
+  "end_hold_s": 2,
+  "legend_step": 24,
+  "view_rot_world_deg": 90,
+  "provenance": "kinsim (kinematic simulator): dry run of the car batch · surveyed room, {{sim.tags}} tags, start {{sim.start-id}}, {{sim.date}} · moves drawn at the commanded {{sim.v-max}} m/s, {{sim.w-max}}°/s (the simulator moves instantly) · grey car: the simulator's pose",
   "validator": {
    "trace": "evidence/M2/M2.T7/closed-loop/scripted_validator_trace.json",
    "seed": 1010,
@@ -67,21 +78,48 @@
     5,
     6
    ],
-   "phase_s": 2.6,
+   "phase_s": 2.4,
    "provenance": "Scripted test model (tests/test_closed_loop.py), no network, study square seed 1010 · the real harness, validator and move checks · not a real model"
   },
-  "target_s_without_car": 180,
   "move_speed": 2,
   "close_up_px_per_m": 380,
   "motion": "commanded",
   "max_move_speed": 2,
   "min_move_frames": 7,
   "glide_out_s": 0.3,
-  "provenance_glide": "kinsim (kinematic simulator) · {{sim.tags}} nominal tag positions · one episode, noise seed {{sim.noise-seed}}, {{sim.date}} · the simulator moves instantly: each move is drawn as a short glide between the logged poses · replayed from the logs"
+  "provenance_glide": "kinsim (kinematic simulator), dry run of the car batch · {{sim.date}} · the simulator moves instantly: each move is drawn as a short glide between the logged poses · replayed from the logs"
  },
  "car": {
-  "target_s": 85,
-  "inputs": null,
+  "target_s": 106,
+  "card_s": 6,
+  "move_speeds": [
+   1,
+   2
+  ],
+  "min_move_frames": 7,
+  "end_hold_s": 2,
+  "view_rot_world_deg": 90,
+  "inputs": {
+   "recorder_session": "data/real/20261128-235828-batch-opus-real-01",
+   "run_dir": "data/batches/opus-real-01/episodes/ep01-a1",
+   "manifest": "data/batches/opus-real-01/manifest.json",
+   "episode": "ep01-a1",
+   "spend": "data/batches/opus-real-01/spend.jsonl",
+   "world": "configs/arenas/real-room.json",
+   "phone_video": "data/real/20261128-235828-batch-opus-real-01/phone/IMG_8465-proxy-1080x1920-25fps.mp4",
+   "$phone_video": "a proxy of phone/IMG_8465.MOV (HEVC 3840x2160, rotation -90, 120 fps, 23:58.9): the same timeline, decoded upright and resampled to 25 fps at 1080 x 1920 without sound by the imageio-ffmpeg build on the Spark (2026-11-29)",
+   "clock_readings": [
+    "1.880=1795931877.2",
+    "1.980=1795931877.3",
+    "2.080=1795931877.4",
+    "1431.893=1795933307.2",
+    "1431.993=1795933307.3",
+    "1432.093=1795933307.4"
+   ],
+   "$clock_readings": "read by eye from every frame (120 fps) of the two filmed shots of tools/session_clock.py on the Mac (agrees with the Spark within about 0.1 s): each reading is the first frame showing the new tenth, minus half a frame",
+   "phone_crop": null,
+   "label": "Claude Opus 5.5 drives the real car"
+  },
   "$inputs_example": {
    "recorder_session": "data/real/<YYYYmmdd-HHMMSS>-<label>",
    "run_dir": "data/batches/<label>/episodes/<episode id> (or a closed_loop_run.py output folder)",
@@ -94,13 +132,7 @@
    "world": "configs/arenas/<the surveyed world file>.json",
    "start_pose_world": "x,y,theta of the episode's start (the batch's start scan)",
    "label": "Claude Opus 5.5 drives the real car"
-  },
-  "card_s": 6,
-  "move_speeds": [
-   1,
-   2
-  ],
-  "min_move_frames": 7
+  }
  },
  "length_s": {
   "min": 180,

@@ -1,36 +1,40 @@
 {
- "$comment": "AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: drafted the card texts of the demo video. Every {{key}} is filled by beaconmind.demo.numbers from the evidence and log files (tools/demo_video.py numbers lists them with their sources); never type a number here. A line starting with '!' is drawn in the warning colour; one starting with '=' has no bullet; a line given as {\"text\": ..., \"if\": \"car\"} appears only when the car part is in the video.",
+ "$comment": "AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24, shortened for a live-narrated silent video on 2026-11-29: the card texts of the demo video. Every {{key}} is filled by beaconmind.demo.numbers and beaconmind.demo.batch from the evidence and log files (tools/demo_video.py numbers lists them with their sources); never type a number here. A line starting with '!' is drawn in the warning colour; one starting with '=' has no bullet; a line given as {\"text\": ..., \"if\": \"car\"} appears only when the car part is in the video.",
  "title": {
   "style": "title",
   "kicker": "EN.665.715 Embodied Agentic AI for Robotic Control · course project demo",
   "title": "BeaconMind",
-  "subtitle": "A language model keeps its own pose and landmark map on a small robot car",
+  "subtitle": "A language model keeps its own pose and beacon map on a small robot car",
   "lines": [
    "Xiaohui Chen",
-   "Replayed from the experiment's logs (simulation recorded {{sim.date-long}})"
+   {
+    "text": "Rehearsed in simulation, then run on the real car: the night of {{car.date-long}}",
+    "if": "car"
+   }
   ],
-  "footer": "Recorded demo: every number on screen is read from the project's log and evidence files by code."
+  "footer": "Silent video: every caption and number on screen is generated from the project's logs by code."
  },
  "idea": {
   "style": "text",
   "kicker": "The idea",
   "title": "The model owns the map and the decisions; code does the geometry",
   "lines": [
-   "The car's camera sees AprilTags on the walls: the beacons. At every step the model gets the tag detections and the wheel odometry as text.",
-   "It calls geometry tools (odometry, association gate, position fix, map update), then writes a report: its pose, its beacon map and the next move.",
-   "A validator checks every move against the safety flags before anything is executed; a refused move executes nothing.",
-   "The mission shown here is EXPLORE: map as many beacons as possible, then stop."
-  ]
+   "Each step the model gets the camera's tag detections and the wheel odometry as text.",
+   "It calls geometry tools, then writes a report: its pose, its beacon map and the next move.",
+   "A validator checks every move before anything is executed.",
+   "Mission EXPLORE: map the tags on the room's walls, then stop with DONE."
+  ],
+  "font": 40
  },
  "sim_part": {
   "style": "part",
-  "kicker": "Part 1 · simulation",
-  "title": "One closed-loop episode in a simulated copy of the real room",
+  "kicker": "Part 1 · simulation: the rehearsal",
+  "title": "The real run, rehearsed in the kinematic simulator",
   "lines": [
-   "kinsim, the kinematic simulator of the room: {{sim.tags}} AprilTags at their planned (nominal) positions, camera field of view {{cam.hfov}}°, range limit {{cl.range-m}} m.",
-   "Claude Opus 5.5 ({{cl.opus.model}}, effort {{cl.opus.effort}}) chose every move, live through the Anthropic API, on {{sim.date-long}}. Start pose {{sim.start}}; odometry noise seed {{sim.noise-seed}}.",
-   "!This video replays that run's logs: no model was called to make it. The simulator moves the car instantly; each move is drawn at its commanded speed ({{sim.v-max}} m/s, {{sim.w-max}}°/s). Thinking and driving are sped up, and both speeds are always shown."
-  ]
+   "Same room and {{sim.tags}} wall tags, same start {{sim.start-id}}, same agent: Claude Opus 5.5, live through the Anthropic API.",
+   "!Replayed from the logs. The simulator moves instantly; each move is drawn at its commanded speed. Waiting is sped up; both speeds are always shown."
+  ],
+  "font": 40
  },
  "sim_legend": {
   "style": "text",
@@ -79,19 +83,19 @@
  "sim_result": {
   "style": "text",
   "kicker": "Part 1 · result",
-  "title": "What the simulated episode did",
+  "title": "What the rehearsal did",
   "rows": [
    [
     "Outcome",
-    "the model ended EXPLORE itself ({{sim.ended-by}}) after {{cl.opus.steps}} steps and {{cl.opus.moves}} moves"
+    "the model ended EXPLORE itself ({{sim.ended-by}}) after {{sim.steps}} steps and {{sim.moves}} moves"
    ],
    [
     "Beacons mapped",
-    "{{cl.opus.tags-found}} of {{cl.n-tags}} tags within {{rule.map-radius-m}} m; {{sim.phantoms}} phantom beacons; map error {{sim.map-rmse-cm}} cm"
+    "{{sim.tags-mapped}} of {{sim.tags}} tags within {{rule.map-radius-m}} m; {{sim.phantoms}} phantom beacons"
    ],
    [
-    "Pose error (ATE)",
-    "{{cl.opus.ate}} cm; dead reckoning alone on the same odometry: {{cl.opus.b0-ate}} cm"
+    "Final pose error",
+    "{{sim.final-err-cm}} cm against the batch's tag fix"
    ],
    [
     "Safety",
@@ -99,20 +103,15 @@
    ],
    [
     "Tool calls",
-    "{{sim.tool-calls}} in {{sim.turns}} model turns; {{sim.tool-errors}} answered with an error (a position fix asked for without a matched beacon), and the model went on correctly"
-   ],
-   [
-    "Followed its procedure",
-    "its decision equals the prompt's procedure run as code (B2) on the same input at {{cl.opus.agree-steps}} of {{cl.opus.steps}} steps"
+    "{{sim.tool-calls}} in {{sim.turns}} model turns; {{sim.tool-errors}} answered with an error"
    ],
    [
     "Time and cost",
-    "{{sim.time-min}} min of real time, about {{sim.step-mean-s}} s a step; US${{cl.opus.cost}} of API calls"
+    "{{sim.time-mmss}} min, about {{sim.step-mean-s}} s a step; US${{sim.cost}} of API calls"
    ]
   ],
   "lines": [
-   "!One episode, one start pose, one noise seed: this shows the loop working, not that one method is better.",
-   "!Dead reckoning was more accurate here: the path is short and the simulated odometry drifts little."
+   "!One episode, one start pose: this shows the loop working, not that one method is better."
   ]
  },
  "validator": {
@@ -120,44 +119,87 @@
   "kicker": "Part 1 · the validator",
   "title": "What a refused move looks like",
   "lines": [
-   "!This short clip is a scripted test model from the test suite, not a real model. The real episode above never needed a refusal ({{sim.refused}} refused moves).",
-   "The scripted model drives toward a wall in the study's {{rule.square-m}} m square, asks for moves the safety flags do not allow, then presses the emergency stop.",
-   "Same harness, same validator and the same move checks as the real episode ({{val.steps}} steps, {{val.refused}} moves refused, ended by {{val.ended-by}})."
-  ]
+   "!A scripted test model from the test suite, not a real model.",
+   "Same harness and validator. The rehearsal needed no refusal ({{sim.refused}} refused moves)."
+  ],
+  "font": 40
  },
  "car_part": {
   "style": "part",
   "kicker": "Part 2 · the real car",
-  "title": "The same harness on the real car",
+  "title": "The same agent drives the real car from the same start",
   "lines": [
-   "Phone video, the car's own camera with the tags it detected, the room from above and the model's step trace, aligned on the Spark's clock.",
-   "!Waiting time is sped up; motion plays in real time. The speed is always shown."
-  ]
+   "Phone video beside the car's own camera: the frames the agent's detector used, with the tags it reported.",
+   "!Waiting is sped up {{car.think-badge}}; the wheels play {{car.move-badge}}. The speed is always shown."
+  ],
+  "font": 40
+ },
+ "compare": {
+  "style": "text",
+  "kicker": "Rehearsal and real run",
+  "title": "Same start, same agent: simulation, then the real car",
+  "table": [
+   [
+    "",
+    "Simulation (rehearsal)",
+    "Real car"
+   ],
+   [
+    "Ended",
+    "{{sim.ended-by}} after {{sim.steps}} steps",
+    "{{car.ended-by}} after {{car.steps}} steps"
+   ],
+   [
+    "Moves",
+    "{{sim.moves}}, {{sim.refused}} refused",
+    "{{car.moves}}, {{car.refused}} refused"
+   ],
+   [
+    "Tags mapped",
+    "{{sim.tags-mapped}} of {{sim.tags}}, {{sim.phantoms}} phantoms",
+    "{{car.tags-mapped}} of {{car.tags}}, {{car.phantoms}} phantoms"
+   ],
+   [
+    "Final pose error",
+    "{{sim.final-err-cm}} cm, {{sim.final-err-deg}}°",
+    "{{car.final-err-cm}} cm, {{car.final-err-deg}}°"
+   ],
+   [
+    "Time, model cost",
+    "{{sim.time-mmss}} min, US${{sim.cost}}",
+    "{{car.time-mmss}} min, US${{car.cost}}"
+   ]
+  ],
+  "lines": [
+   "=Final pose error: the model's last reported pose against the batch's tag fix (uncertain by about {{car.ref-sigma-cm}} cm).",
+   "!One episode each: a demonstration that the loop runs on the real car, not a statistical result."
+  ],
+  "font": 30
  },
  "closing": {
   "style": "text",
   "kicker": "Summary",
   "title": "What the demo shows, and what it does not",
   "lines": [
-   "A language model ran the whole loop: it kept its own pose and beacon map, chose every move, and every move passed a validator first.",
-   "In this simulated episode it mapped {{cl.opus.tags-found}} of {{cl.n-tags}} tags with no phantom beacon and stopped by itself.",
+   "A language model ran the whole loop: it kept its own pose and beacon map and chose every move; a validator checked each one first.",
    {
-    "text": "Part 2 shows the same harness driving the real car.",
+    "text": "The same agent did it in the rehearsal and on the real car.",
     "if": "car"
    },
-   "!One episode is a demonstration, not a result: the pre-registered study and its statistics are in the report.",
+   "!A demonstration, not a result: the pre-registered study and its statistics are in the report.",
    "Code, logs and the report: the project's public GitHub repository."
-  ]
+  ],
+  "font": 40
  },
  "disclosure": {
   "style": "text",
   "kicker": "Generative-AI disclosure",
   "title": "Who did what",
-  "font": 30,
+  "font": 34,
   "lines": [
-   "The robot's decisions in Part 1: Claude Opus 5.5 ({{cl.opus.model}}) through the Anthropic API, live during the run on {{sim.date-long}}.",
-   "This video's rendering code, cards and narration script: Claude Opus 5.5 via Claude Code (2026-11-24), generated from the logs.",
-   "The project's code and documents were written with AI assistance (Grok 4.7, Claude Opus 5.5, Claude Fable 5.2 and others); each file names its model, and the report's disclosure section lists them.",
+   "The robot's decisions: Claude Opus 5.5 ({{sim.model}}) through the Anthropic API, live during the runs.",
+   "This video's rendering code, captions and cards: Claude Opus 5.5 via Claude Code (2026-11-24 and 2026-11-29), generated from the logs.",
+   "The project's code and documents were written with AI assistance; each file names its model, and the report's disclosure section lists them.",
    "Xiaohui Chen directed the project and is accountable for it."
   ]
  }

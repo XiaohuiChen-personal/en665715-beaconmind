@@ -1,7 +1,8 @@
 # Demo video narration: template
 
-AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: drafted these narration blocks. Xiaohui Chen records the
-voice-over and may reword any block.
+AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: drafted these narration blocks; 2026-11-29: rewrote them
+for the rehearsal and the filmed real run. The video is silent (2026-11-29): Xiaohui Chen narrates live, and these
+timed blocks are speaker notes he may reword or drop.
 
 This file is the source of `presentation/demo-voiceover.md`, which `python3 course-project/tools/demo_video.py
 narration` writes with each block's start and end time and its word budget (130 words a minute). Edit here, then
@@ -11,66 +12,67 @@ rerun the command. Rules:
 - `{{key}}` is a number from the evidence and log files (`demo_video.py numbers` lists them). Do not type a number.
 - Say only what the screen shows or the logs hold; the model's hidden reasoning is not logged, so never narrate it.
 - The video must also work silent: never put information only in the narration.
-- Blocks for the car part (`car.*`) are left out until the car part exists.
+- Blocks for the car part (`car.*`) and the comparison card are left out when the car part is not in the video.
 
 @@ title
 This is BeaconMind, my project for Embodied Agentic AI. I'm Xiaohui Chen.
 
 @@ idea
-A language model drives a small robot car. It sees tags on the walls, calls geometry tools, keeps its own pose and
-map, and a validator checks every move.
+A language model reads tags and odometry, calls geometry tools, and writes its pose, map and next move. A
+validator checks each move.
 
 @@ sim.part
-First, a simulation of my room: one episode in which Claude Opus 5.5 chose every move.
-
-@@ sim.legend
-Left, the room from above: the grey car is the truth, the blue outline what the model believes. Right, a close-up,
-its camera view, and each logged step.
+First, the rehearsal in the simulator: same room, start and agent as the real run.
 
 @@ sim.episode
-The model starts by turning in place, scanning for tags. The simulator moves the car instantly, so each move is drawn
-at its commanded speed. Thinking plays {{sim.factor}} times faster, driving {{sim.move-speed}} times.
+It scans in place for tags. Thinking plays {{sim.factor}} times faster, moves {{sim.move-speed}} times.
 
 @@ sim.mapped-all
-Green squares are mapped tags, and its blue estimates sit right on them. Yellow marks what the camera sees.
+Green squares: tags it has mapped. Blue rings: its own beacon estimates.
 
 @@ sim.first-leg
-After its first scan it drives a short leg toward open floor, turning and driving smoothly, then scans again.
+After the scan it drives a short leg into open floor, then scans again.
 
 @@ sim.detail
-Now one step at {{sim.detail-speed}} times real speed. It composes odometry, matches each detection to a known
-beacon, then fixes its position.
+Now one step at {{sim.detail-speed}} times real speed: odometry, the tags it sees matched to its map, then a
+position fix.
 
 @@ sim.detail.end
-It writes its report: the decision, its pose after the position fix, and a one-line note. Both move checks allow the
-turn, and only then is it executed.
+Its report: the decision and its pose. The validator allows the turn, and only then is it executed. Its blue,
+believed pose stays on the grey car, the simulator's truth.
 
 @@ sim.leg
-It keeps alternating legs and scans. Notice the blue path staying on the black one: its believed pose follows the
-true pose. After two scans with no new beacon, its own rules end the exploration.
-
-@@ sim.result
-It stopped by itself after {{cl.opus.steps}} steps, with {{cl.opus.tags-found}} of {{cl.n-tags}} tags mapped and no
-phantoms. Its pose error was {{cl.opus.ate}} centimetres, against {{cl.opus.b0-ate}} for dead reckoning alone.
+It keeps scanning and driving short legs, and decides DONE by itself after {{sim.steps}} steps, with
+{{sim.tags-mapped}} of {{sim.tags}} tags mapped.
 
 @@ sim.validator
-What does a refused move look like? This is a scripted test, not a model.
+What a refused move looks like: a scripted test, not a model.
 
 @@ sim.validator.clip
-Near the wall, the flags allow no forward move. The scripted model asks anyway; both checks refuse, and
-nothing moves. After the emergency stop, every move is refused.
+Near the wall no forward move is allowed. It asks anyway, both checks refuse, and nothing moves.
 
 @@ car.part
-Second, the real car, driven by the same harness and the same validator.
+Now the real car, the same night, same start, same agent.
 
 @@ car.episode
-Top left, the phone video; below it, the car's own camera with the tags it detected, and the room from above. The
-waiting is sped up; the motion plays in real time.
+Left, my phone. Middle, the car's own camera: the frames its detector used, with the tags it reported. Right, the
+room and the step. Waiting is sped up {{car.think-badge}}; the wheels play {{car.move-badge}}.
+
+@@ car.first-leg
+Its first leg on the real floor, after a full scan. The camera is read only when the agent looks, so its frame holds
+between looks.
+
+@@ car.first-fix
+Here it fixes its position from tags it mapped earlier, and keeps alternating scans and short legs. It decides DONE
+after {{car.steps}} steps; its last reported pose is {{car.final-err-cm}} centimetres from the batch's tag fix.
+
+@@ compare
+Side by side: both runs ended with DONE, the rehearsal mapped {{sim.tags-mapped}} and the real car {{car.tags-mapped}}
+of {{car.tags}} tags, and the validator refused nothing.
 
 @@ closing
-So a language model can run the whole loop, with a validator guarding every move. One episode is a demonstration;
-the statistics are in the report.
+The model ran the whole loop, with a validator on every move. This is a demonstration; the statistics are in the
+report.
 
 @@ disclosure
-Generative AI helped write this project and this video, as listed on screen and in the report. I'm responsible
-for it.
+Generative AI helped build this project and this video, as listed on screen. I'm responsible for it.

@@ -3,9 +3,12 @@
 The demo recording is one of the four deliverables due at the presentation on 2026-12-01 (`plan/README.md` §3.6).
 It is rendered by code from the experiment harness's logs, not from ROSA (cut 4 of §3.6; Xiaohui, 2026-11-24: "build
 the demo video from the harness logs shall be enough as long as the video could be shown the robot running in
-simulator. For the real run, I will record one run."). The simulation part draws the car to scale, moving between the
-logged poses, labelled as the kinematic simulator; the car part is built around the one filmed real run. Videos and
-frames are git-ignored: they live in `course-project/data/video/`.
+simulator. For the real run, I will record one run."). Since 2026-11-29 it pairs one episode in both worlds (rule R1):
+the simulation part is the dry-run rehearsal of car batch `opus-real-01` (episode `ep01-a1`, the kinematic simulator,
+same room, start S1 and agent), the car part the filmed real episode itself (Claude Opus 5.5 on the real car, the
+phone video beside the car's own camera). The video is **silent**: Xiaohui narrates live, and short captions generated
+from the logged tool calls carry the story on screen. Videos and frames are git-ignored: they live in
+`course-project/data/video/`.
 
 ## One command
 
@@ -13,10 +16,11 @@ frames are git-ignored: they live in `course-project/data/video/`.
 python3 course-project/tools/demo_video.py all        # Mac (Pillow + the ffmpeg in the imageio-ffmpeg wheel)
 ```
 
-It checks the logs against the run's own summary, writes the numbers manifest, renders the simulation part, the car
-part (when its inputs are configured), the cards, joins them without re-encoding, writes the narration script with
-its timings and exports stills. The parts on their own: `plan`, `numbers`, `check`, `sim`, `car`, `cards`,
-`assemble`, `narration`, `stills`, and `car-test` (the car layout on stand-in data).
+It checks both episodes' logs against their batch manifest and spend (`check`), writes the numbers manifest, renders
+the simulation part, the car part (when its inputs are configured), the cards, joins them without re-encoding, writes
+the timed speaker notes and exports stills and a contact sheet. The parts on their own: `plan`, `numbers`, `check`,
+`sim`, `car`, `cards`, `assemble`, `narration`, `stills`, `contact`, and `car-test` (the car layout on stand-in
+data).
 
 | File | What |
 | --- | --- |
@@ -24,8 +28,8 @@ its timings and exports stills. The parts on their own: `plan`, `numbers`, `chec
 | `presentation/demo-cards.json` | card texts with `{{key}}` numbers |
 | `presentation/demo-voiceover.template.md` | narration blocks tied to cues |
 | `presentation/demo-voiceover.md` | generated narration script with start and end times and word budgets |
-| `beaconmind/src/beaconmind/demo/` | the code: `timeline` (pure time-lapse logic), `episode` (log reader), `numbers`, `topdown`, `simcam`, `panels`, `cards`, `ffmpeg`, `sim_part`, `car_part`, `narration`, `video_cli` |
-| `data/video/` (git-ignored) | `parts/*.mp4`, `cards/*.png`, `edl.json`, `cues.csv`, `numbers.txt`, `BeaconMind-demo-silent.mp4`, `stills/`, `car-test/` |
+| `beaconmind/src/beaconmind/demo/` | the code: `timeline` (pure time-lapse logic), `episode` (log reader), `batch` (a car batch's episode: manifest, spend window, wheel motion from the move logs, the dry run's simulator pose), `captions`, `numbers`, `topdown`, `simcam`, `panels`, `cards`, `ffmpeg`, `sim_part`, `car_part`, `narration`, `video_cli` |
+| `data/video/` (git-ignored) | `parts/*.mp4`, `cards/*.png`, `edl.json`, `cues.csv`, `numbers.txt`, `BeaconMind-demo-silent.mp4` (the deliverable), `stills/`, `contact-sheet.jpg`, `car-test/` |
 
 ## Rules the code keeps
 
@@ -48,7 +52,10 @@ its timings and exports stills. The parts on their own: `plan`, `numbers`, `chec
   says kinsim, nominal tag positions, one episode, the noise seed, and that the moves are drawn at their commanded
   speed because the simulator moves instantly. The validator clip is labelled "SCRIPTED TEST: a scripted test model, not a real model".
 - **Nothing hidden is narrated.** The logs hold tool calls, results, the report and its one-sentence note, not the
-  model's reasoning; the panel shows only those.
+  model's reasoning; the panel and the captions show only those. A caption (`captions.py`) is a few words per phrase,
+  growing through the step: what the observation held, what the calls so far did (a tag matched, a fix, a tag
+  mapped; once the report is written its `pose_source` names the fix), the decision, and while the wheels turn the
+  move alone, with its angle or distance read from the move command.
 - **Orientation.** The room is drawn as Xiaohui's survey sketch shows it "seen from above" (desk wall at the bottom,
   the 295 cm wall on the right), a rotation of the simulator's map frame, never a mirror, so a left turn turns
   counter-clockwise on screen.
@@ -58,11 +65,29 @@ its timings and exports stills. The parts on their own: `plan`, `numbers`, `chec
 Course requirement (Canvas, Presentation Timing), as reported by Xiaohui on 2026-11-24: the demo is a pre-recorded
 video of **3 to 5 minutes** (slides 5 to 10 minutes, 15 minutes per project in all). `length_s` in
 `configs/demo_video.json` (180 to 300 s, aim 240 s) is a hard check: `plan` prints it, `assemble` refuses to join a
-video outside it and checks the joined file again. The simulation part's target is 130 s with the car part (whole video
-at most about 4:16) and 180 s without it (now 3:38), so the video is inside the bound either way. The narration is
-generated from the same plan, so its times always match.
+video outside it and checks the joined file again. As built on 2026-11-29 the video runs about 3:57: the simulation
+part's target is 90 s and the car part's 106 s; without the car part the simulation takes 165 s, so the video is
+inside the bound either way. The speaker notes are generated from the same plan, so their times always match.
 
-## The car part, once real episodes exist (Xiaohui and the batch runner)
+## The car part (built 2026-11-29 from the filmed episode)
+
+Layout: header; the phone video, portrait, 540 x 960 (no sound: ffmpeg never decodes the audio); beside it the car's
+camera, 880 x 660: only the frames the agent's detector used (five at each look; the camera is not read between
+looks), each held until the next look and labelled with its look and age, with the backend's fused detections
+outlined through the calibrated camera model; under it the caption and a key; on the right a slim room map and the
+step panel. A move is drawn while the wheels actually turned: from the driver's start event to the later of its stop
+event and the last encoder change in the recorder's move log (`batch.movelog_windows`), not the harness's commanded
+to result window, which also holds the stop confirmation and the odometry read-back. The wheels play in real time,
+the waits are sped up to fit.
+
+The phone clip (HEVC 3840 x 2160, rotation -90, 120 fps, 24 min) is first turned into a proxy on the Spark: decoded
+upright, 1080 x 1920, 25 fps, H.264, no sound, the same timeline (`ffmpeg -i IMG.MOV -map 0:v:0 -an -vf
+fps=25,scale=1080:1920 ...`, at `nice 19`). The clock readings are taken on the original 120 fps frames: for each
+tenth-of-a-second change of `tools/session_clock.py` on screen, the first frame showing the new tenth, minus half a
+frame. The sync is then checked against the move logs: the phone's frame-difference energy against the wheel windows
+(best lag) and the visible start of each move.
+
+The steps below are how the inputs were made; they stay valid for another filmed run.
 
 1. During the filmed episode (rule R2 since 2026-11-24: only this one run has a phone video) the recorder runs
    (`tools/record_session.sh`), the harness writes its run folder, and the phone films `tools/session_clock.py` for
@@ -82,9 +107,11 @@ The layout and the alignment were tested on a real recorder session with a stand
 
 ## Narration
 
-Xiaohui records the voice-over from `presentation/demo-voiceover.md` (QuickTime Player, File > New Audio Recording,
-while the silent video plays), saves `data/video/narration.m4a`, sets `narration_audio` and runs
-`demo_video.py assemble`. The mux pads the audio with silence, so the video always runs to its last card.
+The video is silent (`narration_audio` is null; Xiaohui narrates live, 2026-11-29). `presentation/demo-voiceover.md`
+is generated from the template as timed speaker notes. If a recorded voice-over is wanted after all: record it while
+the silent video plays, save `data/video/narration.m4a`, set `narration_audio` and run `demo_video.py assemble`; the
+mux pads the audio with silence, so the video always runs to its last card.
 
 Generative-AI disclosure: AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-24: wrote the video pipeline, these
-notes, the card texts and the narration draft. Xiaohui Chen records the narration and decides what is shown.
+notes, the card texts and the narration draft; 2026-11-29: the rehearsal and real-car parts, the side-by-side
+layout, the captions and the clock reading of the filmed run. Xiaohui Chen narrates and decides what is shown.
