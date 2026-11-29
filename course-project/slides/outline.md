@@ -15,9 +15,11 @@ key is in `course-project/report/generated/MANIFEST.txt`. Design values (the 2 %
 fidelity band of the pre-registration) are typed from `evidence/M4/M4.T1/prereg.md`.
 
 **Placeholders.** Text in square brackets that starts with PENDING marks a result whose numbers are not generated
-yet. The numbers are those of `course-project/report/PENDING.md`: 6 (the closed-loop Opus episodes on the car, run on
-2026-11-28/29; their keys are being added to `tools/report_assets.py`) and 7 (the conclusion's sentence on them).
-Nothing on a pending line is a result.
+yet. The numbers are those of `course-project/report/PENDING.md`: 6 (the closed-loop Opus episodes on the car) and 7
+(the conclusion's sentence on them). The set run on 2026-11-28/29 used the study prompt's 2.0 m range rule by a launch
+error and may be rerun with the room prompt; Xiaohui decides which set is primary, and the lead names the generated
+keys to use. Slides 7, 8 and 10 describe the 2026-11-28/29 set in words only (outcomes, no numbers); revisit them if
+the rerun becomes primary. Nothing on a pending line is a result.
 
 Block syntax: `> ` an introductory line; `**…**` a column header; `- ` a bullet (two spaces of indent per
 level); `~ ` a small unbulleted line; a line starting with `Figure:` names the picture and `Alt:` its
@@ -143,7 +145,7 @@ Layout: One Column
 - Starts S1, S2 and S4, each rehearsed in simulation first: all DONE there
 - S1 and S4: DONE on the car
 - S2: near a wall the validator refused every move; the agent asked the operator for help
-- [PENDING 6: steps, final-position error and cost per episode, from the report's closed-loop keys]
+- [PENDING 6: which closed-loop set is primary, then its steps, final-position errors and cost]
 - The right motor was replaced before these episodes
 ~ The demo video shows episode S1 on the car and its rehearsal in simulation.
 ### Notes
@@ -151,8 +153,8 @@ Layout: One Column
 replaced, Claude Opus 5.5 drove the car itself: it chose each move, and the validator checked it. Each start was first
 rehearsed in simulation, and every rehearsal finished. On the car, S1 and S4 ended with DONE. In S2 the car ended near
 a wall where the validator blocked forward, backward and the turns. The agent did not force a move: it asked the
-operator, "should I wait for you to clear me or stop?", and the harness ended the episode. Nothing touched the car.
-[PENDING 6: the steps, final errors and cost of the three episodes.] This is a demonstration, not a benchmark.
+operator, "should I wait for you to clear me or stop?", and the harness ended the episode. The car hit nothing.
+[PENDING 6: which closed-loop set is primary (this one ran with the study prompt's 2.0 m range rule by a launch error; a rerun with the room prompt may replace it), then its steps, final errors and cost.] This is a demonstration, not a benchmark.
 [DEMO VIDEO: if the video plays inside the talk, play it here, after this slide: episode S1 on the car beside its
 rehearsal, silent with captions, 3 to 5 minutes, not counted in the slide time. Then go on to slide 8.]
 
@@ -160,7 +162,7 @@ rehearsal, silent with captions, 3 to 5 minutes, not counted in the slide time. 
 Layout: One Column
 ### Body
 > Found in the batches' records; none was a hypothesis.
-- The carpet: going one way the car covered 0.827 of the distance it counted, the other way 1.018
+- The carpet: toward the doors the car covered 0.827 of the distance it counted, the other way 1.018
 - So dead reckoning ended 38.2 cm off (median), against 2.6 cm in the simulated room; tag fixes corrected most of it
 - A prompt rule the simulator never set off (zero a slipping move) fired 4 times on the car
 - Closed loop: rehearsed from the same start, S2 finished; on the car it ended boxed in, and the agent asked for help
@@ -196,7 +198,7 @@ Layout: One Column
 - They did it by executing the procedure, which a short program also does at negligible cost
 - On the real logs the ordering held; Gemma 4 again fell behind by asserting poses
 - On the car, Opus drove closed loop and asked for help when it was boxed in
-- [PENDING 7: the closed loop on the car, in numbers]
+- [PENDING 7: the closed loop on the car, in numbers, once the primary set is chosen]
 - Next: what an LLM adds when the rules do not fit (close duplicates, hidden tags, operator requests)
 ### Notes
 (50 s) To conclude. With the geometry in tools and the procedure in the prompt, two capable models kept a pose
