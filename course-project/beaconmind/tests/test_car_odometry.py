@@ -32,9 +32,10 @@ def test_config_comes_from_the_project_files(cfg):
     assert cfg.link_gap_s == 0.5 and cfg.stall_window_s == 0.2
     assert cfg.track_width_m == 0.1335                                                          # configs/car.json
     # the floor check of 2026-11-25 wrote enc_ticks_per_m_left/right (tape-measured straight, evidence/M3/M3.T6);
-    # the right wheel's was re-measured with the wall tags on 2026-11-28 after the new right motor (19804 -> 19328)
+    # the right wheel's was re-measured with the wall tags on 2026-11-28 after the new right motor
+    # (19804 -> 19425, pooled over three straights; evidence/M3/M3.T6/floor-check-2026-11-28.md)
     assert cfg.scale_source == "car.json"
-    assert (cfg.ticks_per_m_left, cfg.ticks_per_m_right) == (19385.0, 19328.0)
+    assert (cfg.ticks_per_m_left, cfg.ticks_per_m_right) == (19385.0, 19425.0)
     assert C.nominal_ticks_per_m(0.067) == pytest.approx(4320 / (math.pi * 0.067))       # what it was before
     assert cfg.command_period_s < C.FW_COMMAND_TIMEOUT_S / 4       # several commands inside the car's timeout
 

@@ -249,13 +249,13 @@
       "uncertainty": 194
     },
     "enc_ticks_per_m_right": {
-      "value": 19328.0,
+      "value": 19425.0,
       "unit": "counts/m",
       "status": "measured",
-      "source": "floor check 2026-11-28 after the new right motor, session 20261128-214749-floor-check-new-right-motor: four FORWARD_25 toward the 295 cm wall, axle positions by least squares on the bias-corrected wall-tag ranges (3 to 5 tags, rms 1-12 mm); axle arc 0.9917 m along the wall normal with the gyro's 9.97 deg left turn, track 0.1335 m; right wheel 1.0033 m / 19385 counts = 19322; with the left wheel as the reference (19385 counts/m, 18986 counts) and the gyro turn: 19334; value = the mean. The same tag check gives the unchanged left wheel 19372 (car.json 19385). Replaces 19804 (the old right motor, tape, 2026-11-25)",
+      "source": "floor check 2026-11-28 after the new right motor, session 20261128-214749-floor-check-new-right-motor, no tape: three southward straights toward the 295 cm wall (4, 2 and 4 x FORWARD_25; 2.467 m of axle travel by the bias-corrected wall-tag ranges), 46934 left and 48249 right counts, gyro 26.93 deg left. Left wheel as the reference (19385 counts/m, motor not replaced) and the gyro turn with track 0.1335 m: right 19425 (runs 19334, 19694, 19384). By the tag distance instead: 19309 (left 19267). Uncertainty: the runs' scatter (se about 120) with the left reference's own 1 % (tape). Replaces 19804 (the old right motor, tape, 2026-11-25) and 19328 (run A alone, fd327ee)",
       "evidence": "evidence/M3/M3.T6/floor-check-2026-11-28.md",
       "updated": "2026-11-28",
-      "uncertainty": 193
+      "uncertainty": 230
     }
   },
   "measured": {
