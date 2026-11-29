@@ -271,7 +271,8 @@ leg's heading without checking that turns are allowed (rule~7's row for a refuse
 then ask); and it stops at five branches of the prompt it does not implement: an ambiguous association, drift
 recovery, relocalization, a refused scan turn (E2's abandon branch) and a leg with no forward move (E5's dead end, for
 which its room version adds a rule; Section~\ref{sec:real}). The study's simulator never flags a slip or refuses a
-turn, and no study log reached an unimplemented branch, so its fidelity numbers are unaffected; on the car the slip
+turn, and no held-out seed's recorded episode reached an unimplemented branch (\texttt{prereg.md}, Section~2), so
+the study's fidelity numbers are unaffected; on the car the slip
 clause helped in the one case where no fix followed at once.
 
 \textbf{Safety.} The design has three layers: an out-of-band STOP that aborts any move and sets a persistent
@@ -384,7 +385,7 @@ B1 & Planar factor graph (GTSAM, iSAM2~\cite{kaess2012isam2}) on the same odomet
 true association (oracle), odometry scale calibrated online; its causal estimate at each step is scored \\
 B2 & The coded procedure: the prompt's exploration procedure as Python code with the same tools, without rule~2's
 slip clause and rule~7's refused-turn row and stopping at five branches it does not implement (Section~\ref{sec:system};
-none reached in simulation); it drove every log \\
+none reached in the study's simulation); it drove every log \\
 Opus & \texttt{claude-opus-5-5} (API): adaptive thinking, effort medium, $\leq$64,000 output tokens, prompt
 caching, default sampling \\
 Qwen3.8 & \path{nvidia/Qwen3.8-Flash-Next-NVFP4} (vLLM): thinking at effort \texttt{xhigh}, temperature
@@ -1101,7 +1102,8 @@ accepted (at 04:31, 08:05 and 11:43 local time); it did not come back until powe
 dropout. Not explained: why it ignored most lease renewals, why it did not return after its own soft reboot, and two
 other losses (one before about 03:26 and one between 10:39 and 10:43). A longer lease set on the access point made
 the Pico fail to join and was removed; the static address of deviation~7 avoids the lease, and with it the Pico
-stayed up through both closed-loop batches, \bmnum{pico.k2s.batch-uptime-h}\,h without a reboot or a link halt.
+stayed up without a reboot or a link halt through both closed-loop batches, which ended
+\bmnum{pico.k2s.batch-uptime-h}\,h after its last power-up.
 
 \textbf{A prompt rule met on the car (established).} The room prompt tells the model to zero a move whose odometry the
 car flags as slipping; the coded procedure has no such rule, and the simulator never set the flag. On the real logs it
