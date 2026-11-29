@@ -12,6 +12,35 @@ doing any course-project work and update it at the end of every course-project s
 
 ## 2026-11-28 — new right motor: stand test and floor check pass, new right-wheel scale, closed-loop Opus batch (newest paragraph first)
 
+**STATE AT ABOUT 03:45 CST 2026-11-29: report, slides and demo video drafted; an independent review of the report is
+running.** Primary closed-loop set = **`opus-real-02`** (room prompt `robot_system_prompt_v3.3-room.txt`, sha12
+`807e29927b2b`, batch `65098a5eafa3`, 01:26–03:20 CST, unattended, US$21.87): S1 DONE 59 steps, end-circle error
+7.2 cm (dead reckoning 20.8); S2 DONE 64 steps, 4.3 cm (35.8); S4 stopped by the batch's 60-minute episode cap
+(`episode_wall_clock`, default `--episode-minutes 60`) after 132 steps, still exploring, no end circle, 17 tags within
+0.30 m and 2 phantoms; Opus's decision equalled the coded procedure's at 254 of 254 steps; 0 refused moves. **No R1
+rehearsal for this set: Xiaohui's decision** ("skip the rehearsal and go straight to the close loop to avoid extra cost
+and time"). Supplementary set = `opus-real-01` (study prompt, 2.0 m rule; 54 of 148 detections in 2–3 m dropped).
+**Why two sets:** Claude's launch of `opus-real-01` omitted `--prompt`, and `car_batch.py` defaults to the study
+prompt; found by the report agent from the config hashes. **Lesson: always pass `--prompt` for a model batch; consider
+making a model policy refuse to start without an explicit `--prompt` (not done).** The car's latch is SET by the
+episode-cap halt (no one has looked at the car since); the motor battery was asked off. Spend tonight about US$47.
+- **Report** (`report/`, agent `report`): closed loop filled with prompt30 primary and prompt20 supplementary
+  (`024aa6d`), `--pending` 0; deviations added: new right motor and tag-measured scale, the study prompt in the first
+  set, no rehearsal for the rerun, S4's episode cap, the firmware's 61-minute run. Evidence:
+  `evidence/M3/M3.T18/closed-loop-2026-11-29/` (`closed_loop_car.py` per set, `result.md/json`).
+- **Slides** (agent `slides`): 11 slides, talk track 8:40, validator PASS; deck
+  `EN.665.715/course-project/presentation/Chen-BeaconMind-Final.pptx` (private, `d7fa666`), outline public
+  `c5ab3a3`. Demo-video cue after slide 7. PowerPoint Accessibility Checker not run (no PowerPoint on the Mac).
+- **Demo video** (agent `video`): `data/video/BeaconMind-demo-silent.mp4` (git-ignored), 3:56.6, 1920×1080, silent,
+  short captions; simulation = the R1 rehearsal of S1 (`opus-real-01-dry` ep01), real car = the filmed `opus-real-01`
+  ep01 with the phone clip (zoomed 1.75×) beside the car-camera frames, synced on the Spark clock (clock filmed at both
+  ends, 9 ppm, lag 0.00 s); compare card 2.8 cm (simulator truth) vs 9.1 cm (end circle); study prompt named in the
+  small print; the person in six car-camera looks blurred (Xiaohui's decision). Xiaohui narrates live. Phone original:
+  `data/real/20261128-235828-batch-opus-real-01/phone/IMG_8465.MOV` on the Spark (sha256 `034b2f79…18e47d`).
+- **Still for Xiaohui:** watch the video and the deck; the report's length (17–18 pages); the author e-mail line; the
+  disclosure sentence; PowerPoint's Accessibility Checker; `sudo rm /etc/sudoers.d/bm-lease` on the Spark; the
+  submission on Canvas.
+
 **CLOSED-LOOP OPUS BATCH `opus-real-01` COMPLETE (2026-11-29 01:04 CST, exit 0; batch `ce1e244b17f2`, Spark at
 `a4a8505`).** Three Claude Opus 5.5 episodes on the real car, US$8.72, 426 moves sent: **ep01 S1 DONE after 55 steps,
 final pose error 0.05 m / 1°** (filmed; recorder session `20261128-235828-batch-opus-real-01`, phone clip
