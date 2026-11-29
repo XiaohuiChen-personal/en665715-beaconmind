@@ -25,6 +25,9 @@ Sources (all under course-project/):
   evidence/M1/M1.T8/fit-output.txt, configs/detector_noise.json   the tag pilot and the real-run noise model
   configs/arenas/real-room.json                              the mounted tags (the world file)
   evidence/M3/M3.T12/batch-runner/safety-flags/safety-flags-output.txt   the safety flags the agents saw on the car
+  evidence/M3/M3.T18/closed-loop-2026-11-29/result.json, procedure-replay.json   the closed-loop Opus episodes on the
+                                                             car, their rehearsals, the procedure replayed on them
+  evidence/M3/M3.T6/floor-check-2026-11-28.md, configs/car.json   the new right motor's encoder scale, the Pico's uptime
 
 Usage (repository root, any Python >= 3.10, standard library only):
   python3 course-project/tools/report_assets.py            write report/generated/
@@ -38,6 +41,8 @@ AI-assisted: Claude Fable 5.2 via Claude Code, 2026-11-18: wrote this generator 
 and its --slides mode for the presentation outline.
 AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-25: the real-car numbers (replay, rehearsal, slip, STOP, tag
 pilot, mounted tags) and the room figure drawn as seen from above (it was mirrored).
+AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-29: the closed-loop Opus episodes on the car (closed-loop.*),
+the new right motor's scale and the Pico's uptime.
 """
 import argparse
 import csv
@@ -63,6 +68,7 @@ CLOSED = ROOT / "evidence" / "M2" / "M2.T7" / "closed-loop"
 CLOSED_ARMS = {"b2": "b2", "claude-opus-5-5": "opus", "claude-fable-5-2": "fable"}
 REAL = ROOT / "evidence" / "M3" / "M3.T19" / "real-2026-11-25"
 REAL_ARMS = {"B0": "b0", "B2": "b2", "claude-opus-5-5": "opus", "qwen38-flash-xhigh": "qwen", "gemma4-26b": "gemma"}
+CAR_CL = ROOT / "evidence" / "M3" / "M3.T18" / "closed-loop-2026-11-29"
 
 ARMS = ["claude-opus-5-5", "qwen38-flash-xhigh", "gemma4-26b"]
 KEY = {"claude-opus-5-5": "opus", "qwen38-flash-xhigh": "qwen", "gemma4-26b": "gemma", "B0": "b0", "B1": "b1",
@@ -147,6 +153,10 @@ def load():
         "world": json.loads((ROOT / "configs" / "arenas" / "real-room.json").read_text()),
         "flags": (ROOT / "evidence" / "M3" / "M3.T12" / "batch-runner" / "safety-flags" / "safety-flags-output.txt").read_text(),
         "pilot_summary": json.loads((ROOT / "evidence" / "M4" / "M4.T11" / "pilot_summary.json").read_text()),
+        "car_cl": json.loads((CAR_CL / "result.json").read_text()),
+        "car_cl_proc": json.loads((CAR_CL / "procedure-replay.json").read_text()),
+        "floor2": (ROOT / "evidence" / "M3" / "M3.T6" / "floor-check-2026-11-28.md").read_text(),
+        "car": json.loads((ROOT / "configs" / "car.json").read_text()),
     }
 
 
@@ -920,6 +930,119 @@ def build_numbers(src):
     # roughly northward), at the measured northward ratio off the tape line: 3 x 0.25 m x (1 - ratio)
     put("real.sliprule.shortfall-cm", "%.0f" % (3 * 0.25 * (1 - float(out["slip.north.down"][0])) * 100),
         "3 x 0.25 m (three FORWARD_25) x (1 - slip.north.down, the northward ratio off the tape line), in cm")
+
+    # ---- the closed loop on the car: three Opus 5.5 episodes, their R1 rehearsals, the procedure replayed on them
+    C = src["car_cl"]
+    knote = "evidence/M3/M3.T18/closed-loop-2026-11-29/result.json"
+    car = [e for e in C["episodes"] if e["label"] == "car"]
+    reh = {(e["label"], e["episode"]): e for e in C["episodes"] if e["label"] != "car"}
+    if [(e["episode"], e["scenario"], e["ended_by"]) for e in car] != [
+            ("ep01-a1", "S1", "DONE"), ("ep02-a1", "S2", "error"), ("ep03-a1", "S4", "DONE")] \
+            or not car[1]["detail"].startswith("no_progress") or car[1]["final_error"]["vs_end_circle_m"] is not None:
+        raise SystemExit("report_assets: the closed-loop car episodes are not S1 DONE, S2 no_progress without an end "
+                         "circle, S4 DONE; rewrite the report text")
+    T = C["totals"]["car"]
+    if T["refused_move_calls"] or T["emergency_stops"] or T["fallbacks"] or any(e["summary"]["step_errors"] for e in car):
+        raise SystemExit("report_assets: a closed-loop car episode refused a move, stopped or fell back; rewrite the text")
+    if any(C["batch"][b]["prompt"]["file"] != "prompts/robot_system_prompt_v3.3.txt" for b in C["batch"]):
+        raise SystemExit("report_assets: the closed-loop batches' prompt is not the study prompt; rewrite the deviation")
+    if T["range_limit"]["beyond_and_used"] or abs(T["cost_usd"] - C["batch"]["car"]["spent_usd"]) > 0.005:
+        raise SystemExit("report_assets: a detection beyond 2.0 m was used, or the cost is not the batch's ledger")
+    put("closed-loop.n", T["episodes"], knote + " totals car episodes")
+    put("closed-loop.done", T["done"], knote + " totals car done (ended by DONE)")
+    put("closed-loop.steps", T["steps"], knote + " totals car steps")
+    put("closed-loop.moves", T["moves"], knote + " totals car moves (executed in the episodes)")
+    put("closed-loop.refused", T["refused_move_calls"], knote + " totals car refused_move_calls")
+    put("closed-loop.estops", T["emergency_stops"], knote + " totals car emergency_stops")
+    put("closed-loop.asks", T["asks"], knote + " totals car asks (ASK decisions)")
+    put("closed-loop.cost", "%.2f" % T["cost_usd"], knote + " totals car cost_usd (= the batch's spend ledger)")
+    for k, src_key in (("lat", "decision_latency_s"), ("cycle", "step_cycle_s")):
+        for q in ("median", "min", "max", "p95"):
+            put("closed-loop.%s.%s" % (k, q), "%.1f" % T[src_key][q], knote + " totals car %s %s (s)" % (src_key, q))
+    put("closed-loop.detections", T["range_limit"]["detections"], knote + " totals car range_limit detections")
+    put("closed-loop.beyond", T["range_limit"]["beyond_prompt_limit"],
+        knote + " totals car range_limit beyond_prompt_limit (> 2.0 m; every one rejected by the agent)")
+    for i, e in enumerate(car, 1):
+        p, f, b = "closed-loop.ep%d." % i, e["final_error"], e["b0_final_error"]
+        note = knote + " episodes car " + e["episode"]
+        put(p + "start", e["scenario"], note + " scenario")
+        put(p + "steps", e["summary"]["steps"], note + " summary steps")
+        put(p + "moves", e["summary"]["moves_executed"], note + " summary moves_executed")
+        put(p + "tracked-cm", num(f["vs_tracked_m"] * 100, 1), note + " final_error vs_tracked_m (m to cm)")
+        put(p + "b0-tracked-cm", num(b["vs_tracked_m"] * 100, 1), note + " b0_final_error vs_tracked_m (m to cm)")
+        if f["vs_end_circle_m"] is not None:
+            put(p + "end-cm", num(f["vs_end_circle_m"] * 100, 1), note + " final_error vs_end_circle_m (m to cm)")
+            put(p + "b0-end-cm", num(b["vs_end_circle_m"] * 100, 1), note + " b0_final_error vs_end_circle_m (m to cm)")
+            put(p + "circle-tags", e["end_circle"]["n_tags"], note + " end_circle n_tags")
+        put(p + "cost", "%.2f" % e["cost_usd"], note + " cost_usd")
+        put(p + "lat-median", "%.1f" % e["decision_latency_s"]["median"], note + " decision_latency_s median")
+        put(p + "tags", e["map"]["tags_found"], note + " map tags_found (an entry within 0.30 m of a surveyed tag of its ID)")
+        put(p + "confirmed", e["map"]["confirmed"], note + " map confirmed")
+        put(p + "detections", e["range_limit"]["detections"], note + " range_limit detections")
+        put(p + "beyond", e["range_limit"]["beyond_prompt_limit"], note + " range_limit beyond_prompt_limit")
+        if e["map"]["phantoms"]:
+            raise SystemExit("report_assets: a closed-loop car map has a phantom; the report says none")
+    e2, e3 = car[1], car[2]
+    if e2["asks"] != 2 or e2["steps_with_no_move_allowed"] != 3:
+        raise SystemExit("report_assets: ep02 did not end on two ASKs with three steps of no allowed move; rewrite")
+    put("closed-loop.ep2.wall-m", "%.2f" % e2["end_to_wall"]["m"], knote + " ep02-a1 end_to_wall m (tracked pose)")
+    put("closed-loop.ep3.only-beyond", e3["range_limit"]["steps_with_only_detections_beyond"],
+        knote + " ep03-a1 range_limit steps_with_only_detections_beyond")
+    put("closed-loop.ep3.det-steps", e3["range_limit"]["steps_with_detections"], knote + " ep03-a1 range_limit steps_with_detections")
+    put("closed-loop.ep3.fixes", e3["summary"]["pose_sources"].get("position_fix", 0)
+        + e3["summary"]["pose_sources"].get("beacon_fix", 0), knote + " ep03-a1 pose_sources position_fix + beacon_fix")
+    P = src["car_cl_proc"]
+    pnote2 = "evidence/M3/M3.T18/closed-loop-2026-11-29/procedure-replay.json"
+    proc = {str(car[0]["seed"]): "ep1", str(car[2]["seed"]): "ep3"}
+    for seed, k in proc.items():
+        if abs(P["errors"]["B2"][seed]["vs_end_circle_m"] - car[int(k[-1]) - 1]["final_error"]["vs_end_circle_m"]) > 1e-9:
+            raise SystemExit("report_assets: the procedure replay's live-driver column is not the closed-loop result")
+        put("closed-loop.%s.proc-end-cm" % k, num(P["errors"]["procedure"][seed]["vs_end_circle_m"] * 100, 1),
+            pnote2 + " errors procedure %s vs_end_circle_m (the coded procedure replayed on Opus's observations)" % seed)
+    if P["errors"]["procedure"][str(car[2]["seed"])]["vs_end_circle_m"] <= e3["final_error"]["vs_end_circle_m"]:
+        raise SystemExit("report_assets: the replayed procedure ended nearer ep03's circle than Opus; rewrite the text")
+    # R1: the rehearsals (opus-real-01-dry: the three starts; opus-real-01-dry-ep3: S4 from ep03's resumed pose)
+    r1 = [reh[("rehearsal", "ep01-a1")], reh[("rehearsal", "ep02-a1")], reh[("rehearsal", "ep03-a1")]]
+    r1b = reh[("rehearsal-ep3", "ep01-a1")]
+    if any(r["ended_by"] != "DONE" for r in r1 + [r1b]) or r1b["final_error"]["vs_end_circle_m"] is not None:
+        raise SystemExit("report_assets: a rehearsal did not end by DONE, or dry-ep3 gained an end circle; rewrite")
+    for i, r in enumerate(r1, 1):
+        note = knote + " episodes rehearsal " + r["episode"]
+        put("closed-loop.r1.ep%d.steps" % i, r["summary"]["steps"], note + " summary steps")
+        put("closed-loop.r1.ep%d.sim-cm" % i, num(r["final_error"]["vs_sim_truth_m"] * 100, 1),
+            note + " final_error vs_sim_truth_m (the simulator's own pose)")
+        put("closed-loop.r1.ep%d.end-cm" % i, num(r["final_error"]["vs_end_circle_m"] * 100, 1),
+            note + " final_error vs_end_circle_m (the simulated end circle)")
+    put("closed-loop.r1.ep3b.steps", r1b["summary"]["steps"], knote + " episodes rehearsal-ep3 ep01-a1 summary steps")
+    put("closed-loop.r1.ep3b.sim-cm", num(r1b["final_error"]["vs_sim_truth_m"] * 100, 1),
+        knote + " episodes rehearsal-ep3 ep01-a1 final_error vs_sim_truth_m")
+    put("closed-loop.r1.b0-max-cm", num(max(r["b0_final_error"]["vs_sim_truth_m"] for r in r1 + [r1b]) * 100, 1),
+        knote + " rehearsals: the largest B0 error against the simulator's own pose")
+    put("closed-loop.r1.sim-max-cm", num(max(r["final_error"]["vs_sim_truth_m"] for r in r1 + [r1b]) * 100, 1),
+        knote + " rehearsals: the largest Opus error against the simulator's own pose")
+    put("closed-loop.r1.cost", "%.2f" % C["batch"]["rehearsal"]["spent_usd"], knote + " batch rehearsal spent_usd")
+    put("closed-loop.r1.ep3b.cost", "%.2f" % C["batch"]["rehearsal-ep3"]["spent_usd"], knote + " batch rehearsal-ep3 spent_usd")
+    rl = [r["range_limit"] for r in r1 + [r1b]]
+    if any(x["beyond_and_used"] for x in rl):
+        raise SystemExit("report_assets: a rehearsal used a detection beyond 2.0 m; rewrite the R1 text")
+    put("closed-loop.r1.beyond", sum(x["beyond_prompt_limit"] for x in rl), knote + " rehearsals range_limit beyond_prompt_limit")
+    put("closed-loop.r1.detections", sum(x["detections"] for x in rl), knote + " rehearsals range_limit detections")
+    # context, not paired: the live B2's end-circle errors on the real B2 episodes from the same starts (2026-11-25)
+    for sc in ("S1", "S4"):
+        v = [i["b2_vs_end_circle_m"] * 100 for i in C["b2_same_start"][sc] if i["b2_vs_end_circle_m"] is not None]
+        put("closed-loop.b2.%s.min" % sc.lower(), num(min(v), 1), knote + " b2_same_start %s: the smallest B2 error (cm)" % sc)
+        put("closed-loop.b2.%s.max" % sc.lower(), num(max(v), 1), knote + " b2_same_start %s: the largest B2 error (cm)" % sc)
+
+    # ---- the new right motor (2026-11-28) and the Pico on buildK2s_b5ab4159
+    f2note = "evidence/M3/M3.T6/floor-check-2026-11-28.md"
+    old, new = grab(src["floor2"], r"F4 replaced the right wheel's encoder\s+scale in `configs/car.json`: ([\d,]+) → ([\d,]+) counts",
+                    "the right wheel's old and new scale")
+    if float(new.replace(",", "")) != src["car"]["values"]["enc_ticks_per_m_right"]["value"]:
+        raise SystemExit("report_assets: configs/car.json's right-wheel scale is not the floor check's")
+    put("motor.right.old", old, f2note + " F4 (the old right motor, tape, 2026-11-25)")
+    put("motor.right.new", new, f2note + " F4 (the new right motor, wall tags and gyro); = configs/car.json")
+    up = int(grab(src["floor2"], r"`uptime_ms` ([\d,]+)", "the Pico's uptime").replace(",", ""))
+    put("pico.k2s.uptime-min", "%d" % (up // 60000), f2note + " uptime_ms on buildK2s_b5ab4159, whole minutes")
     return out
 
 

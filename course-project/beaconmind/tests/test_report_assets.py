@@ -128,3 +128,25 @@ def test_readme_table_matches_the_evidence(numbers):
     assert "%s held-out episodes (%s steps)" % (p["n.seeds"], p["n.steps"]) in readme
     assert "worse on %s of %s episodes" % (p["h1.gemma.worse"], p["n.seeds"]) in readme
     assert "field of view %s°" % p["cam.hfov"] in readme
+
+
+def test_closed_loop_on_the_car_matches_its_record(src, numbers):
+    """The closed-loop.* keys are the M3.T18 record's: per episode, the totals and the R1 rehearsals.
+    AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-29."""
+    C = src["car_cl"]
+    car = [e for e in C["episodes"] if e["label"] == "car"]
+    assert numbers["closed-loop.n"] == "3" and numbers["closed-loop.done"] == "2"
+    assert int(numbers["closed-loop.steps"]) == sum(e["summary"]["steps"] for e in car)
+    assert numbers["closed-loop.refused"] == numbers["closed-loop.estops"] == "0"
+    assert numbers["closed-loop.cost"] == "%.2f" % C["batch"]["car"]["spent_usd"]
+    for i, e in enumerate(car, 1):
+        assert plain(numbers["closed-loop.ep%d.tracked-cm" % i]) == pytest.approx(e["final_error"]["vs_tracked_m"] * 100, abs=0.051)
+        if e["final_error"]["vs_end_circle_m"] is None:
+            assert "closed-loop.ep%d.end-cm" % i not in numbers
+        else:
+            assert plain(numbers["closed-loop.ep%d.end-cm" % i]) == pytest.approx(e["final_error"]["vs_end_circle_m"] * 100, abs=0.051)
+    # the end-circle errors are also what tools/real_replay.py analyze gives for the live driver
+    proc = src["car_cl_proc"]["errors"]["B2"]
+    assert plain(numbers["closed-loop.ep1.end-cm"]) == pytest.approx(proc[str(car[0]["seed"])]["vs_end_circle_m"] * 100, abs=0.051)
+    assert plain(numbers["closed-loop.ep3.end-cm"]) == pytest.approx(proc[str(car[2]["seed"])]["vs_end_circle_m"] * 100, abs=0.051)
+    assert numbers["motor.right.new"] == "{:,}".format(int(src["car"]["values"]["enc_ticks_per_m_right"]["value"]))

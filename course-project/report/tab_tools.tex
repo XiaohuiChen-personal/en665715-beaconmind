@@ -3,6 +3,7 @@
 % behaviour of the v3.3 smoke harness. Every threshold is a design value until measured.
 % AI-assisted: Claude Opus 5.5 via Cursor drafted this table (2026-10-29). Xiaohui Chen reviews it.
 % AI-assisted: Claude Fable 5.2 via Claude Code, 2026-11-18: updated the compose_odometry check to the study harness.
+% AI-assisted: Claude Opus 5.5 via Claude Code, 2026-11-29: the footnote says where the closed-loop validator has run.
 \begin{table*}[!t]
 \caption{The Agent's Nine Tools and the Checks That Guard Them}
 \label{tab:tools}
@@ -99,7 +100,7 @@ latch file (the slip latch is designed, not implemented)
 \scriptsize All nine tools are single-timestep (one observation and the previous report) and return
 JSON with a \texttt{status} field; a refused call returns status \texttt{error} with a reason and
 changes nothing. Every threshold is a design value until measured. $^{\ast}$The closed-loop validator was
-written after the study; the study ran in replay, where the only move check exercised was the refusal of
-every move.
+written after the study, which ran in replay, where the only move check exercised was the refusal of every move; it
+checked every move of the closed-loop episodes in simulation and on the car (Section~\ref{sec:real}).
 \end{minipage}
 \end{table*}
