@@ -10,6 +10,21 @@ technical terms in the design documents. ("TagSLAM" was avoided: it is an existi
 This is the canonical handoff document for the EN.665.715 course project. Read it before
 doing any course-project work and update it at the end of every course-project session.
 
+## 2026-12-08 (later) — demo narration re-voiced with Google Cloud Text-to-Speech
+
+Xiaohui found the macOS voice unnatural and asked for Google's (billing already on his Google account). Done in Chrome:
+the Cloud Text-to-Speech API enabled on the **Default Gemini Project** (`gen-lang-client-0288822017`, linked to his
+billing account); a new API key **"BeaconMind demo narration (TTS only)"**, restricted to that API, saved only in
+`~/.config/beaconmind/google-tts.env` (mode 600; copied via the clipboard, which was then cleared; never in git or a
+log). `tools/demo_video_v2.py` now defaults to `--tts google` (Chirp 3 HD voice `en-US-Chirp3-HD-Charon`, rate 1.0,
+-3 dB gain at the source so nothing clips, clips cached by text and voice), and peak-normalizes the mix to -1 dBFS.
+Result: `data/video/BeaconMind-demo.mp4` 4:47.4 (sha256 `2c39d4d5…`), upload copy `Chen-BeaconMind-Demo.mp4` 9.49 MB
+(sha256 `0736c027…`); 0 samples at full scale; mean -21 dB. Usage about 3.7k characters per build, inside the
+Chirp 3 HD free allowance. The Mac's disk filled during a rebuild (134 MB free); Xiaohui removed the fresh-clone test
+copy and the build's intermediate frames, and the tool now re-requests a cached clip that a full disk cut short.
+**Canvas still holds the macOS-voice version until Xiaohui approves the re-upload.** The key can be deleted in the
+console (APIs & Services > Credentials) when no more narration is needed.
+
 ## 2026-12-08 — narrated demo video for the Canvas "Final Project Demo Recording"
 
 Canvas asks for 3–5 minutes, narrated: the project, goal and robot; a natural-language command typed to the agent in a

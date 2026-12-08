@@ -14,17 +14,22 @@ waiting time edited out, and said so; no secrets. This tool builds data/video/Be
   flags, the agent's request for help, the halt and the operator's clearance);
 - cards rendered with beaconmind.demo.cards; numbers from course-project/slides/numbers.json (generated from the
   evidence by tools/report_assets.py) and from the logs;
-- a narration in a synthesized voice (macOS `say`, voice Samantha), said so on the title and disclosure cards.
+- a narration in a synthesized voice, said so on the title and disclosure cards: Google Cloud Text-to-Speech
+  (Chirp 3 HD voice Charon; API key in ~/.config/beaconmind/google-tts.env, never in the repository) by default,
+  or macOS `say` (--tts say).
 
 Usage (Mac, repository root; needs the git-ignored data/ folders and Pillow):
-    python3 course-project/tools/demo_video_v2.py [--voice Samantha] [--rate 182]
+    python3 course-project/tools/demo_video_v2.py [--tts google|say] [--voice NAME] [--rate R]
 Outputs in course-project/data/video/v2/ (segments, narration clips, timeline.json) and
 course-project/data/video/BeaconMind-demo.mp4.
 
-AI-assisted: Claude Opus 5.5 via Claude Code, 2026-12-08: wrote this tool and the narration script.
+AI-assisted: Claude Opus 5.5 via Claude Code, 2026-12-08: wrote this tool and the narration script; added the Google
+Cloud Text-to-Speech backend the same day.
 """
 import argparse
+import base64
 import bisect
+import hashlib
 import json
 import math
 import os
@@ -32,6 +37,7 @@ import pathlib
 import shutil
 import subprocess
 import sys
+import urllib.request
 import wave
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -410,13 +416,13 @@ def slate(text, sub):
     return img
 
 
-def cards(d):
+def cards(d, voice_label):
     n = d["num"]
     title = {"style": "title", "kicker": "EN.665.715 Embodied Agentic AI for Robotic Control · course project demo",
              "title": "BeaconMind", "subtitle": "A language model keeps its own pose and beacon map on a small robot car",
              "lines": ["Xiaohui Chen", "Real car: the night of 28 November 2026"],
-             "footer": "Narrated with a synthesized voice. Every caption and number on screen is generated from the "
-                       "project's logs by code; waiting time is edited out and the speed is shown."}
+             "footer": "Narrated with a synthesized voice (%s). Every caption and number on screen is generated from the "
+                       "project's logs by code; waiting time is edited out and the speed is shown." % voice_label}
     failure = {"style": "text", "kicker": "One failure, explained", "title": "Episode S2 ended beside a wall, "
                "without DONE", "font": 31, "lines": [
                    "What: %s m from the wall the guard flagged every move unsafe (forward, backward and turning). The "
@@ -456,8 +462,7 @@ def cards(d):
                       "during the runs.",
                       "This video: the rendering code, captions, cards, this edit and the narration script by Claude "
                       "Opus 5.5 via Claude Code (2026-11-24 to 2026-12-08), generated from the logs.",
-                      "!The narration is a synthesized voice (macOS text to speech, voice Samantha), not the "
-                      "author's.",
+                      "!The narration is a synthesized voice (%s), not the author's." % voice_label,
                       "Privacy: a person in six camera looks is blurred; no keys, passwords or network names are "
                       "shown.",
                       "Xiaohui Chen directed the project and is accountable for it."]}
@@ -513,15 +518,74 @@ NARRATION = {
     "results": ["In that rerun, two of three explorations ended with DONE, 7.2 and 4.3 centimetres from the pose the "
                 "tags measured afterwards; the third was still exploring at the one-hour limit. The filmed run ended "
                 "9.1 centimetres off. A few episodes make a demonstration, not a statistical result."],
-    "disclosure": ["Every caption and number on screen comes from the logs. The script, the edit and the synthesized "
-                   "narration were made with Claude Opus 5.5, under the author's direction."],
+    "disclosure": ["Every caption and number on screen comes from the logs. The script and the edit were made with "
+                   "Claude Opus 5.5 under the author's direction, and this voice is synthesized by Google Cloud."],
 }
 
 
-def tts(text, path, voice, rate):
+def tts_say(text, path, voice, rate):
     subprocess.run(["say", "-v", voice, "-r", str(rate), "--file-format=WAVE", "--data-format=LEI16@%d" % SR,
                     "-o", str(path), text], check=True)
+
+
+GOOGLE_GAIN_DB = -3.0   # headroom: at 0 dB a few loud syllables reached full scale (checked 2026-12-08)
+GOOGLE_KEY_FILE = pathlib.Path(os.path.expanduser("~/.config/beaconmind/google-tts.env"))
+
+
+def google_key():
+    """The API key, from $GOOGLE_TTS_API_KEY or ~/.config/beaconmind/google-tts.env (never in the repository); it
+    goes in the x-goog-api-key header, never in a URL or a log."""
+    k = os.environ.get("GOOGLE_TTS_API_KEY")
+    if not k and GOOGLE_KEY_FILE.exists():
+        for line in GOOGLE_KEY_FILE.read_text().splitlines():
+            if line.startswith("GOOGLE_TTS_API_KEY="):
+                k = line.split("=", 1)[1].strip()
+    if not k:
+        raise SystemExit("no Google TTS key: set GOOGLE_TTS_API_KEY or write %s" % GOOGLE_KEY_FILE)
+    return k
+
+
+def tts_google(text, path, voice, rate):
+    """Google Cloud Text-to-Speech (v1 text:synthesize), LINEAR16 at SR Hz; the response is a WAV file."""
+    lang = "-".join(voice.split("-")[:2])
+    body = {"input": {"text": text}, "voice": {"languageCode": lang, "name": voice},
+            "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": SR, "volumeGainDb": GOOGLE_GAIN_DB}}
+    if rate and abs(rate - 1.0) > 1e-6:
+        body["audioConfig"]["speakingRate"] = rate
+    req = urllib.request.Request("https://texttospeech.googleapis.com/v1/text:synthesize",
+                                 data=json.dumps(body).encode(), method="POST",
+                                 headers={"Content-Type": "application/json", "x-goog-api-key": google_key()})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            audio = base64.b64decode(json.load(r)["audioContent"])
+    except urllib.error.HTTPError as e:
+        raise SystemExit("Google TTS: HTTP %d %s" % (e.code, e.read().decode()[:300]))
+    path.write_bytes(audio)
+
+
+def _wav_ok(path):
+    try:
+        with wave.open(str(path)) as w:
+            return w.getnframes() > 0 and os.path.getsize(path) >= 44 + w.getnframes() * w.getsampwidth()
+    except (OSError, EOFError, wave.Error):
+        return False
+
+
+def tts(text, path, backend, voice, rate):
+    """Synthesize text to a mono 16-bit WAV at SR Hz; Google clips are cached by text, voice and rate (no second
+    request for an unchanged line). Returns the duration in seconds."""
+    if backend == "google":
+        h = hashlib.sha256(json.dumps([text, voice, rate, GOOGLE_GAIN_DB]).encode()).hexdigest()[:16]
+        cache = OUT / "tts_cache" / ("%s.wav" % h)
+        if not _wav_ok(cache):          # missing, or cut short (a full disk stopped a write on 2026-12-08)
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            tts_google(text, cache, voice, rate)
+        shutil.copyfile(cache, path)
+    else:
+        tts_say(text, path, voice, rate)
     with wave.open(str(path)) as w:
+        if w.getframerate() != SR or w.getnchannels() != 1 or w.getsampwidth() != 2:
+            raise SystemExit("%s: expected mono 16-bit %d Hz" % (path, SR))
         return w.getnframes() / w.getframerate()
 
 
@@ -580,9 +644,18 @@ def car_cut_points(d):
 # ---------------------------------------------------------------- build
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--voice", default="Samantha")
-    ap.add_argument("--rate", type=int, default=182)
+    ap.add_argument("--tts", choices=("google", "say"), default="google",
+                    help="google: Google Cloud Text-to-Speech (key in ~/.config/beaconmind/google-tts.env); "
+                         "say: macOS say")
+    ap.add_argument("--voice", default=None, help="default en-US-Chirp3-HD-Charon (google) or Samantha (say)")
+    ap.add_argument("--rate", type=float, default=None, help="speaking rate: google 1.0 = normal; say words/min")
     a = ap.parse_args()
+    if a.voice is None:
+        a.voice = "en-US-Chirp3-HD-Charon" if a.tts == "google" else "Samantha"
+    if a.rate is None:
+        a.rate = 1.0 if a.tts == "google" else 182
+    voice_label = ("Google Cloud Text-to-Speech, Chirp 3 HD voice %s" % a.voice.split("-")[-1]) if a.tts == "google" \
+        else "macOS text to speech, voice %s" % a.voice
     global FF
     FF = F.find_ffmpeg()
     if not FF:
@@ -600,7 +673,7 @@ def main():
         for i, it in enumerate(items):
             off, text = it if isinstance(it, tuple) else (None, it)
             p = OUT / ("narr_%s_%d.wav" % (key, i))
-            out.append((off, text, p, tts(text, p, a.voice, a.rate)))
+            out.append((off, text, p, tts(text, p, a.tts, a.voice, a.rate)))
         clips[key] = out
         print("narration %-10s %s" % (key, ", ".join("%.1f s" % c[3] for c in out)))
 
@@ -628,7 +701,7 @@ def main():
         enc_cut(a0, b0, n, mp4)
         seg.append((name, mp4, n, audio))
 
-    cd = cards(d)
+    cd = cards(d, voice_label)
     still_seq("title", [cd["title"]], "title")
     still_seq("robot", [robot_card(d)], "robot")
     still_seq("command", command_images(d), "command")
@@ -687,6 +760,14 @@ def main():
             timeline.append({"segment": name, "audio_at_s": round(t + off, 2), "wav": wav.name})
         timeline.append({"segment": name, "start_s": round(t, 2), "frames": n})
         t += n / FPS
+    # peak-normalize the whole narration to -1 dBFS (one gain for every clip, so their relative levels stay)
+    import array
+    samples = array.array("h", bytes(pcm))
+    peak = max(1, max(abs(x) for x in samples))
+    gain = min(4.0, 0.891 * 32767 / peak)
+    samples = array.array("h", (int(round(x * gain)) for x in samples))
+    pcm = bytearray(samples.tobytes())
+    print("narration gain %.2f (%.1f dB), peak %d -> %d" % (gain, 20 * math.log10(gain), peak, int(peak * gain)))
     wav_all = OUT / "narration.wav"
     with wave.open(str(wav_all), "wb") as w:
         w.setnchannels(1)
@@ -703,7 +784,8 @@ def main():
                     "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
                     "-movflags", "+faststart", str(final)], check=True)
     (OUT / "timeline.json").write_text(json.dumps({"total_s": total_s, "total_frames": total_frames,
-                                                   "voice": a.voice, "rate": a.rate, "timeline": timeline},
+                                                   "tts": a.tts, "voice": a.voice, "rate": a.rate,
+                                                   "timeline": timeline},
                                                   indent=1))
     print("wrote %s: %.1f s (%d:%04.1f), %d frames" % (final, total_s, total_s // 60, total_s % 60, total_frames))
     if not 180 <= total_s <= 300:
