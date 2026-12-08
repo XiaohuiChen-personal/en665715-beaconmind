@@ -10,6 +10,21 @@ technical terms in the design documents. ("TagSLAM" was avoided: it is an existi
 This is the canonical handoff document for the EN.665.715 course project. Read it before
 doing any course-project work and update it at the end of every course-project session.
 
+## 2026-12-08 — report brought to the Canvas "Final Project Report" requirements and submitted
+
+Canvas (read 2026-12-08) asks for the compiled PDF of the official Overleaf template (the instructor's zip is IEEEtran
+conference with `mybibfile.bib`, which the report keeps; Canvas's text says `mybib.bib`), an abstract of 150–250 words,
+every figure and table numbered, captioned and referenced, results with intervals, tests, p-values and effect sizes,
+at least one failed run with its cause and what was changed, a reproducible Experiments section and repository, and
+no credentials. The report met all of it except two points, now fixed in `report/Chen-Project-Report.tex`: the
+abstract was about 300 words (now about 243 in the PDF), and the failures were spread over deviations and two results
+subsections, so Section V gained **"Failure Analysis"** with **Table VII** (failed run, why, what was changed: the
+study-prompt batch, its S2, the dead-end B2 episode, the motor stalls, the Pico dropouts, Gemma 4, S4's time limit),
+and "Discussion and Limitations" is now **"Threats to Validity and Limitations"**. Build: latexmk exit 0, no warning or
+overfull box, BibTeX 0 warnings, 19 pages, `report_assets.py --check` up to date, `--pending` 0; the PDF text has no
+credential, key or address. Submitted on Xiaohui's request (Canvas: "Submitted!", Dec 8 at 3:31 pm; Canvas renamed the
+file `Chen-Project-Report-2.pdf` because an earlier upload had that name).
+
 ## 2026-12-08 — slides cut to the Canvas limit (title + 8) and submitted
 
 The Canvas assignment "Final Project Presentation Slides" allows **no more than 8 slides besides the title slide**

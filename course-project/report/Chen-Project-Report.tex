@@ -59,26 +59,25 @@ EN.665.715 Embodied Agentic AI for Robotic Control (individual project)}
 \maketitle
 
 \begin{abstract}
+% AI-assisted (Claude Opus 5.5 via Claude Code, 2026-12-08): shortened the abstract to the Canvas limit of 250 words.
 BeaconMind asks whether a large language model (LLM), rather than a classical estimator, can keep a robot's pose
-and landmark map, the state of simultaneous localization and mapping (SLAM). A small differential-drive car explores an arena whose only landmarks are AprilTags with repeated IDs.
-At every stop a stateless ReAct agent reads the odometry and tag detections as text, calls deterministic geometry
-tools, and decides which detections to trust and match and which pose and map to report. In a
-pre-registered study, three models replayed identical simulated logs of \bmnum{n.seeds} held-out seeds with a
-2\,\% odometry over-read, against dead reckoning, a factor-graph reference and the same procedure written as code.
-Claude Opus~5.5 and Qwen3.8-Flash-Next tracked the car better than dead reckoning (trajectory error lower by
-\bmnum{h1.opus.gain} and \bmnum{h1.qwen.gain}\,cm; Holm-adjusted $p=\bmnum{h1.opus.p-holm}$ and
-$\bmnum{h1.qwen.p-holm}$), but neither interval lay wholly below $-$\bmnum{sesoi.cm}\,cm, the smallest difference that
-matters, and both largely reproduced the coded procedure. Gemma~4 26B was worse than dead reckoning on
-\bmnum{h1.gemma.worse} seeds, mostly on steps answered without a tool (post hoc). On a real car the coded procedure
-drove \bmnum{real.n} episodes in a carpeted room; replayed on their logs and scored against a tag resection at the end
-of \bmnum{real.n-circle} of them, the median final-position error was \bmnum{real.b0.median}\,cm for dead reckoning,
-\bmnum{real.b2.median}\,cm for the coded procedure, \bmnum{real.opus.median}\,cm for Opus~5.5,
-\bmnum{real.qwen.median}\,cm for Qwen3.8 and \bmnum{real.gemma.median}\,cm for Gemma~4. The car's odometry drifted far more than the simulator's.
-When Opus~5.5 itself drove the car, in a rerun with the replays' prompt (descriptive, $n=\bmnum{closedloop.prompt30.n}$,
-not rehearsed in simulation), \bmnum{closedloop.prompt30.done} of \bmnum{closedloop.prompt30.n}
-exploration episodes ended with DONE, \bmnum{closedloop.prompt30.s1.end-error-cm} and
-\bmnum{closedloop.prompt30.s2.end-error-cm}\,cm from the resection at their end, and the third was still exploring at the
-episode time limit.
+and landmark map (simultaneous localization and mapping, SLAM). A small differential-drive car explores
+an arena whose only landmarks are AprilTags with repeated IDs. At every stop a stateless ReAct agent reads the
+odometry and tag detections as text, calls deterministic geometry tools, and decides which detections to trust and
+match. In a pre-registered study, three models replayed identical simulated logs of \bmnum{n.seeds} held-out seeds
+against dead reckoning, a factor-graph reference and the procedure written as code. Claude Opus~5.5 and
+Qwen3.8-Flash-Next beat dead reckoning (trajectory error lower by \bmnum{h1.opus.gain} and \bmnum{h1.qwen.gain}\,cm;
+Holm-adjusted $p=\bmnum{h1.opus.p-holm}$ and $\bmnum{h1.qwen.p-holm}$), but neither interval lay wholly below
+$-$\bmnum{sesoi.cm}\,cm, the smallest difference that matters, and both largely reproduced the coded procedure.
+Gemma~4 26B was worse than dead reckoning on \bmnum{h1.gemma.worse} seeds, mostly on steps answered without a tool
+(post hoc). Replayed on the logs of \bmnum{real.n-circle} real-car episodes driven by the coded procedure and scored against a
+final tag resection, the median final-position error was
+\bmnum{real.b0.median}\,cm for dead reckoning, \bmnum{real.b2.median}\,cm for the coded procedure,
+\bmnum{real.opus.median}\,cm for Opus~5.5, \bmnum{real.qwen.median}\,cm for Qwen3.8 and \bmnum{real.gemma.median}\,cm
+for Gemma~4. When Opus~5.5 drove the car (descriptive, $n=\bmnum{closedloop.prompt30.n}$),
+\bmnum{closedloop.prompt30.done} episodes ended with DONE, \bmnum{closedloop.prompt30.s1.end-error-cm} and
+\bmnum{closedloop.prompt30.s2.end-error-cm}\,cm from the end resection, and the third was still exploring at the time
+limit.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -1127,7 +1126,52 @@ behind dead reckoning, on \bmnum{rstat.gemma-b0.above} of the \bmnum{rstat.n} ep
 claimed without computing them, where \bmnum{rgrow.gemma.claimed.pct}\,\% of its error growth against the tracked truth
 (which carries the car's odometry between fixes) occurred.
 
-\subsection{Discussion and Limitations}\label{sec:limits}
+\subsection{Failure Analysis}\label{sec:failures}
+% AI-assisted (Claude Opus 5.5 via Claude Code, 2026-12-08): collected the failed runs of Sections IV-G, V-F and V-G
+% into one table with their causes and what was changed; every number is a generated key.
+Table~\ref{tab:failures} collects the runs that failed, why they failed, and what was changed in response; each row is
+detailed in Section~\ref{sec:realdev}, \ref{sec:gemma}, \ref{sec:real} or \ref{sec:sim2real}. Two rows record no
+change: Gemma~4's, because the pre-registration fixed the prompt for every arm, and the episode time limit, because
+neither the car nor the agent had failed.
+
+\begin{table*}[t]
+\caption{Failed Runs, Why They Failed, and What Was Changed}\label{tab:failures}
+\centering
+\footnotesize
+\begin{tabular}{p{0.22\textwidth}p{0.37\textwidth}p{0.33\textwidth}}
+\hline
+\textbf{Failed run} & \textbf{Why it failed} & \textbf{What was changed}\\
+\hline
+First closed-loop batch (Opus~5.5 on the car) & Launched without the room prompt: the batch tool's default, the study
+prompt, rejects detections beyond \bmnum{closedloop.prompt20.prompt-limit-m}\,m, so Opus rejected all
+\bmnum{closedloop.prompt20.band2-3-rejected} detections between 2 and 3\,m (of \bmnum{closedloop.prompt20.detections}) &
+All three episodes run again with the room prompt; that batch is the primary set, the first one supplementary
+(deviation~14)\\
+S2 of that batch: ended after \bmnum{closedloop.prompt20.s2.steps} steps, no end-circle truth & At
+\bmnum{closedloop.prompt20.s2.wall-m}\,m from a wall the guard allowed no move; Opus asked the operator for help, as its
+prompt prescribes, and with nobody to answer the harness ended the episode & The car was lifted to a new spot and the
+batch resumed with S4 from a camera fix; S2 of the second batch ended with DONE (one episode each, on different
+paths, so the cause of the difference is not separated)\\
+One coded-procedure episode on the car & It stopped at a dead end: the batch tool built the frozen procedure, which
+lacks the room procedure's dead-end rule & Episode listed apart; the tool now builds the room procedure
+(deviation~6)\\
+Batches halted on right-wheel stalls & Three moves stalled, then the motor failed on the stand; a hardware fault
+whose mechanism was not established & Set closed at \bmnum{real.n} episodes; motor replaced and its encoder scale
+measured again; no move of the closed-loop batches stalled (deviations~8 and~13)\\
+A batch ended when the Pico left the network & Its address lease ran out and it did not rejoin until power-cycled
+(the trigger for three dropouts; the fault not explained) & Firmware with a static network address (deviation~7);
+no link halt through both closed-loop batches\\
+Gemma~4 in the simulated study & Worse than dead reckoning on \bmnum{h1.gemma.worse} of \bmnum{n.seeds} seeds; it
+answered without calling a tool on \bmnum{es.gemma.notool.share}\,\% of its steps (post hoc) & Nothing: the
+pre-registered prompt was not adapted to one model; reported as that arm's failure\\
+S4 of the second closed-loop batch & Still exploring at the \bmnum{closedloop.prompt30.episode-cap-min}-minute episode
+limit after \bmnum{closedloop.prompt30.s4.steps} steps (a median \bmnum{closedloop.prompt30.s4.lat-median}\,s per
+decision) & Not changed; scored against the tracked truth only (deviation~16)\\
+\hline
+\end{tabular}
+\end{table*}
+
+\subsection{Threats to Validity and Limitations}\label{sec:limits}
 In this simulated setting an LLM agent kept a landmark-SLAM estimate that beats dead reckoning, but the
 two models that did so executed the prescribed procedure faithfully: their trajectory error is
 within 1\,cm of the procedure's on \bmnum{fid.opus.within} and \bmnum{fid.qwen.within} of \bmnum{n.seeds}
