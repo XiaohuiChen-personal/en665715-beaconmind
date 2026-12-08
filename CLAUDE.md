@@ -5,7 +5,7 @@ before doing anything here, and follow it as the authoritative rule set.**
 
 `AGENTS.md` is the single source of truth shared by Claude Code, Cursor, and Codex. It
 covers what BeaconMind is, the public-repo boundary, hardware and secret rules, where
-the project runs, and the Pico firmware port that is not written yet.
+the project runs, and the car's Pico firmware (Build K2s).
 
 Rules:
 

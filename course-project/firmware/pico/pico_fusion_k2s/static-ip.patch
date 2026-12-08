@@ -1,0 +1,40 @@
+--- baseline/wifi_link.c	2026-10-24 06:10:26.000000000 -0500
++++ static/wifi_link.c	2026-11-25 12:50:43.851499270 -0600
+@@ -13,7 +13,9 @@
+ #include <stdio.h>
+ #include <string.h>
+ 
++#include "lwip/dhcp.h"
+ #include "lwip/etharp.h"
++#include "lwip/netif.h"
+ #include "pico/cyw43_arch.h"
+ #include "pico/stdlib.h"
+ 
+@@ -444,8 +446,27 @@
+ 
+ static void go_backoff(uint32_t now_ms);
+ 
++// ADDED 2026-11-25 (static-address build; AI-assisted: Claude Fable 5.2 via Claude Code): the car's access point is
++// the only network this build joins, and on it the DHCP lease ran out after 60 minutes because renewals were not taken
++// (the lease-expiry dropouts of 2026-11-25). So no DHCP: the client the driver started is stopped (it has no lease
++// yet at boot, so nothing is sent) and the address is set by hand. Called before every join; a second call changes
++// nothing. lwIP calls only, no radio call. With an address on the netif, cyw43_tcpip_link_status() reads "up" as soon
++// as the driver has the link up (associated and keyed), which is what wifi_link_update() waits for.
++static void use_static_address(void) {
++    struct netif *netif = &cyw43_state.netif[CYW43_ITF_STA];
++    ip4_addr_t ip, mask, gw;
++    IP4_ADDR(&ip, 10, 42, 0, 138);       // the address the access point's DHCP gave this Pico all along
++    IP4_ADDR(&mask, 255, 255, 255, 0);
++    IP4_ADDR(&gw, 10, 42, 0, 1);         // the Spark's access point (the micro-ROS agent's host)
++    cyw43_arch_lwip_begin();
++    dhcp_release_and_stop(netif);
++    netif_set_addr(netif, &ip, &mask, &gw);
++    cyw43_arch_lwip_end();
++}
++
+ static void start_join(uint32_t now_ms) {
+     int result;
++    use_static_address();   // static-address build: before every join, the first one included
+     // ADDED for Build J (design review must-fix): a join makes up to two fed scans and about 11 blocking ioctls in one
+     // driver call; arm the long watchdog here, whatever the caller had (the session may be kept across a rejoin).
+     safety_watchdog_arm(WATCHDOG_CONNECT_MS);

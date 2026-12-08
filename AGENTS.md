@@ -54,7 +54,8 @@ As of the **2026-10-29** handoff, which later work must not silently overwrite:
 
 - The Pico image the docs name is Assignment 8 **Build K2**. The chip was **not**
   re-read that day. Confirm the chip before any port or flash. The project firmware
-  under `course-project/firmware/pico/` is still only placeholders.
+  under `course-project/firmware/pico/` was then only placeholders; since 2026-12-08 it holds the
+  car's actual firmware, Build K2s (see section 7).
 - Camera firmware **`bm_cam-0.2`** is flashed and **not** calibrated. There is no
   `configs/camera.json`. **M1.T7 is not done.**
 - The URDF describes the **M1.T16** car since the late 2026-10-29 M2.T4 update:
@@ -68,7 +69,7 @@ As of the **2026-10-29** handoff, which later work must not silently overwrite:
  overhang 0.148 m (Pico cable), sweep radius about 0.178 m. If the cables are
  rerouted later, re-measure both points and rebuild `car.json` and the URDF.
 
-The Isaac Sim twin and the Pico project firmware are not built.
+The Isaac Sim twin and a separate BeaconMind Pico port are not built; the car runs Build K2s.
 
 ## 2. Where the private course repo fits
 
@@ -99,7 +100,7 @@ en665715-beaconmind/
     ├── docker/                  # beaconmind-ros (ROS 2 Humble)
     ├── evidence/
     ├── firmware/esp32cam/       # project camera firmware, including bm_cam-0.2
-    ├── firmware/pico/           # placeholders only; the port is not written
+    ├── firmware/pico/           # Build K2s, the car's Pico firmware, with its builder (published 2026-12-08)
     ├── plan/
     ├── report/                  # IEEEtran report; cited PDFs in sources/ are gitignored
     ├── research/
@@ -171,16 +172,21 @@ project actually runs there, not a second copy of the assignment stack.
 The assignment container `rosa-ros2` is a course container **outside this repo**.
 It is not this repo's runtime. Do not `docker compose down` it from here.
 
-## 7. Pico firmware (not written yet)
+## 7. Pico firmware
 
-When the BeaconMind Pico port is written, base it on Assignment 8 **Build K2**
+The car runs **Build K2s** (`buildK2s_b5ab4159`): Assignment 8 Build K2 plus the static-address patch of
+2026-11-25. **Its sources are public since 2026-12-08, by Xiaohui's decision for the course's code submission:**
+`course-project/firmware/pico/pico_fusion_k2s/`, with the instructor's micro-ROS builder and `build.sh`
+(`course-project/firmware/pico/README.md`). Room names were removed from one comment in `wifi_roam.h`; keep it so.
+
+If a separate BeaconMind Pico port is ever written, base it on Assignment 8 **Build K2**
 behaviour: the Wi-Fi supervisor, the session supervisor, roam, safety, the
 deadman, and the stall cutoff. Build with `WIFI_SESSION_TOLERANCE=1` and
 `WIFI_ROAM_MODE=1`. Do not start from instructor firmware that connects to Wi-Fi
 once and cannot rejoin.
 
-The K2 sources stay in the private course repo. This public repo must not vendor
-`assignments/assignment7` or `assignments/assignment8`.
+Apart from that published K2s tree, this public repo must not vendor `assignments/assignment7` or
+`assignments/assignment8` (their reports, tools and evidence stay in the private course repo).
 
 Never commit `wifi_config.h`. The ESP32-CAM firmware already in
 `course-project/firmware/esp32cam` is project code and stays. Flash the app at

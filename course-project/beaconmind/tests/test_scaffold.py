@@ -36,8 +36,8 @@ def test_layout_folders_exist(course_root):
     required = (
         "beaconmind/src/beaconmind",
         "ros2_ws/src",
-        "firmware/pico/beaconmind_fw/logic",
-        "firmware/pico/tests",
+        "firmware/pico/pico_fusion_k2s",      # the car's firmware, published 2026-12-08 (was two placeholder folders)
+        "firmware/pico/micro-ros-builder",
         "firmware/esp32cam",
         "sim/isaac",
         "docker",
