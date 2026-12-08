@@ -33,7 +33,7 @@ mkdir -p course-project/data
 for f in course-project/raw-data/*.tar.xz; do tar -xJf "$f" -C course-project/data; done
 ```
 
-**1. The pre-registered simulated study** (about 1 minute):
+**1. The pre-registered simulated study** (under a minute):
 
 ```bash
 python3 course-project/tools/study_analyze.py --study course-project/data/main \
@@ -54,6 +54,7 @@ study figures from the same outputs.
 **2. The real-log replay** (seconds; run from `course-project/`, in bash or zsh):
 
 ```bash
+mkdir -p /tmp/bm-real
 cd course-project
 args=(); for d in data/real-replay/real-2026-11-25/runs-trim/*; do b=$(basename "$d"); args+=(--run "${b%%+*}=$d"); done
 python3 tools/real_replay.py analyze --obslogs data/real-replay/real-2026-11-25/obslogs "${args[@]}" --out /tmp/bm-real/result
@@ -62,11 +63,13 @@ cd ..
 
 Expected: `/tmp/bm-real/result.md` starts with the end-circle table, medians over 8 episodes: B0 38.2, B2 7.9,
 procedure 7.9, claude-opus-5-5 7.7, qwen38-flash-xhigh 7.5, gemma4-26b 83.5 cm; `result.json` equals
-`course-project/evidence/M3/M3.T19/real-2026-11-25/result.json` except its `created` time.
+`course-project/evidence/M3/M3.T19/real-2026-11-25/result.json` except its `created` time and its folder paths (the
+table's arms are listed in the order of the `--run` folders).
 
-**3. The closed loop on the car** (about 1 minute):
+**3. The closed loop on the car** (under a minute):
 
 ```bash
+mkdir -p /tmp/bm-closed
 python3 course-project/evidence/M3/M3.T18/closed-loop-2026-11-29/closed_loop_car.py \
   --data course-project/data --out /tmp/bm-closed/result
 ```
@@ -90,4 +93,4 @@ the main README, "Run in simulation". The camera frames and rosbags of the car s
 
 AI-assisted: Claude Opus 5.5 via Claude Code, 2026-12-08: packed these archives from the project's data folders
 (after a scan for keys, passwords, network names and full MAC addresses), reran the three analyses against the
-committed outputs, and wrote this README.
+committed outputs (in the working tree and in a fresh clone), and wrote this README.

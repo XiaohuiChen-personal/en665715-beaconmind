@@ -139,13 +139,13 @@ Run one local model server at a time: the Qwen3.8 server alone takes about 97 GB
 
 ## Run in simulation
 
-**Tests** (about 80 seconds; tests that need a model server, the car or GTSAM are skipped):
+**Tests** (about 9 minutes on a laptop; tests that need a model server, the car or GTSAM are skipped):
 
 ```bash
 cd course-project/beaconmind && PYTHONPATH=src python3 -m pytest -q && cd ../..
 ```
 
-Expected: `TESTS_RESULT_LINE`.
+Expected (a fresh clone with the pinned extras, 2026-12-08): `789 passed, 20 skipped`.
 
 **One closed-loop episode in the simulated room, driven by the coded procedure** (no key, no GPU, about 2 seconds):
 
@@ -277,7 +277,8 @@ move against the room's walls before sending it.
   `course-project/evidence/M4/M4.T16/make_figures.py` (study figures) and `course-project/tools/report_assets.py`
   (every number, table and figure of the report, from the analyses' outputs in `course-project/evidence/`).
 - **Rerun them:** [`course-project/raw-data/README.md`](course-project/raw-data/README.md) gives the commands and the
-  expected output; all three analyses were rerun from these archives on 2026-12-08 and matched the committed outputs.
+  expected output; on 2026-12-08 all three analyses were rerun from these archives in a fresh clone and matched the
+  committed outputs.
 - **Pre-registration:** [`course-project/evidence/M4/M4.T1/prereg.md`](course-project/evidence/M4/M4.T1/prereg.md),
   frozen by file hash before the held-out runs (`python3 course-project/tools/prereg_freeze.py --verify`).
 

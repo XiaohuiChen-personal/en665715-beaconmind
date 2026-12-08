@@ -10,6 +10,37 @@ technical terms in the design documents. ("TagSLAM" was avoided: it is an existi
 This is the canonical handoff document for the EN.665.715 course project. Read it before
 doing any course-project work and update it at the end of every course-project session.
 
+## 2026-12-08 — code repository brought to the Canvas "Final Project Code" requirements and submitted
+
+Canvas asks for all project code (agent, tools, ROS 2 nodes and launch files, simulation, **firmware sources**), a
+README (title, goal, hardware list, setup with Docker and exact model names, how to run in simulation and on the robot
+with example commands and expected output, structure), a tool table (inputs, outputs, safety checks), the raw data with
+the analysis scripts and rerun instructions, a `.gitignore`, a placeholder config, and no secrets. Done:
+- **README rewritten** to all of that (the study's per-arm table kept: `test_readme_table_matches_the_evidence` guards it).
+  The simulation command (`car_batch.py run --dry-run --policy b2 ...`) was run for its expected output; the car commands
+  and outputs are the logged `opus-real-02` batch's.
+- **Raw data published:** `course-project/raw-data/` (5 archives, 15 MB, text only: `data/main`, `data/real-replay`,
+  `data/batches` with `opus-real-02` and `opus-real-01-dry-ep3` pulled from the Spark, the three closed-loop recorder
+  sessions without frames, bags or phone video, `data/closed-loop`), scanned for keys, passwords, SSIDs, tailnet
+  addresses and full MACs (none; the station dumps hold last-three-byte labels only). All three analyses rerun from
+  them match the committed outputs (study per-seed CSV byte-identical; summaries differ only in the 16th digit of four
+  skewness values and the library versions; replay and closed loop only in `created` and folder paths).
+- **Pico firmware published, by Xiaohui's decision (asked 2026-12-08):** `course-project/firmware/pico/pico_fusion_k2s/`
+  is the exact K2s tree from `~/fw_builds_m8/static-ip/static/` on the Spark (= private K2 + `static-ip.patch`), with
+  the instructor's micro-ROS builder and a public `build.sh`; room names removed from one `wifi_roam.h` comment. Build
+  tested on the Spark: same size as `buildK2s_b5ab4159`, 5 bytes differ (the build date). `AGENTS.md` §1, §3 and §7
+  updated; the old placeholder folders removed and `test_scaffold.py` pointed at the new ones.
+- `docker-compose.yml` reads the secrets file from `${HOME}` (validated with `docker compose config` on the Spark).
+- Git history scanned for keys, passwords and secret files: none.
+- Fresh clone (local), venv with the pinned extras, tests, data unpacked, the three analyses, `report_assets.py --check`
+  and the simulation command: 789 passed, 20 skipped; the
+  three analyses match (only paths, `created`, versions and float noise differ); `assets: up to date`; the simulated
+  episode as in the README. The first try found that `real_replay.py analyze` and `closed_loop_car.py` do not create
+  their `--out` folder, so the raw-data README now runs `mkdir -p` first (the scripts are unchanged: the replay
+  code's hash is part of its runs' config tag).
+- Tagged `final` (this commit) and pushed; submitted on Canvas on 2026-12-08 as a text file holding the repository
+  link, the tag and the commit (the assignment accepts file uploads only), with the link also in the comment.
+
 ## 2026-12-08 — report brought to the Canvas "Final Project Report" requirements and submitted
 
 Canvas (read 2026-12-08) asks for the compiled PDF of the official Overleaf template (the instructor's zip is IEEEtran
