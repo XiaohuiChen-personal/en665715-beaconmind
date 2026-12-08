@@ -10,6 +10,32 @@ technical terms in the design documents. ("TagSLAM" was avoided: it is an existi
 This is the canonical handoff document for the EN.665.715 course project. Read it before
 doing any course-project work and update it at the end of every course-project session.
 
+## 2026-12-08 (evening, later) — slides 5 and 6: every hypothesis, its verdict and reason, and the procedure
+
+Xiaohui found the deck did not state the hypotheses, their verdicts with reasons, or the experimental procedure, and
+asked to keep the room plan. Done inside the 8-slide limit, by reworking two slides of `slides/outline.template.md`:
+slide 5 "Hypotheses and Procedure" (Two Column_50/50, room plan kept): H1–H4 as pre-registered (H3 dropped, not
+tested) and the simulated and real-car procedure; slide 6 "Results in Simulation" (now Two Column_50/50): each
+verdict with its reason (H1 Opus and Qwen3.8 rejected, not practical, because they copy the coded procedure; Gemma 4
+not rejected, tools skipped; H2 not tested by the serial gate, would fail at 8.6–57× the factor graph; H4 rejected,
+mostly Gemma) beside `slides/figures/fig-h1-tall.png`, a new narrower, taller drawing of the same H1 figure
+(`report_assets.figure_h1(src, tall=True)`; the wide `fig-h1.png` is byte-identical). Talk track 545 s (9:05).
+Rebuilt: `build_deck.py --final` (slides 5 and 6 at 5.51 of 5.67 in), `validate_deck.sh` PASS, `check_render_fit.py`
+PASS, slides 5 and 6 looked at in LibreOffice and Quick Look. Copied to the Desktop folder and **uploaded to the
+EN.665.715 Canvas assignment as a new attempt** (Canvas: "Submitted!", Dec 8 at 6:57 pm; renamed by Canvas
+`Chen-BeaconMind-Final-2.pptx`, 2774 KB).
+
+## 2026-12-08 (evening) — slide 4 gives each tool's purpose
+
+At Xiaohui's request, slide 4's left column (`slides/outline.template.md`) now lists the nine tools with one-line
+purposes, names in bold, in the order of one step, and its notes walk through them (target 90 s; talk track 505 s).
+Still 9 slides, inside the Canvas limit. Rebuilt in the private repo: `build_deck.py --final` fits, `validate_deck.sh`
+PASS, `check_render_fit.py` PASS, slide 4 looked at in LibreOffice and Quick Look; details in the private repo's
+`course-project/presentation/REVIEW.md`. Copied to `~/Desktop/BeaconMind Presentation/1 - BeaconMind slides.pptx`.
+The first link given pointed to another course's assignment, so nothing was uploaded there; the deck was **uploaded to
+the EN.665.715 assignment "Final Project Presentation Slides" as a new attempt** (Canvas: "Submitted!", Dec 8 at
+6:42 pm; file renamed by Canvas `Chen-BeaconMind-Final-1.pptx`, 2723 KB).
+
 ## 2026-12-08 (later) — demo narration re-voiced with Google Cloud Text-to-Speech
 
 Xiaohui found the macOS voice unnatural and asked for Google's (billing already on his Google account). Done in Chrome:

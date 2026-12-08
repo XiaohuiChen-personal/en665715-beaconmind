@@ -1480,11 +1480,14 @@ def figure_ate(src):
     return "\n".join(out)
 
 
-def figure_h1(src):
-    """H1's paired differences per seed with the frozen estimates and intervals (Fig. 4 bottom panel, redrawn large)."""
+def figure_h1(src, tall=False):
+    """H1's paired differences per seed with the frozen estimates and intervals (Fig. 4 bottom panel, redrawn large).
+
+    tall=True draws the same data narrower and taller, for a half-width slide picture (slide 6 since 2026-12-08), so
+    its text stays near its real size there."""
     S = src["summary"]
     conf = S["confirmatory"]
-    height = 7.6
+    height = 10.2 if tall else 7.6
     rng = random.Random(7)
     out = [TIKZ_HEAD]
 
@@ -1515,12 +1518,14 @@ def figure_h1(src):
                        % (x + 0.35, height, txt.replace(MINUS, "$-$")))
             out.append("\\node[anchor=north] at (%.3f,-0.1) {%s};" % (x, label))
 
-    panel(0.0, 10.4, [("claude-opus-5-5", "Opus 5.5"), ("qwen38-flash-xhigh", "Qwen3.8")], -16, 8,
+    w1, x2, w2 = (7.6, 9.2, 3.8) if tall else (10.4, 12.0, 4.6)
+    panel(0.0, w1, [("claude-opus-5-5", "Opus 5.5"), ("qwen38-flash-xhigh", "Qwen3.8")], -16, 8,
           (-15, -10, -5, 0, 5), True)
-    panel(12.0, 4.6, [("gemma4-26b", "Gemma 4 (own scale)")], -20, 230, (0, 50, 100, 150, 200), False)
+    panel(x2, w2, [("gemma4-26b", "Gemma 4 (own scale)")], -20, 230, (0, 50, 100, 150, 200), False)
     out.append("\\node[rotate=90] at (-1.15,%.2f) {model $-$ dead reckoning, per seed (cm)};" % (height / 2))
-    out.append("\\node[anchor=south west] at (0,%.2f) {below 0 = better than dead reckoning; black = estimate "
-               "and exact 95\\,\\%% interval};" % (height + 0.05))
+    sep = "\\\\" if tall else "; "
+    out.append("\\node[anchor=south west, align=left] at (0,%.2f) {below 0 = better than dead reckoning%sblack = "
+               "estimate and exact 95\\,\\%% interval};" % (height + 0.05, sep))
     out.append("\\end{tikzpicture}")
     return "\n".join(out)
 
@@ -1557,6 +1562,7 @@ def render_slides(src, figures=True):
         tikz_png(SYSTEM_SKETCH, SLIDES / "figures" / "fig-system.png")
         tikz_png(figure_ate(src), SLIDES / "figures" / "fig-ate.png")
         tikz_png(figure_h1(src), SLIDES / "figures" / "fig-h1.png")
+        tikz_png(figure_h1(src, tall=True), SLIDES / "figures" / "fig-h1-tall.png")
     return files
 
 

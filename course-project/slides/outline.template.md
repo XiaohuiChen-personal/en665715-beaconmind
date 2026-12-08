@@ -5,9 +5,11 @@ Title slide plus 8 content slides, the limit of the Canvas assignment "Final Pro
 The content slides follow that assignment's suggested structure: problem and goal; system architecture; tools and the
 ReAct loop with one Thought → Action → Observation trace; experimental design; results; failures and threats to
 validity; conclusions and future work (the last two of its eight share one slide, so the simulated and the real-car
-results each get one). Talk of about 8 minutes for the Tuesday 2026-12-01 slot (Canvas, "Presentation Timing": slides
-5–10 minutes, a pre-recorded demo video of 3–5 minutes, 15 minutes per project in all). The demo video is a separate
-file; its cue is in slide 7's notes. Each slide's notes start with a target time; the targets sum to 475 s (7:55).
+results each get one). Slide 5 states every hypothesis and the experimental procedure next to the room plan, and
+slide 6 gives each hypothesis's verdict with its reason (reworked 2026-12-08 at Xiaohui's request, inside the limit).
+Talk of about 9 minutes for the Tuesday 2026-12-01 slot (Canvas, "Presentation Timing": slides 5–10 minutes, a
+pre-recorded demo video of 3–5 minutes, 15 minutes per project in all). The demo video is a separate file; its cue is
+in slide 7's notes. Each slide's notes start with a target time; the targets sum to 545 s (9:05).
 This file is the content of the deck and its talk track. The deck itself is built on the JHU template in the private
 course repository (the template may not be redistributed), from this outline: one `## Slide N — <title>` per slide, a
 `Layout:` line naming the template layout, the text blocks, and the speaker notes under `### Notes`, which the builder
@@ -21,7 +23,9 @@ from step 28 of the filmed closed-loop episode (`data/batches/opus-real-01/episo
 config `ce1e244b17f2`, start S1; git-ignored on the Mac and the Spark): the step message's two detections and
 odometry, the tool calls with their results, and the `note` of the report Opus wrote at the end of that step. Opus
 ran without extended thinking (`thinking_chars` 0), so that note is the only stated reasoning, and the slide labels
-it as written in the report. Slide 2's photo is `evidence/M1/M1.T16/photos/car-from-rear.jpg`.
+it as written in the report. Slide 4's tool purposes follow the tools' definitions in
+`beaconmind/src/beaconmind/harness/tools_d5.py` and `beaconmind/src/beaconmind/geometry.py` (added 2026-12-08 at
+Xiaohui's request, inside the 8-slide limit). Slide 2's photo is `evidence/M1/M1.T16/photos/car-from-rear.jpg`.
 
 **Placeholders.** None is left; `build_deck.py --final` builds. A line in square brackets starting with PENDING
 would mark a result whose numbers are not generated yet. Two closed-loop sets exist (decided 2026-11-29): the primary
@@ -30,8 +34,8 @@ time); the supplementary one, `opus-real-01`, ran with the study prompt's 2.0 m 
 rehearsed. Their numbers are `closedloop.prompt30.*` and `closedloop.prompt20.*`. The filmed demo run is episode S1 of
 the supplementary set.
 
-Block syntax: `> ` an introductory line; `**…**` a column header; `- ` a bullet (two spaces of indent per
-level); `~ ` a small unbulleted line; a line starting with `Figure:` names the picture and `Alt:` its
+Block syntax: `> ` an introductory line; `**…**` a column header (a whole line), or bold inside a line; `- ` a
+bullet (two spaces of indent per level); `~ ` a small unbulleted line; a line starting with `Figure:` names the picture and `Alt:` its
 description.
 
 ## Slide 1 — BeaconMind: Can a Large Language Model Own Landmark SLAM?
@@ -86,11 +90,16 @@ Layout: Two Column
 ### Intro
 > A ReAct loop (Yao 2023) in a minimal harness: ROSA (Royce 2025) would add 47 tools to every call.
 ### Left
-**The nine tools (JSON in, JSON out)**
-- Pose: compose_odometry, fix_pose
-- Map: gate_detection, map_point, update_beacon, predict_observation
-- Motion: exploration_summary, move, emergency_stop
-- A refused call returns an error and its reason
+**The nine tools: code, not the LLM**
+~ **compose_odometry**: predict the new pose
+~ **gate_detection**: match a tag to a known beacon
+~ **fix_pose**: correct pose from confirmed beacons
+~ **map_point**: turn a detection into a map point
+~ **update_beacon**: average sightings of a beacon
+~ **predict_observation**: where a beacon should be
+~ **exploration_summary**: where to explore next
+~ **move**: one bounded move; validator checks
+~ **emergency_stop**: latch the car stopped
 ### Right
 **Opus 5.5 on the car: run S1, step 28**
 - Observation: tags 23 and 8 in view
@@ -101,8 +110,12 @@ Layout: Two Column
 - Action: move(TURN_LEFT_30) → done
 ~ Thought, in its report: "one confirmed beacon cannot fix heading"
 ### Notes
-(60 s) Nine tools, all deterministic: two for the pose, four for the map, three for motion, and a refused call comes
-back with its reason. I used a minimal harness instead of ROSA, because ROSA adds its own 47 tools and about 6,000
+(90 s) Nine tools, all plain code, JSON in and JSON out, in the order of one step. compose_odometry predicts the pose
+from the odometry. gate_detection tests whether a tag matches a known beacon. fix_pose corrects the pose from
+confirmed beacons. map_point turns a detection into a point on the map, and update_beacon averages a new sighting
+into a tentative beacon. predict_observation says where a beacon should appear; exploration_summary says which
+directions are open and not yet explored. move asks for one bounded move, which the validator checks, and
+emergency_stop latches the car stopped. A refused call comes back with its reason. I used a minimal harness instead of ROSA, because ROSA adds its own 47 tools and about 6,000
 input tokens to every call. Here is one real step, step 28 of the filmed run on the car. The observation: tags 23 and
 8, at 1.06 and 1.30 meters, after a 30 degree turn. Opus composes the odometry, heading 154.3 degrees; gates both
 detections against its map, and both fall inside the gate, within 2.5 and 1.5 centimeters; fixes its position from
@@ -110,47 +123,72 @@ beacon 8, a 1.5 centimeter correction; confirms beacon 23 from a second view; an
 car runs. Its report states the reasoning: one confirmed beacon fixes the position but not the heading, so the heading
 still comes from odometry.
 
-## Slide 5 — Experimental Design
+## Slide 5 — Hypotheses and Procedure
 Layout: Two Column_50/50
 Figure: slides/figures/fig-room.png
 Alt: Plan of the room arena seen from above with the twenty mounted AprilTags and their IDs on the walls, the desk, and the dashed driving area.
 ### Body
-- Simulation, pre-registered: {{n.seeds}} held-out seeds, 2 % odometry drift; truth from the simulator
-- H1: a model's trajectory error (ATE) is below dead reckoning's; practical only past −{{sesoi.cm}} cm
-- Baselines: dead reckoning, a factor graph, the coded procedure
-- Real car, descriptive: {{room.tags}} tags, {{real.n}} logged episodes replayed, {{closedloop.prompt30.n}} driven by Opus
-- Car truth: a full-turn tag fix at the end ({{real.n-circle}} of {{real.n}}), residual {{real.circle.rms.min}}–{{real.circle.rms.max}} cm
+**Pre-registered hypotheses**
+~ **H1**: a model's ATE is below dead reckoning's
+~ Practical only if its interval is below −{{sesoi.cm}} cm
+~ **H2**: ATE below twice the factor graph's
+~ Tested only if every H1 is rejected
+~ **H3**: closed-loop success; dropped, not tested
+~ **H4**: the three models' ATE differ
+**Procedure**
+~ **Sim**: coded procedure drives {{n.seeds}} held-out seeds
+~ 2 % odometry drift; every model replays the logs
+~ Truth: the simulator's pose; metric: ATE
+~ **Car**: rehearse in sim; stand and floor checks
+~ Coded procedure drives {{real.n}} episodes; models replay
+~ Opus drives {{closedloop.prompt30.n}} itself; truth: end-circle tag fix
 ### Notes
-(55 s) Two parts. The main study is a pre-registered replay in a kinematic simulator: the hypotheses, tests and
-analysis code were frozen by hash before any model saw a held-out seed. Every arm reads the same {{n.seeds}} logs, with
-a 2 % odometry over-read, and the truth is the simulator's pose. The primary metric is the trajectory error, ATE. H1
-says a model's ATE is below dead reckoning's; I count it as practical only if the whole interval lies beyond minus
-{{sesoi.cm}} centimeters. The baselines are dead reckoning, a factor graph given the true association, and the coded
-procedure. The second part is the real car in this room: {{room.tags}} AprilTags, {{room.dup}} IDs used twice. The
-coded procedure drove {{real.n}} episodes, {{real.steps}} steps, which I replayed through every model, and Opus drove
-{{closedloop.prompt30.n}} more itself. The car's truth is a full turn at each episode's end, fitted to the surveyed
-tags, with residuals of {{real.circle.rms.min}} to {{real.circle.rms.max}} centimeters.
+(80 s) The hypotheses were frozen by hash before any model saw a held-out seed. H1, the primary one, per model: the
+model's trajectory error, ATE, is below dead reckoning's. It counts as practical only if the whole 95 % interval lies
+below minus {{sesoi.cm}} centimeters, a tenth of the association gate. H2: the error is below twice the factor
+graph's; it is tested only if every H1 is rejected. H3, closed-loop success, was dropped when the closed-loop sweep was
+cut, so the car episodes are descriptive. H4: the three models differ. The tests are the exact one-sided Wilcoxon
+signed-rank test with Holm's correction, and Friedman's test for H4. The procedure in simulation: the coded procedure
+drives each of {{n.seeds}} held-out seeds with a 2 % odometry over-read, every model replays the same logs, one
+stateless call per step, and is scored against the simulator's true pose. On the car, in this room with
+{{room.tags}} tags, {{room.dup}} IDs used twice: rehearse in a simulator of the room, then a wheels-up stand test with
+the STOP check and a floor check of the encoder scale. The coded procedure drove {{real.n}} episodes,
+{{real.steps}} steps, which I replayed through every model, and Opus drove {{closedloop.prompt30.n}} more itself, with
+the validator checking every move. The truth is a full turn in the end circle fitted to the surveyed tags, residuals
+{{real.circle.rms.min}} to {{real.circle.rms.max}} centimeters.
 
-## Slide 6 — Results in Simulation: Better Than Dead Reckoning, Not by Much
-Layout: Sidebar w/ Image
-Figure: slides/figures/fig-h1.png
+## Slide 6 — Results in Simulation
+Layout: Two Column_50/50
+Figure: slides/figures/fig-h1-tall.png
 Alt: Per-seed differences in trajectory error, model minus dead reckoning, for Opus 5.5, Qwen3.8 and Gemma 4, with the estimates, exact 95 percent intervals and the minus 3 cm threshold.
-### Sidebar
-- Exact Wilcoxon test, Holm
-- Opus 5.5: {{h1.opus.est}} cm, p {{h1.opus.p-holm}}
-- Qwen3.8: {{h1.qwen.est}} cm
-- Significant, not practical
-- Both track the coded procedure
-- Gemma 4: {{h1.gemma.est}} cm
+### Body
+**H1 (exact Wilcoxon test, Holm)**
+~ Opus 5.5: {{h1.opus.est}} cm, p {{h1.opus.p-holm}}: **{{h1.opus.reject}}**
+~ Qwen3.8: {{h1.qwen.est}} cm, p {{h1.qwen.p-holm}}: **{{h1.qwen.reject}}**
+~ Not practical: both intervals end above −{{sesoi.cm}} cm
+~ Why: they copy the coded procedure ({{b2b0.est}} cm)
+~ Gemma 4: {{h1.gemma.est}} cm: **{{h1.gemma.reject}}**
+~ Worse than dead reckoning on {{h1.gemma.worse}} of {{n.seeds}} seeds
+~ Why: skipped the tools on {{es.gemma.notool.share}} % of its steps
+**H2 and H4**
+~ H2, within twice the factor graph: **not tested**
+~ Why: the gate needs every H1 rejected
+~ It would fail: {{h2.qwen.ratio}}–{{h2.gemma.ratio}} times the factor graph
+~ H4, the models differ: **rejected**, p {{h4.p}}
+~ Mostly Gemma; Opus − Qwen3.8 only {{h4.opus-qwen.est}} cm
 ### Notes
-(70 s) Each dot is one seed: the model's trajectory error minus dead reckoning's, so below zero is better; the black
-bars are the Hodges–Lehmann estimates with exact 95 % intervals, from the exact one-sided Wilcoxon signed-rank test
-with Holm's correction. Opus: {{h1.opus.est}} centimeters, interval {{h1.opus.lo}} to {{h1.opus.hi}}, adjusted p
-{{h1.opus.p-holm}}, rank-biserial {{h1.opus.rb}}. Qwen3.8: {{h1.qwen.est}}, interval {{h1.qwen.lo}} to {{h1.qwen.hi}},
-adjusted p {{h1.qwen.p-holm}}. Both null hypotheses are rejected, but both intervals reach above the dashed line at
-minus {{sesoi.cm}} centimeters: supported statistically, not practically. They got there by executing the procedure:
-within one centimeter of the coded procedure on {{fid.opus.within}} and {{fid.qwen.within}} of {{n.seeds}} seeds.
-Gemma 4, on its own scale at the right, was worse than dead reckoning on {{h1.gemma.worse}} of {{n.seeds}} seeds.
+(85 s) The verdicts. Each dot is one seed, the model's error minus dead reckoning's, so below zero is better. H1: Opus
+improved on it by {{h1.opus.gain}} centimeters, Holm-adjusted p {{h1.opus.p-holm}}, and Qwen3.8 by {{h1.qwen.gain}},
+p {{h1.qwen.p-holm}}, so both null hypotheses are rejected. But both 95 % intervals end above the dashed line, at
+{{h1.opus.hi}} and {{h1.qwen.hi}}, so the gain is supported statistically, not practically. The reason: both models
+executed the coded procedure, within one centimeter of it on {{fid.opus.within}} and {{fid.qwen.within}} of
+{{n.seeds}} seeds, and the procedure's own difference is only {{b2b0.est}} centimeters. Gemma 4 is not rejected: its
+difference was {{h1.gemma.est}} centimeters, worse on {{h1.gemma.worse}} of {{n.seeds}} seeds, because it answered without calling
+any tool on {{es.gemma.notool.share}} % of its steps and asserted poses instead of computing them. H2 was not tested:
+the pre-registered gate opens it only if every H1 is rejected, and Gemma's was not. It would have failed anyway: every
+model's error was {{h2.qwen.ratio}} to {{h2.gemma.ratio}} times the factor graph's, which was given the true
+association. H4 is rejected, Friedman p {{h4.p}}, Kendall's W {{h4.w}}: the models differ, mostly because of Gemma;
+Opus and Qwen3.8 differ by only {{h4.opus-qwen.est}} centimeters.
 
 ## Slide 7 — Results on the Real Car
 Layout: Two Column
