@@ -1,6 +1,6 @@
 # Course Project Context
 
-Last updated: 2026-11-28
+Last updated: 2026-12-08
 
 **Project name: BeaconMind** (chosen 2026-09-28). "Beacon" for the AprilTags on the walls, "Mind" for
 the language model that owns the pose belief, the beacon map and the SLAM decisions. Use this name in
@@ -9,6 +9,22 @@ technical terms in the design documents. ("TagSLAM" was avoided: it is an existi
 
 This is the canonical handoff document for the EN.665.715 course project. Read it before
 doing any course-project work and update it at the end of every course-project session.
+
+## 2026-12-08 — slides cut to the Canvas limit (title + 8) and submitted
+
+The Canvas assignment "Final Project Presentation Slides" allows **no more than 8 slides besides the title slide**
+(slides beyond it are not graded) and its rubric asks for the custom tools with one Thought → Action → Observation
+trace, the hypotheses, metrics and ground truth, results with uncertainty, failures with causes, and photos of the
+robot. The 11-slide deck of 2026-11-29 broke the limit, so `slides/outline.template.md` was restructured to the
+assignment's suggested structure: 1 title; 2 problem and goal (photo of the car); 3 architecture; 4 the nine tools and
+one real ReAct step (filmed run S1, step 28, from the git-ignored `data/batches/opus-real-01/episodes/ep01-a1/`);
+5 experimental design (room plan); 6 simulated results (`fig-h1`, exact Wilcoxon with Holm); 7 real-car results
+(replay medians with IQRs, the primary closed-loop set); 8 failures with causes and threats to validity; 9
+conclusions, future work and a one-line AI disclosure. Talk track 475 s. `build_deck.py --final` fits every block,
+`validate_deck.sh` (expects 9) PASS, `report_assets.py --check` up to date, `check_render_fit.py` PASS on the
+LibreOffice render. The deck (private repo, `course-project/presentation/Chen-BeaconMind-Final.pptx`) was uploaded to
+that Canvas assignment on Xiaohui's request (Canvas: "Submitted!", Dec 8 at 3:22 pm, file `Chen-BeaconMind-Final.pptx`). Still open from 2026-11-29: PowerPoint's Accessibility Checker,
+`sudo rm /etc/sudoers.d/bm-lease` on the Spark, the project latch (still SET).
 
 ## 2026-11-28 — new right motor: stand test and floor check pass, new right-wheel scale, closed-loop Opus batch (newest paragraph first)
 
