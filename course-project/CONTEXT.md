@@ -15,7 +15,7 @@ doing any course-project work and update it at the end of every course-project s
 Xiaohui found the macOS voice unnatural and asked for Google's (billing already on his Google account). Done in Chrome:
 the Cloud Text-to-Speech API enabled on the **Default Gemini Project** (`gen-lang-client-0288822017`, linked to his
 billing account); a new API key **"BeaconMind demo narration (TTS only)"**, restricted to that API, saved only in
-`~/.config/beaconmind/google-tts.env` (mode 600; copied via the clipboard, which was then cleared; never in git or a
+`~/.config/beaconmind/google-tts.env`, since copied to the global `~/.config/google-tts/google-tts.env` used by the `google-tts-narration` skill (mode 600; copied via the clipboard, which was then cleared; never in git or a
 log). `tools/demo_video_v2.py` now defaults to `--tts google` (Chirp 3 HD voice `en-US-Chirp3-HD-Charon`, rate 1.0,
 -3 dB gain at the source so nothing clips, clips cached by text and voice), and peak-normalizes the mix to -1 dBFS.
 Result: `data/video/BeaconMind-demo.mp4` 4:47.4 (sha256 `2c39d4d5…`), upload copy `Chen-BeaconMind-Demo.mp4` 9.49 MB

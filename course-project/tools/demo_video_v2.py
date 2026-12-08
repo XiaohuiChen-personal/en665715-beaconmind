@@ -15,7 +15,7 @@ waiting time edited out, and said so; no secrets. This tool builds data/video/Be
 - cards rendered with beaconmind.demo.cards; numbers from course-project/slides/numbers.json (generated from the
   evidence by tools/report_assets.py) and from the logs;
 - a narration in a synthesized voice, said so on the title and disclosure cards: Google Cloud Text-to-Speech
-  (Chirp 3 HD voice Charon; API key in ~/.config/beaconmind/google-tts.env, never in the repository) by default,
+  (Chirp 3 HD voice Charon; API key in ~/.config/google-tts/google-tts.env, never in the repository) by default,
   or macOS `say` (--tts say).
 
 Usage (Mac, repository root; needs the git-ignored data/ folders and Pillow):
@@ -529,19 +529,23 @@ def tts_say(text, path, voice, rate):
 
 
 GOOGLE_GAIN_DB = -3.0   # headroom: at 0 dB a few loud syllables reached full scale (checked 2026-12-08)
-GOOGLE_KEY_FILE = pathlib.Path(os.path.expanduser("~/.config/beaconmind/google-tts.env"))
+GOOGLE_KEY_FILES = [pathlib.Path(os.path.expanduser("~/.config/google-tts/google-tts.env")),   # the global one
+                    pathlib.Path(os.path.expanduser("~/.config/beaconmind/google-tts.env"))]
 
 
 def google_key():
-    """The API key, from $GOOGLE_TTS_API_KEY or ~/.config/beaconmind/google-tts.env (never in the repository); it
-    goes in the x-goog-api-key header, never in a URL or a log."""
+    """The API key, from $GOOGLE_TTS_API_KEY or the first key file that exists (never in the repository; the global
+    google-tts-narration skill uses the same files); it goes in the x-goog-api-key header, never in a URL or a log."""
     k = os.environ.get("GOOGLE_TTS_API_KEY")
-    if not k and GOOGLE_KEY_FILE.exists():
-        for line in GOOGLE_KEY_FILE.read_text().splitlines():
-            if line.startswith("GOOGLE_TTS_API_KEY="):
-                k = line.split("=", 1)[1].strip()
+    for f in GOOGLE_KEY_FILES:
+        if k:
+            break
+        if f.exists():
+            for line in f.read_text().splitlines():
+                if line.startswith("GOOGLE_TTS_API_KEY="):
+                    k = line.split("=", 1)[1].strip()
     if not k:
-        raise SystemExit("no Google TTS key: set GOOGLE_TTS_API_KEY or write %s" % GOOGLE_KEY_FILE)
+        raise SystemExit("no Google TTS key: set GOOGLE_TTS_API_KEY or write %s" % GOOGLE_KEY_FILES[0])
     return k
 
 
