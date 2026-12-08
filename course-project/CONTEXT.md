@@ -22,7 +22,10 @@ Result: `data/video/BeaconMind-demo.mp4` 4:47.4 (sha256 `2c39d4d5…`), upload c
 (sha256 `0736c027…`); 0 samples at full scale; mean -21 dB. Usage about 3.7k characters per build, inside the
 Chirp 3 HD free allowance. The Mac's disk filled during a rebuild (134 MB free); Xiaohui removed the fresh-clone test
 copy and the build's intermediate frames, and the tool now re-requests a cached clip that a full disk cut short.
-**Canvas still holds the macOS-voice version until Xiaohui approves the re-upload.** The key can be deleted in the
+**Uploaded to Canvas as a new attempt at Xiaohui's request ("Submitted!", Dec 8 at 5:50 pm, file renamed by Canvas
+`Chen-BeaconMind-Demo-1.mp4`).** The narration setup is now global: the `google-tts-narration` skill
+(`~/.claude/skills/google-tts-narration/`, script `scripts/tts.py`, setup steps `references/setup.md`) and a note in
+`~/.claude/CLAUDE.md` make this voice the default for every project. The key can be deleted in the
 console (APIs & Services > Credentials) when no more narration is needed.
 
 ## 2026-12-08 — narrated demo video for the Canvas "Final Project Demo Recording"
