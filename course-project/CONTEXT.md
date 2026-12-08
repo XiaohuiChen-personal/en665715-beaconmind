@@ -10,6 +10,28 @@ technical terms in the design documents. ("TagSLAM" was avoided: it is an existi
 This is the canonical handoff document for the EN.665.715 course project. Read it before
 doing any course-project work and update it at the end of every course-project session.
 
+## 2026-12-08 — narrated demo video for the Canvas "Final Project Demo Recording"
+
+Canvas asks for 3–5 minutes, narrated: the project, goal and robot; a natural-language command typed to the agent in a
+readable terminal; the Thought → Action → Observation loop with tool calls and results; the real robot, terminal and
+robot together; human approval or safety behaviour; one failure explained; waiting time edited out and said so; no
+secrets. The silent 3:56.6 video (narrated live in class) lacked narration audio, the command, a readable trace on the
+car, a real safety case (it used a scripted test model) and a failure. **`tools/demo_video_v2.py`** (new) builds
+`data/video/BeaconMind-demo.mp4` (4:34.8, 1920×1080, AAC narration; sha256 `e11aaff7…08af`) and the upload copy
+`data/video/Chen-BeaconMind-Demo.mp4` (CRF 31, 9.11 MB, sha256 `844d4d54…bbdc`; the Chrome upload tool takes ≤ 10 MB):
+title; robot and goal (the M1.T16 photo); the launch command (reconstructed from `opus-real-01`'s manifest, said on
+screen: the terminal text was not recorded) and the mission text the agent receives (`mission: EXPLORE`,
+`operator_request: null`, the prompt's EXPLORE definition; **no free-text command was typed in the runs, said as a
+limitation**); the filmed S1 episode from the silent video, steps 37–46 cut with a slate; step 28 up close (phone,
+car camera with the detector's outlines, every tool call and result, the report's note as the THOUGHT, the move with
+the phone video of the turn in real time); the safety stop of `opus-real-01` S2 (steps 42–45: flags, NONE, the ASK
+message twice, `no_progress`, the guard's refused end-pose turn and latch, the operator's clearance at 06:46 UTC); the
+failure explained (guard margin, the prompt's ask rule, unattended batch, the study-prompt launch error; the rerun);
+results from `slides/numbers.json`; the disclosure. Narration: macOS `say`, voice Samantha, rate 182, third person,
+disclosed on the title and disclosure cards. The rehearsal (simulation) part was dropped for length. All frames used
+checked for persons and secrets (the S2 frames show only the wall; the car part keeps its privacy blur). The first
+build hung in ffmpeg 7.1's `apad` + `-shortest` mux; the tool now muxes without `apad`.
+
 ## 2026-12-08 — code repository brought to the Canvas "Final Project Code" requirements and submitted
 
 Canvas asks for all project code (agent, tools, ROS 2 nodes and launch files, simulation, **firmware sources**), a
